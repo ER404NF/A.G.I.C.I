@@ -1,0 +1,33 @@
+{
+  "task_id": "M12-T065",
+  "milestone": "M12",
+  "source_section": "M12.64 Indicator compatibility",
+  "objective": "Implement or materialize the source-defined requirements in section: M12.64 Indicator compatibility",
+  "dependencies": [
+    "Previous task in this milestone, unless the source explicitly allows parallel work"
+  ],
+  "required_context": [
+    "spec/milestones/M12.md",
+    "spec/SECURITY.md",
+    "spec/ACCEPTANCE.md"
+  ],
+  "instructions": [
+    "Read the complete source section before changing code.",
+    "Extract exact contracts/invariants before implementation.",
+    "Reverify any mutable external dependency listed in REVERIFY_QUEUE.json.",
+    "Implement the smallest coherent change satisfying the section.",
+    "Add positive, negative and failure-path tests.",
+    "Update traceability/evidence; do not weaken source requirements."
+  ],
+  "stop_if": [
+    "Required API/capability cannot be verified.",
+    "A source contradiction remains unresolved.",
+    "The change would cross PAPER/LIVE or AI/risk authority boundaries."
+  ],
+  "done_when": [
+    "Source-defined acceptance relevant to this section is satisfied.",
+    "Tests pass.",
+    "No task-local blocker remains.",
+    "Traceability/evidence is updated."
+  ]
+}

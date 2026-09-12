@@ -1,0 +1,120 @@
+{
+  "source_file": "trading_platform_research_frozen_with_broker_execution_audit.md",
+  "source_sha256": "f9c0c5e19e3970c7b58b3a4e8ac5308efcda918e7163f6de086a82f350afa517",
+  "source_lines": 61507,
+  "extraction_date": "2026-09-12",
+  "milestones": [
+    {
+      "milestone": "M00",
+      "source_start_line": 5152,
+      "source_end_line": 7896,
+      "output_lines": 2754
+    },
+    {
+      "milestone": "M01",
+      "source_start_line": 7897,
+      "source_end_line": 11603,
+      "output_lines": 3716
+    },
+    {
+      "milestone": "M02",
+      "source_start_line": 11604,
+      "source_end_line": 14698,
+      "output_lines": 3104
+    },
+    {
+      "milestone": "M03",
+      "source_start_line": 14699,
+      "source_end_line": 17628,
+      "output_lines": 2939
+    },
+    {
+      "milestone": "M04",
+      "source_start_line": 17629,
+      "source_end_line": 21289,
+      "output_lines": 3670
+    },
+    {
+      "milestone": "M05",
+      "source_start_line": 21290,
+      "source_end_line": 27336,
+      "output_lines": 6056
+    },
+    {
+      "milestone": "M06",
+      "source_start_line": 27337,
+      "source_end_line": 34960,
+      "output_lines": 7633
+    },
+    {
+      "milestone": "M07",
+      "source_start_line": 34961,
+      "source_end_line": 37845,
+      "output_lines": 2894
+    },
+    {
+      "milestone": "M08",
+      "source_start_line": 37846,
+      "source_end_line": 40417,
+      "output_lines": 2581
+    },
+    {
+      "milestone": "M09",
+      "source_start_line": 40418,
+      "source_end_line": 41680,
+      "output_lines": 1272
+    },
+    {
+      "milestone": "M10",
+      "source_start_line": 41681,
+      "source_end_line": 44595,
+      "output_lines": 2924
+    },
+    {
+      "milestone": "M11",
+      "source_start_line": 44596,
+      "source_end_line": 47662,
+      "output_lines": 3076
+    },
+    {
+      "milestone": "M12",
+      "source_start_line": 47663,
+      "source_end_line": 50500,
+      "output_lines": 2847
+    },
+    {
+      "milestone": "M13",
+      "source_start_line": 50501,
+      "source_end_line": 52731,
+      "output_lines": 2240
+    },
+    {
+      "milestone": "M14",
+      "source_start_line": 52732,
+      "source_end_line": 55301,
+      "output_lines": 2579
+    },
+    {
+      "milestone": "M15",
+      "source_start_line": 55302,
+      "source_end_line": 56286,
+      "output_lines": 994
+    },
+    {
+      "milestone": "M16",
+      "source_start_line": 56287,
+      "source_end_line": 57053,
+      "output_lines": 776
+    },
+    {
+      "milestone": "M17",
+      "source_start_line": 57054,
+      "source_end_line": 58601,
+      "output_lines": 1557
+    }
+  ],
+  "web_reverification_notes": {
+    "NIST_SSDF": "SP 800-218 v1.1 remains final; Rev.1/SSDF 1.2 is draft as of verification.",
+    "OpenTelemetry": "Semantic conventions are versioned/mutable; implementation should pin the version."
+  }
+}

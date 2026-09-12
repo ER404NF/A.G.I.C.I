@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "REV-SEC",
+      "subject": "SEC API fair-access/CORS/endpoints",
+      "before": "M00 adapter implementation"
+    },
+    {
+      "id": "REV-ALPACA-DATA",
+      "subject": "Alpaca Basic feed scope/quotas",
+      "before": "M00 market adapter implementation"
+    },
+    {
+      "id": "REV-ALPACA-PAPER",
+      "subject": "Alpaca paper order/auth/stream API",
+      "before": "M15 broker adapter implementation"
+    },
+    {
+      "id": "REV-NVIDIA",
+      "subject": "NVIDIA free endpoint/model/tool-calling availability",
+      "before": "M10/M11 AI integration"
+    },
+    {
+      "id": "REV-KAP",
+      "subject": "KAP public retrieval/API entitlement",
+      "before": "M08 Turkish filing integration"
+    },
+    {
+      "id": "REV-BIST",
+      "subject": "BIST public datasets/licensed realtime path",
+      "before": "BIST realtime work"
+    },
+    {
+      "id": "REV-PACKAGES",
+      "subject": "Python/React/Vite/FastAPI/PostgreSQL selected versions",
+      "before": "M01 repository bootstrap"
+    }
+  ]
+}

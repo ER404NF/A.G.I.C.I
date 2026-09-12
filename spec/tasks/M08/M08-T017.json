@@ -1,0 +1,33 @@
+{
+  "task_id": "M08-T017",
+  "milestone": "M08",
+  "source_section": "M8.16 Raw XBRL fact model",
+  "objective": "Implement or materialize the source-defined requirements in section: M8.16 Raw XBRL fact model",
+  "dependencies": [
+    "Previous task in this milestone, unless the source explicitly allows parallel work"
+  ],
+  "required_context": [
+    "spec/milestones/M08.md",
+    "spec/SECURITY.md",
+    "spec/ACCEPTANCE.md"
+  ],
+  "instructions": [
+    "Read the complete source section before changing code.",
+    "Extract exact contracts/invariants before implementation.",
+    "Reverify any mutable external dependency listed in REVERIFY_QUEUE.json.",
+    "Implement the smallest coherent change satisfying the section.",
+    "Add positive, negative and failure-path tests.",
+    "Update traceability/evidence; do not weaken source requirements."
+  ],
+  "stop_if": [
+    "Required API/capability cannot be verified.",
+    "A source contradiction remains unresolved.",
+    "The change would cross PAPER/LIVE or AI/risk authority boundaries."
+  ],
+  "done_when": [
+    "Source-defined acceptance relevant to this section is satisfied.",
+    "Tests pass.",
+    "No task-local blocker remains.",
+    "Traceability/evidence is updated."
+  ]
+}
