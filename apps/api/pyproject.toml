@@ -38,7 +38,7 @@ analytics-foundation = [
     "pytz>=2024.1",
 ]
 research-fallback = [
-    "yfinance>=1.7.0",
+    "yfinance>=1.8.0",
 ]
 
 [project.scripts]
