@@ -54,7 +54,7 @@ dev = [
     # mypy stub package for PyYAML — M1.27 requires `uv run mypy src`
     # actually run clean; without this it reports a missing-stub
     # import error for every module that imports `yaml`.
-    "types-PyYAML>=6.0",
+    "types-PyYAML>=6.0.12.20261111",
     "jsonschema>=4.26.0",
 ]
 parity = [
