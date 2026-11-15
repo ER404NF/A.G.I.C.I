@@ -1,0 +1,5 @@
+[
+  ["            result.not_applied[row.action_type] = result.not_applied.get(row.action_type, 0) + 1", "            result.not_applied[row.action_type] = 1"],
+  ["window_start_ns=start_ns, window_end_ns=end_ns, request_count=0", "window_start_ns=start_ns, window_end_ns=end_ns, request_count=1"],
+  ["    observed_ns = int(now.timestamp()) * NS_PER_SECOND", "    observed_ns = 0"]
+]

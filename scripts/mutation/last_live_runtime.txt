@@ -1,0 +1,33 @@
+CAUGHT  HALTING_STATES = frozenset({ConnectionState.AUTH_FAILED, ConnectionSta
+CAUGHT  HALTING_STATES = frozenset({ConnectionState.AUTH_FAILED, ConnectionSta
+CAUGHT      Channel.BAR_1M: StreamPriority.ACTIVE_CHART,
+MISSED              wanted[symbol] = min(_CHANNEL_PRIORITY[c] for c in channel
+CAUGHT              if symbol is None:                 self.unmapped.add(instr
+CAUGHT              **d.manager_options, 
+CAUGHT              flush_interval_seconds=self.timings.flush_interval_seconds
+CAUGHT          self.sessions_started += 1 
+CAUGHT              elif self.halted is None and time.monotonic() >= self._ret
+CAUGHT              elif self.halted is None and time.monotonic() >= self._ret
+MISSED              self._retry_at = time.monotonic() + self.timings.restart_d
+CAUGHT              elif now - self._idle_since >= self.timings.idle_close_sec
+CAUGHT              elif now - self._idle_since >= self.timings.idle_close_sec
+MISSED          if wanted:             self._idle_since = None             if 
+CAUGHT              channels.discard(channel)             if not channels:    
+CAUGHT              if not channels:                 del self.demand[instrumen
+MISSED          self.demand.setdefault(instrument_id, set()).add(channel)
+CAUGHT                  self.lease_losses += 1 
+MISSED          # connection (and it discards a dead one, which makes ``held``
+MISSED      async def acquire(self) -> bool:         return self._lease.held
+CAUGHT              self._runtime.unrouted += 1  # a source this runtime does 
+CAUGHT          self._routes[(instrument_id, channel)] = stream.definition.pro
+CAUGHT          provider_id = self._routes.pop((instrument_id, channel), None)
+CAUGHT              for stream in self.streams.values():                 strea
+CAUGHT              if not await self._lease.is_still_held():                 
+MISSED              self.owner, self.lease_lost = True, False
+CAUGHT              else:                 self.lease_error = None             
+CAUGHT                  self.lease_error = type(exc).__name__ 
+CAUGHT          elif not self._wanted():             state = "IDLE"
+MISSED              state = "RESTART_PENDING"
+CAUGHT              "snapshot_only": list(plan.snapshot_only),
+CAUGHT          symbols = session.manager.status.subscribed if session else fr
+restored

@@ -1,0 +1,14 @@
+[
+  ["                    MarketDataGap.reason.in_(list(reasons)),\n                    MarketDataGap.status.in_(_OPEN_STATUSES),\n                    or_(", "                    MarketDataGap.reason.isnot(None),\n                    MarketDataGap.status.in_(_OPEN_STATUSES),\n                    or_("],
+  ["                    MarketDataGap.status.in_(_OPEN_STATUSES),\n                    or_(", "                    or_("],
+  ["                        MarketDataGap.last_attempt_at <= attempted_before,", "                        MarketDataGap.last_attempt_at < attempted_before,"],
+  ["                        MarketDataGap.last_attempt_at <= attempted_before,", "                        MarketDataGap.last_attempt_at >= attempted_before,"],
+  ["                        MarketDataGap.last_attempt_at.is_(None),", "                        MarketDataGap.last_attempt_at.isnot(None),"],
+  ["                    provider_attempts < max_provider_attempts,", "                    provider_attempts <= max_provider_attempts,"],
+  ["                    provider_attempts < max_provider_attempts,", "                    provider_attempts > max_provider_attempts,"],
+  ["                    MarketDataGap.last_attempt_at.asc().nulls_first(),", "                    MarketDataGap.last_attempt_at.asc().nulls_last(),"],
+  ["                    MarketDataGap.last_attempt_at.asc().nulls_first(),", "                    MarketDataGap.last_attempt_at.desc().nulls_first(),"],
+  ["        cast(MarketDataGap.details[\"provider_attempts\"].astext, Integer), 0\n", "        cast(MarketDataGap.details[\"provider_attempts\"].astext, Integer), 99\n"],
+  ["                .limit(limit)\n            )\n        )\n        .scalars()\n        .all()\n    )\n\n\n# -- latest state", "                .limit(limit + 1)\n            )\n        )\n        .scalars()\n        .all()\n    )\n\n\n# -- latest state"],
+  ["UNFINISHED_GAP_STATUSES = _OPEN_STATUSES", "UNFINISHED_GAP_STATUSES = _OPEN_STATUSES[:2]"]
+]

@@ -1,0 +1,25 @@
+CAUGHT  DEFAULT_SCAN_LIMIT = 50 
+CAUGHT      attempted = 0 if gap.last_attempt_at is None else int(gap.last_att
+CAUGHT      attempted = 0 if gap.last_attempt_at is None else int(gap.last_att
+CAUGHT      return f"{gap.gap_id}:{attempted}"
+CAUGHT  attempted_before=now - timedelta(seconds=BASE_BACKOFF_SECONDS),
+CAUGHT  attempted_before=now - timedelta(seconds=BASE_BACKOFF_SECONDS),
+CAUGHT  max_provider_attempts=MAX_AUTOMATIC_ATTEMPTS,
+CAUGHT                  limit=self._limit,
+CAUGHT                  if not is_due(gap, now):
+CAUGHT                  demand = self._has_demand(gap.instrument_id)
+CAUGHT                      priority=priority_for(demand),
+CAUGHT  make_payload(gap.gap_id, demand=demand)
+CAUGHT                      idempotency_key=job_key(gap),
+CAUGHT                  if created:                     result.enqueued += 1  
+CAUGHT              await session.commit()         self.scans += 1
+CAUGHT          self.scans += 1 
+CAUGHT          self.enqueued += result.enqueued
+CAUGHT              self.last_error = type(exc).__name__
+CAUGHT              return None         self.last_error = None
+CAUGHT          self.last_error = None         return result
+CAUGHT          self._has_demand = has_demand         self._limit = limit
+CAUGHT          self._has_demand = has_demand      async def scan_once
+CAUGHT  "enqueued": self.enqueued, "last_error"
+CAUGHT          now = self._clock.now()         result = ScanResult()
+restored

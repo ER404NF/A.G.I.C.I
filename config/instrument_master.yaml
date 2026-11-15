@@ -1,0 +1,130 @@
+# M3 instrument-master configuration (spec/milestones/M03.md).
+#
+# Numeric thresholds are PROJECT DEFAULTS, not external standards (M3.7.3).
+# Exchange-code -> MIC mappings are PROJECT MAPPINGS of the codes documented in
+# the Nasdaq Trader symbol-directory definitions; verify against the current
+# definitions before relying on a new code. An unmapped code is never guessed:
+# the row is staged with a warning and the venue stays unresolved.
+
+anomaly_gates:
+  max_record_count_drop: 0.20   # abort automatic reconciliation if a full directory shrinks >20%
+  max_unparsable_ratio: 0.05    # ... or >5% of rows are unparsable
+  min_records: 1
+
+snapshot_storage:
+  # relative to DATA_ROOT; append-only, never overwritten (M3.5.8)
+  raw_subdir: raw/instrument_master
+
+nasdaq_trader:
+  # nasdaqlisted.txt rows are all Nasdaq-listed; market categories are tiers of XNAS.
+  nasdaq_listed_mic: XNAS
+  market_categories:
+    Q: Nasdaq Global Select Market
+    G: Nasdaq Global Market
+    S: Nasdaq Capital Market
+  # otherlisted.txt "Exchange" column
+  other_listed_exchange_to_mic:
+    N: XNYS   # NYSE
+    A: XASE   # NYSE American
+    P: ARCX   # NYSE Arca
+    Z: BATS   # Cboe BZX
+    V: IEXG   # IEX
+
+# Automated (HTTP) sources: fetched by `instrument-master refresh`.
+# `last_verified` is when a PERSON last confirmed the URL/format against the official
+# documentation; "not verified" means the code follows the spec's research and nobody has
+# checked it against the live source yet. Do not edit it to look better than it is.
+sources:
+  iso_mic:
+    parser_id: iso_mic
+    default_url: https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv
+    asset_scope: ISO 10383 market identifier codes - venue registry (venues only, no instruments)
+    auth: none
+    cost: free
+    refresh_cadence: monthly
+    stale_after_hours: 1080   # 45 days
+    rights_note: ISO 10383 registry published by the ISO 20022 RA; verify reuse terms before redistributing.
+    last_verified: "2026-11-03 automated live check: 2889 records, 0 unparsable; the header is in tests/fixtures/data/instrument_master"
+  nasdaq_listed:
+    parser_id: nasdaq_listed_pipe
+    default_url: https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt
+    asset_scope: U.S. Nasdaq-listed securities (stocks, ETFs, others; mixed types)
+    auth: none
+    cost: free
+    refresh_cadence: daily (reconciliation anchor)
+    rights_note: Public reference-data file; verify Nasdaq Trader terms before redistributing.
+    last_verified: "2026-11-03 automated live check: 5614 rows, 0 unparsable; the header and footer are in tests/fixtures/data/instrument_master"
+  nasdaq_other_listed:
+    parser_id: nasdaq_otherlisted_pipe
+    default_url: https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt
+    asset_scope: U.S. NYSE / NYSE American / NYSE Arca / Cboe / IEX-listed securities
+    auth: none
+    cost: free
+    refresh_cadence: daily (reconciliation anchor)
+    rights_note: Public reference-data file; verify Nasdaq Trader terms before redistributing.
+    last_verified: "2026-11-03 automated live check: 7665 rows, 0 unparsable; the header and footer are in tests/fixtures/data/instrument_master"
+  nasdaq_mfunds:
+    parser_id: nasdaq_mfunds_pipe   # NO PARSER EXISTS: the file below is not published (see last_verified)
+    default_url: https://www.nasdaqtrader.com/dynamic/SymDir/mfundslist.txt
+    asset_scope: Nasdaq Fund Network mutual / money-market / UIT symbol directory (M3.2.14)
+    auth: none
+    cost: free
+    refresh_cadence: daily when enabled
+    # M3.2.14: Nasdaq's usage notice allows internal, non-commercial use only unless separately licensed,
+    # so the source runs only in the local personal deployment mode and is refused (no request made) in
+    # any other (M3 test 027).
+    allowed_deployment_modes: [LOCAL_PERSONAL]
+    rights_note: Nasdaq Fund Network data - internal non-commercial use only unless separately licensed; public or commercial redistribution needs review.
+    last_verified: "2026-11-03: the file is NOT PUBLISHED. https://www.nasdaqtrader.com/dynamic/SymDir/mfundslist.txt answers 302 to the site's 404 page, ftp://ftp.nasdaqtrader.com/symboldirectory/mfundslist.txt answers 550, and the FTP directory listing has no such file, although Nasdaq's SymbolDirDefs page still documents it (Fund Symbol, Fund Name, Fund Family Name, Type, Category, Pricing Agent). A parser would have to guess the header, so none is written."
+  sec_company_tickers_exchange:
+    parser_id: sec_company_tickers_exchange
+    default_url: https://www.sec.gov/files/company_tickers_exchange.json
+    asset_scope: U.S. SEC registrants - issuer/CIK enrichment (staged only; not yet reconciled)
+    auth: declared User-Agent (SEC_USER_AGENT_APP_NAME + SEC_USER_AGENT_CONTACT_EMAIL)
+    cost: free
+    refresh_cadence: daily
+    rights_note: SEC fair-access policy applies (declared identity, <= 10 requests/second).
+    last_verified: not verified
+  coinbase_public_products:
+    parser_id: coinbase_public_products
+    default_url: https://api.coinbase.com/api/v3/brokerage/market/products
+    asset_scope: Coinbase spot crypto products (pair identity + provider status; no prices)
+    auth: none (public market endpoint)
+    cost: free
+    refresh_cadence: daily
+    rights_note: Public market endpoint; check Coinbase developer terms before redistributing.
+    last_verified: "2026-11-03 automated live check: 927 products, 0 unparsable; a 6-product excerpt is in tests/fixtures/data/instrument_master"
+  ecb_fx_reference_series:
+    parser_id: ecb_fx_reference_series
+    default_url: https://data-api.ecb.europa.eu/service/data/EXR/D..EUR.SP00.A?detail=serieskeysonly&format=csvdata
+    asset_scope: ECB euro foreign-exchange reference pairs (information only, not executable)
+    auth: none
+    cost: free
+    refresh_cadence: weekly
+    stale_after_hours: 240   # 10 days
+    rights_note: ECB reference rates are for information purposes; see ECB reuse terms.
+    last_verified: "2026-11-03 automated live check: 44 series, 0 unparsable; the whole file is in tests/fixtures/data/instrument_master"
+  treasury_auctions:
+    parser_id: treasury_auctions
+    default_url: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?fields=cusip,security_type,security_term,auction_date,issue_date,maturity_date,reopening,inflation_index_security,floating_rate&sort=-auction_date&page[size]=10000
+    asset_scope: U.S. Treasury bills / notes / bonds / TIPS / FRNs (CUSIP identity; most recent 10000 auction rows)
+    auth: none
+    cost: free
+    refresh_cadence: daily
+    rights_note: U.S. government data (Fiscal Data); no known restriction, cite the source.
+    last_verified: "2026-11-03 automated live check: 4478 auction rows, 0 unparsable; a 15-row excerpt is in tests/fixtures/data/instrument_master"
+
+# Manual sources: never fetched by the application. A person saves/copies the data and imports it.
+manual_sources:
+  kap_bist_companies:
+    parser_id: kap_bist_companies
+    official_url: https://www.kap.org.tr/en/bist-sirketler
+    asset_scope: Borsa Istanbul companies - current company codes (company directory, NOT every tradable security class)
+    auth: none (public page)
+    cost: free to view
+    refresh_cadence: weekly during the prototype (manual)
+    import_commands:
+      - trading-platform instrument-master import-kap --file <saved-page.html>
+      - trading-platform instrument-master import-kap-csv --file <companies.csv>
+    rights_note: Unattended HTML fetching is NOT enabled - automation/redistribution rights are unverified; the M0 KAP production-API authorization constraints remain binding.
+    last_verified: not verified

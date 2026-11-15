@@ -1,0 +1,16 @@
+{
+  "status": "REQUEST_SUCCEEDED",
+  "responseTime": 123,
+  "message": [],
+  "Results": {
+    "series": [
+      {
+        "seriesID": "CUUR0000SA0",
+        "data": [
+          {"year": "2026", "period": "M07", "periodName": "July", "value": "314.540"},
+          {"year": "2026", "period": "M06", "periodName": "June", "value": "313.980"}
+        ]
+      }
+    ]
+  }
+}

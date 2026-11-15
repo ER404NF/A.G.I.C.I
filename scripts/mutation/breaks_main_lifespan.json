@@ -1,0 +1,12 @@
+[
+  ["        if settings.market_data_live_enabled:", "        if True:"],
+  ["            runtime.attach()\n", "            pass\n"],
+  ["            app.state.live_runtime = runtime\n", "            pass\n"],
+  ["            runtime_task = asyncio.create_task(runtime.run(), name=\"live-market-runtime\")", "            runtime_task = None"],
+  ["        if runtime_task is not None:\n            app.state.live_runtime.stop()", "        if runtime_task is not None:\n            pass"],
+  ["                await asyncio.wait_for(runtime_task, timeout=LIVE_RUNTIME_STOP_GRACE_SECONDS)", "                await asyncio.wait_for(runtime_task, timeout=3600)"],
+  ["                logger.warning(\"the live market-data runtime did not stop in time: cancelled\")", "                pass"],
+  ["            except Exception:  # noqa: BLE001 - shutdown goes on; the cause is in the log\n                logger.exception(\"the live market-data runtime ended with an error\")", "            except ValueError:  # noqa: BLE001\n                logger.exception(\"the live market-data runtime ended with an error\")"],
+  ["        app.state.live_runtime = None\n", "        pass\n"],
+  ["LIVE_RUNTIME_STOP_GRACE_SECONDS = 10.0", "LIVE_RUNTIME_STOP_GRACE_SECONDS = 0.0"]
+]

@@ -1,0 +1,36 @@
+CAUGHT  DEFAULT_ZONE = "America/New_York"
+CAUGHT          if row.action_type not in {t.value for t in SPLIT_TYPES}:     
+CAUGHT          if row.effective_date is None:             skipped.append(
+CAUGHT          if row.old_rate is None or row.new_rate is None or row.old_rat
+CAUGHT          if row.old_rate is None or row.new_rate is None or row.old_rat
+CAUGHT              SplitEvent(row.provider_action_id, row.effective_date, row
+CAUGHT      return sorted(events, key=lambda e: (e.effective_date, e.action_id
+CAUGHT      return moment.astimezone(ZoneInfo(zone)).date()
+CAUGHT          if event.effective_date > bar_date:             factor *= even
+CAUGHT          if event.effective_date > bar_date:             factor *= even
+CAUGHT      factor = Decimal(1)     for event in events:
+CAUGHT          open=bar.open / factor,
+CAUGHT          high=bar.high / factor,
+CAUGHT          low=bar.low / factor,
+CAUGHT          close=bar.close / factor,
+CAUGHT          volume=bar.volume * factor,
+CAUGHT          vwap=None if bar.vwap is None else bar.vwap / factor,
+SKIP 2         adjustment_mode=AdjustmentMode.DERIVED_CUSTOM,
+CAUGHT          aggregation_origin=AggregationOrigin.DERIVED_LOCAL,
+CAUGHT          revision=revision,         last_observed_at_ns=observed_at_ns,
+CAUGHT          last_observed_at_ns=observed_at_ns,     )
+CAUGHT      return (a.open, a.high, a.low, a.close, a.volume, a.vwap) == (
+SKIP 0         raw_bars=
+CAUGHT          known = await repo.corporate_actions_for(session, instrument_i
+MISSED              result.not_applied[row.action_type] = result.not_applied.g
+MISSED      if not raw:         result.notes.append("there are no RAW bars in 
+CAUGHT              adjustment_mode=AdjustmentMode.DERIVED_CUSTOM,         )  
+CAUGHT          if factor != 1:             result.adjusted_bars += 1
+CAUGHT              revision=1 if before is None else before.revision + 1,
+CAUGHT          elif _same_values(before, candidate):             result.uncha
+CAUGHT              result.revised += 1         to_write.append(candidate)
+CAUGHT      if to_write:         ingested
+MISSED  window_start_ns=start_ns, window_end_ns=end_ns, request_count=0
+CAUGHT          adjustment_mode=AdjustmentMode.RAW,     )     result.raw_bars 
+MISSED      observed_ns = int(now.timestamp()) * NS_PER_SECOND
+restored

@@ -1,0 +1,14 @@
+[
+  ["MAX_REASONS = 20", "MAX_REASONS = 21"],
+  ["    except (ZoneInfoNotFoundError, ValueError) as exc:", "    except ZoneInfoNotFoundError as exc:"],
+  ["                    day = date.fromisoformat((row[\"date\"] or \"\").strip())", "                    day = date.fromisoformat((row[\"date\"] or \"\")[:10])"],
+  ["        except csv.Error as exc:", "        except KeyError as exc:"],
+  ["                request_count=0,", "                request_count=1,"],
+  ["        if previous is not None and previous in _CLAIM_ORDER:", "        if False:"],
+  ["            lower = min(previous, quality.value, key=_CLAIM_ORDER.index)", "            lower = quality.value"],
+  ["            lower = min(previous, quality.value, key=_CLAIM_ORDER.index)", "            lower = max(previous, quality.value, key=_CLAIM_ORDER.index)"],
+  ["            report.series_quality = lower\n        else:\n            report.series_quality = quality.value", "            report.series_quality = quality.value\n        else:\n            report.series_quality = quality.value"],
+  ["            \"adjustment_mode\": bars[0].adjustment_mode.value,", "            \"adjustment_mode\": \"RAW\","],
+  ["            \"timeframe_seconds\": DAILY_SECONDS,", "            \"timeframe_seconds\": 3600,"],
+  ["_CLAIM_ORDER = (MarketDataQuality.MANUAL_IMPORTED.value, MarketDataQuality.OFFICIAL_DELAYED_MANUAL.value)", "_CLAIM_ORDER = (MarketDataQuality.OFFICIAL_DELAYED_MANUAL.value, MarketDataQuality.MANUAL_IMPORTED.value)"]
+]

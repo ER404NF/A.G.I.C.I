@@ -1,0 +1,11 @@
+[
+  ["        if self._gap_scanner is not None:\n            # only the owner scans", "        if False:\n            # only the owner scans"],
+  ["            gap_scanner.bind_demand(self.has_demand)", "            pass"],
+  ["        return any(instrument_id in stream.demand for stream in self.streams.values())", "        return False"],
+  ["            await scanner.scan_safely()", "            pass"],
+  ["asyncio.wait_for(halt.wait(), self._timings.gap_scan_seconds)", "asyncio.wait_for(halt.wait(), self._timings.gap_scan_seconds * 1000)"],
+  ["\"gap_repair\": None if self._gap_scanner is None else self._gap_scanner.status(),", "\"gap_repair\": None,"],
+  ["        while not halt.is_set():\n            await scanner.scan_safely()", "        if not halt.is_set():\n            await scanner.scan_safely()"],
+  ["        scanner = self._gap_scanner\n        if scanner is None:\n            return", "        scanner = self._gap_scanner\n        if scanner is not None:\n            return"],
+  ["    gap_scan_seconds: float = 60.0", "    gap_scan_seconds: float = 0.0"]
+]

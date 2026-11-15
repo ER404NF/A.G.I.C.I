@@ -1,0 +1,5 @@
+[
+  ["                await session.commit()  # a report with an error changed nothing: a no-op commit", "                pass"],
+  ["    return 1 if report.get(\"error\") else 0  # the dry-run report has no error key", "    return 0"],
+  ["            stored, first, last = await repo.calendar_summary(session, US_EQUITY_GROUP, start, end)", "            stored, first, last = await repo.calendar_summary(session, US_EQUITY_GROUP)"]
+]

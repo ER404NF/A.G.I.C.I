@@ -1,0 +1,9 @@
+CAUGHT  .on_conflict_do_nothing(index_elements=["relative_path"])         .ret
+CAUGHT      return (await session.execute(statement)).first() is not None   as
+CAUGHT          .where(MarketDataRawArtifact.artifact_id == artifact_id)      
+CAUGHT          .values(pruned_at=now)
+MISSED                  .where(MarketDataRawArtifact.pruned_at.is_(None))     
+CAUGHT                  .order_by(MarketDataRawArtifact.created_at, MarketData
+CAUGHT              window_start_ns=window_start_ns,             window_end_ns
+CAUGHT              content_sha256=written.content_sha256,             raw_byt
+restored

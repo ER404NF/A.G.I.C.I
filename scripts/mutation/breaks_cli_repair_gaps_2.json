@@ -1,0 +1,4 @@
+[
+  ["        \"repair_attempts\": gap_repair.attempts_of(gap),", "        \"repair_attempts\": gap_repair.provider_attempts_of(gap),"],
+  ["        \"provider_attempts\": gap_repair.provider_attempts_of(gap),", "        \"provider_attempts\": gap_repair.attempts_of(gap),"]
+]

@@ -1,0 +1,10 @@
+[
+  ["    if start > end:\n        print(\"error: --start is after --end\")\n        return 2\n    symbols =", "    if start >= end:\n        print(\"error: --start is after --end\")\n        return 2\n    symbols ="],
+  ["                            CorporateActionRow.symbol.in_(symbols),", "                            CorporateActionRow.symbol.isnot(None),"],
+  ["                            CorporateActionRow.process_date.between(start, end),", "                            CorporateActionRow.process_date >= start,"],
+  ["        found[\"ALPACA_API_KEY_ID\"].get_secret_value(),\n        found[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),\n    )\n\n\ndef _cmd_corporate_actions_refresh", "        found[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),\n        found[\"ALPACA_API_KEY_ID\"].get_secret_value(),\n    )\n\n\ndef _cmd_corporate_actions_refresh"],
+  ["    if not start_ns < end_ns:\n        print(\"error: --start must be before --end\")\n        return 2\n\n    async def work(factory: async_sessionmaker[AsyncSession], root: Path) -> Any:\n        from trading_platform.marketdata.parquet_store import HistoricalBarStore\n\n        store", "    if not start_ns <= end_ns:\n        print(\"error: --start must be before --end\")\n        return 2\n\n    async def work(factory: async_sessionmaker[AsyncSession], root: Path) -> Any:\n        from trading_platform.marketdata.parquet_store import HistoricalBarStore\n\n        store"],
+  ["            known = await repo.corporate_actions_for(session, instrument_id, known_at=known_at)\n        if plan.source is None:", "            known = await repo.corporate_actions_for(session, instrument_id)\n        if plan.source is None:"],
+  ["                        \"ratio\": str(e.ratio.normalize()),", "                        \"ratio\": str(e.ratio),"],
+  ["        return {**asdict(built), \"mutated\": built.written > 0}", "        return {**asdict(built), \"mutated\": True}"]
+]

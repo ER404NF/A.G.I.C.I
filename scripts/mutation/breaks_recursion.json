@@ -1,0 +1,66 @@
+[
+ [
+  "        if len(stepper._seed) >= n:\n            raise CheckpointStateError(\"a smoother seed is longer than its length\")",
+  "        pass"
+ ],
+ [
+  "        if stepper.previous is not None and stepper._seed:",
+  "        if False:"
+ ],
+ [
+  "        if (stepper._avg_gain is None) != (stepper._avg_loss is None):",
+  "        if False:"
+ ],
+ [
+  "        if len(stepper._gains) != len(stepper._losses) or len(stepper._gains) >= n:",
+  "        if False:"
+ ],
+ [
+  "        if stepper._avg_gain is not None and stepper._gains:",
+  "        if False:"
+ ],
+ [
+  "        if stepper._smoother.n != n or not stepper._smoother.wilder:",
+  "        if False:"
+ ],
+ [
+  "        if fast.wilder or slow.wilder or signal.wilder:",
+  "        if False:"
+ ],
+ [
+  "            if len(values) != 3:",
+  "            if False:"
+ ],
+ [
+  "        if len(seeds) != 1 or len(smoothed) != 1 or max(seeds) >= n:",
+  "        if False:"
+ ],
+ [
+  "        if stepper._tr is not None and max(seeds) != 0:",
+  "        if False:"
+ ],
+ [
+  "        if stepper._tr is None and (stepper._seed_dx or stepper._adx is not None):",
+  "        if False:"
+ ],
+ [
+  "        if stepper._adx is not None and stepper._seed_dx:",
+  "        if False:"
+ ],
+ [
+  "        if len(stepper._seed_dx) >= m:",
+  "        if False:"
+ ],
+ [
+  "        if total is None:\n            raise CheckpointStateError(\"an OBV state has no total\")",
+  "        if total is None:\n            total = 0.0"
+ ],
+ [
+  "        if numerator is None or denominator is None or denominator < 0:",
+  "        if numerator is None or denominator is None:"
+ ],
+ [
+  "            if not isinstance(anchor, str | int | tuple):",
+  "            if False:"
+ ]
+]

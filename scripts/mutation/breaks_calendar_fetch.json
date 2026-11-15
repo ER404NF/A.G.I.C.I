@@ -1,0 +1,22 @@
+[
+  ["        report.error = str(exc)  # already free of keys and response bodies\n        return report", "        return report"],
+  ["    except (SchemaMismatchError, NotADataFileError) as exc:\n        report.error = f\"the calendar answer could not be read: {exc}\"\n        return report", "    except (SchemaMismatchError, NotADataFileError) as exc:\n        report.error = f\"the calendar answer could not be read: {exc}\""],
+  ["    inside = [row for row in parsed.records if start <= row.session_date <= end]", "    inside = [row for row in parsed.records if start <= row.session_date < end]"],
+  ["    inside = [row for row in parsed.records if start <= row.session_date <= end]", "    inside = [row for row in parsed.records if start < row.session_date <= end]"],
+  ["    inside = [row for row in parsed.records if start <= row.session_date <= end]", "    inside = list(parsed.records)"],
+  ["    report.outside_range = len(parsed.records) - len(inside)", "    report.outside_range = 0"],
+  ["    report.unparsable = parsed.unparsable", "    report.unparsable = 0"],
+  ["    report.days_returned = len({row.session_date for row in inside})", "    report.days_returned = len(inside)"],
+  ["    report.warnings = [f\"{w.code}: {w.message}\" for w in parsed.warnings]", "    report.warnings = []"],
+  ["    if report.outside_range:\n        report.warnings.append(", "    if False:\n        report.warnings.append("],
+  ["        session, inside, source_id=SOURCE_ID, observed_at=observed_at", "        session, [], source_id=SOURCE_ID, observed_at=observed_at"],
+  ["    if report.unparsable or report.outside_range:\n        report.warnings.append(\"stored rows", "    if False:\n        report.warnings.append(\"stored rows"],
+  ["    if report.unparsable or report.outside_range:\n        report.warnings.append(\"stored rows", "    if report.outside_range:\n        report.warnings.append(\"stored rows"],
+  ["    if report.unparsable or report.outside_range:\n        report.warnings.append(\"stored rows", "    if report.unparsable:\n        report.warnings.append(\"stored rows"],
+  ["    elif not inside:", "    elif False:"],
+  ["        if stored:\n            report.warnings.append(", "        if True:\n            report.warnings.append("],
+  ["            end,\n            {(row.session_date, row.session_kind.value) for row in inside},", "            end,\n            set(),"],
+  ["            {(row.session_date, row.session_kind.value) for row in inside},", "            {(row.session_date, \"REGULAR\") for row in inside},"],
+  ["            US_EQUITY_GROUP,\n            start,\n            end,\n            {(row", "            US_EQUITY_GROUP,\n            start,\n            start,\n            {(row"],
+  ["SOURCE_ID = \"alpaca_calendar\"", "SOURCE_ID = \"x\""]
+]

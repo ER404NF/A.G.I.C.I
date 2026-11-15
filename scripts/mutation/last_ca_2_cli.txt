@@ -1,0 +1,9 @@
+CAUGHT      if start > end:         print("error: --start is after --end")    
+CAUGHT                              CorporateActionRow.symbol.in_(symbols),
+CAUGHT                              CorporateActionRow.process_date.between(st
+CAUGHT          found["ALPACA_API_KEY_ID"].get_secret_value(),         found["
+CAUGHT      if not start_ns < end_ns:         print("error: --start must be be
+CAUGHT              known = await repo.corporate_actions_for(session, instrume
+CAUGHT                          "ratio": str(e.ratio.normalize()),
+CAUGHT          return {**asdict(built), "mutated": built.written > 0}
+restored

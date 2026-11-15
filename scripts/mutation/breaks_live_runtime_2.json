@@ -1,0 +1,34 @@
+[
+ [
+  "            wanted[symbol] = min(_CHANNEL_PRIORITY[c] for c in channels)",
+  "            wanted[symbol] = max(_CHANNEL_PRIORITY[c] for c in channels)"
+ ],
+ [
+  "            self._retry_at = time.monotonic() + self.timings.restart_delay_seconds",
+  "            self._retry_at = 0.0"
+ ],
+ [
+  "        if wanted:\n            self._idle_since = None\n            if session is not None:",
+  "        if wanted:\n            if session is not None:"
+ ],
+ [
+  "        self.demand.setdefault(instrument_id, set()).add(channel)",
+  "        self.demand[instrument_id] = {channel}"
+ ],
+ [
+  "        # connection (and it discards a dead one, which makes ``held`` false for every service)\n        return self._lease.held",
+  "        # connection (and it discards a dead one, which makes ``held`` false for every service)\n        return True"
+ ],
+ [
+  "    async def acquire(self) -> bool:\n        return self._lease.held",
+  "    async def acquire(self) -> bool:\n        return True"
+ ],
+ [
+  "            self.owner, self.lease_lost = True, False",
+  "            self.owner, self.lease_lost = True, True"
+ ],
+ [
+  "            state = \"RESTART_PENDING\"",
+  "            state = \"STARTING\""
+ ]
+]

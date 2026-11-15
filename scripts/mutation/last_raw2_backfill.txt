@@ -1,0 +1,3 @@
+CAUGHT              if raw_sink is not None and answer.raw:
+CAUGHT                  except Exception as exc:  # noqa: BLE001 - a raw copy 
+restored

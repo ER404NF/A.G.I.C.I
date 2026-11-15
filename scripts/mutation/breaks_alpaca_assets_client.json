@@ -1,0 +1,14 @@
+[
+  ["BASE_URL = \"https://paper-api.alpaca.markets\"", "BASE_URL = \"https://api.alpaca.markets\""],
+  ["PATH = \"/v2/assets\"", "PATH = \"/v1/assets\""],
+  ["ASSET_CLASSES = frozenset({\"us_equity\"})", "ASSET_CLASSES = frozenset({\"us_equity\", \"crypto\"})"],
+  ["        if asset_class not in ASSET_CLASSES:", "        if asset_class in ASSET_CLASSES:"],
+  ["                PATH, params={\"asset_class\": asset_class}, headers=self._headers", "                PATH, params={\"asset_class\": asset_class}"],
+  ["                PATH, params={\"asset_class\": asset_class}, headers=self._headers", "                PATH, params={\"asset_class\": asset_class, \"status\": \"active\"}, headers=self._headers"],
+  ["        raise_for_status(response)\n        return response.content", "        return response.content"],
+  ["            \"APCA-API-SECRET-KEY\": api_secret_key,", "            \"APCA-API-SECRET-KEY\": api_key_id,"],
+  ["        if not api_key_id.strip() or not api_secret_key.strip():", "        if not api_key_id.strip() and not api_secret_key.strip():"],
+  ["        return \"AlpacaAssetsClient()\"", "        return f\"AlpacaAssetsClient({self._headers})\""],
+  ["                f\"network error: {type(exc).__name__}\",", "                f\"network error: {exc}\","],
+  ["            raise ProviderError(\n                PROVIDER_ID, ProviderErrorCategory.TRANSIENT, \"request timed out\"\n            ) from exc", "            raise ProviderError(\n                PROVIDER_ID, ProviderErrorCategory.AUTH, \"request timed out\"\n            ) from exc"]
+]

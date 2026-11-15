@@ -1,0 +1,66 @@
+{
+  "response": {
+    "id": "retail-sales",
+    "name": "Electricity Sales to Ultimate Customers",
+    "description": "Electricity sales to ultimate customer by state and sector (invented text for tests)",
+    "frequency": [
+      {
+        "id": "monthly",
+        "description": "one data point for each month.",
+        "query": "M",
+        "format": "YYYY-MM"
+      },
+      {
+        "id": "quarterly",
+        "description": "one data point for each quarter.",
+        "query": "Q",
+        "format": "YYYY-\"Q\"Q"
+      },
+      {
+        "id": "annual",
+        "description": "one data point for each year.",
+        "query": "A",
+        "format": "YYYY"
+      }
+    ],
+    "facets": [
+      {
+        "id": "stateid",
+        "description": "State / Census Region"
+      },
+      {
+        "id": "sectorid",
+        "description": "Sector"
+      }
+    ],
+    "data": {
+      "revenue": {
+        "alias": "Revenue from Sales to Ultimate Customers",
+        "units": "million dollars"
+      },
+      "sales": {
+        "alias": "Megawatthours Sold to Ultimate Customers",
+        "units": "million kilowatthours"
+      },
+      "price": {
+        "alias": "Average Price of Electricity to Ultimate Customers",
+        "units": "cents per kilowatthour"
+      },
+      "customers": {
+        "alias": "Number of Ultimate Customers",
+        "units": "Number of customers"
+      }
+    },
+    "startPeriod": "2001-01",
+    "endPeriod": "2022-07",
+    "defaultDateFormat": "YYYY-MM",
+    "defaultFrequency": "monthly"
+  },
+  "request": {
+    "command": "/v2/electricity/retail-sales/",
+    "params": {
+      "api_key": "REDACTED"
+    }
+  },
+  "apiVersion": "2.1.11"
+}

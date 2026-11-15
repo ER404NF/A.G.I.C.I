@@ -1,0 +1,10 @@
+[
+ [
+  "                if time.monotonic() - last_build_check >= BUILD_CHECK_SECONDS:",
+  "                if False:"
+ ],
+ [
+  "                    last_build_check = time.monotonic()\n                    await hub.check_builds()",
+  "                    last_build_check = time.monotonic()"
+ ]
+]

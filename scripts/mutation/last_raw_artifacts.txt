@@ -1,0 +1,60 @@
+CAUGHT  _SAFE = re.compile(r"^[a-z0-9_]{1,40}$")
+CAUGHT  _SAFE = re.compile(r"^[a-z0-9_]{1,40}$")
+CAUGHT  _SAFE = re.compile(r"^[a-z0-9_]{1,40}$")
+CAUGHT  _SAFE = re.compile(r"^[a-z0-9_]{1,40}$")
+CAUGHT  _SHA = re.compile(r"^[0-9a-f]{64}$")
+CAUGHT  RAW_SUBPATH = ("raw", "market_data")
+CAUGHT              if not _SAFE.match(value):                 raise RawArtifa
+CAUGHT          digest = hashlib.sha256(body).hexdigest()
+CAUGHT  f"date={day.astimezone(UTC).date().isoformat()}/{digest}.json.gz"
+CAUGHT  f"{kind.value.lower()}/provider={provider_id}/feed={feed_id}/"
+MISSED          compressed = gzip.compress(body, mtime=0)
+MISSED          if target.exists() and target.stat().st_size == len(compressed
+CAUGHT          if target.exists() and target.stat().st_size == len(compressed
+CAUGHT              return WrittenArtifact(relative, digest, len(body), len(co
+CAUGHT          target.parent.mkdir(parents=True, exist_ok=True)
+MISSED              os.replace(temp, target)  # atomic on one volume
+CAUGHT          finally:             temp.unlink(missing_ok=True)
+CAUGHT          return WrittenArtifact(relative, digest, len(body), len(compre
+CAUGHT          return WrittenArtifact(relative, digest, len(body), len(compre
+CAUGHT          if not target.is_relative_to(self._root.resolve()) or not rela
+CAUGHT          if not target.is_relative_to(self._root.resolve()) or not rela
+CAUGHT          if not target.is_relative_to(self._root.resolve()) or not rela
+CAUGHT          return gzip.decompress(self.path_of(relative).read_bytes())
+MISSED          if not _SHA.match(content_sha256):             return False
+CAUGHT              return hashlib.sha256(self.read(relative)).hexdigest() == 
+MISSED          except (OSError, EOFError, gzip.BadGzipFile, RawArtifactError)
+CAUGHT          except (OSError, EOFError, gzip.BadGzipFile, RawArtifactError)
+CAUGHT          except (OSError, EOFError, gzip.BadGzipFile, RawArtifactError)
+CAUGHT          self.path_of(relative).unlink(missing_ok=True)
+MISSED          if not self._root.exists():             return 0
+CAUGHT          return sum(f.stat().st_size for f in self._root.rglob("*") if 
+CAUGHT                  day=now,                 body=answer.body,
+CAUGHT                      window_start_ns=window[0],
+CAUGHT                      window_end_ns=window[1],
+CAUGHT                      timeframe_seconds=request.timeframe_seconds,      
+CAUGHT                      instrument_id=request.instrument_id,
+CAUGHT                      request=dict(answer.request),
+CAUGHT                      http_status=answer.status,
+CAUGHT                      created_at=now,                 )
+CAUGHT                  await session.commit()      return sink
+MISSED      plan.over_cap_bytes = max(0, total_bytes - cap_bytes)
+CAUGHT          if plan.remaining_bytes <= cap_bytes:             break
+CAUGHT          if not candidate.verified:             plan.kept_unverified.ap
+CAUGHT          plan.remaining_bytes -= candidate.stored_bytes
+CAUGHT      for candidate in sorted(candidates, key=lambda c: (c.created_at, c
+CAUGHT      for candidate in sorted(candidates, key=lambda c: (c.created_at, c
+CAUGHT          if not ok:             result.skipped_mismatch.append(candidat
+CAUGHT          await asyncio.to_thread(store.delete, candidate.relative_path)
+CAUGHT              await repo.mark_raw_artifact_pruned(session, candidate.art
+CAUGHT          result.deleted += 1         result.freed_bytes += candidate.st
+CAUGHT          result.deleted += 1 
+MISSED              artifact.instrument_id is not None             and artifac
+MISSED              artifact.instrument_id is not None             and artifac
+CAUGHT                  start <= artifact.window_start_ns and artifact.window_
+CAUGHT                  start <= artifact.window_start_ns and artifact.window_
+CAUGHT                  start <= artifact.window_start_ns and artifact.window_
+MISSED                  artifact.feed_id,                 artifact.timeframe_s
+CAUGHT                      adjustment_mode="RAW",
+CAUGHT                  artifact.stored_bytes,                 artifact.create
+restored

@@ -1,0 +1,6 @@
+[
+  ["    return _WIDE.divide(numerator, denominator).quantize(\n        _SCALE, rounding=ROUND_HALF_EVEN, context=_WIDE\n    )", "    return _WIDE.divide(numerator, denominator)"],
+  ["_SCALE, rounding=ROUND_HALF_EVEN, context=_WIDE", "_SCALE, rounding=ROUND_DOWN, context=_WIDE"],
+  ["STORAGE_DECIMALS = 18", "STORAGE_DECIMALS = 17"],
+  ["_WIDE = Context(prec=60)", "_WIDE = Context(prec=28)"]
+]

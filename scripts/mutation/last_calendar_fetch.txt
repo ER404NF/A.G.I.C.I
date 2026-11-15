@@ -1,0 +1,21 @@
+CAUGHT          report.error = str(exc)  # already free of keys and response b
+CAUGHT      except (SchemaMismatchError, NotADataFileError) as exc:         re
+CAUGHT      inside = [row for row in parsed.records if start <= row.session_da
+CAUGHT      inside = [row for row in parsed.records if start <= row.session_da
+CAUGHT      inside = [row for row in parsed.records if start <= row.session_da
+CAUGHT      report.outside_range = len(parsed.records) - len(inside)
+CAUGHT      report.unparsable = parsed.unparsable
+CAUGHT      report.days_returned = len({row.session_date for row in inside})
+MISSED      report.warnings = [f"{w.code}: {w.message}" for w in parsed.warnin
+CAUGHT      if report.outside_range:         report.warnings.append(
+CAUGHT          session, inside, source_id=SOURCE_ID, observed_at=observed_at
+CAUGHT      if report.unparsable or report.outside_range:         report.warni
+CAUGHT      if report.unparsable or report.outside_range:         report.warni
+CAUGHT      if report.unparsable or report.outside_range:         report.warni
+CAUGHT      elif not inside:
+CAUGHT          if stored:             report.warnings.append(
+CAUGHT              end,             {(row.session_date, row.session_kind.valu
+CAUGHT              {(row.session_date, row.session_kind.value) for row in ins
+MISSED              US_EQUITY_GROUP,             start,             end,      
+CAUGHT  SOURCE_ID = "alpaca_calendar"
+restored

@@ -1,0 +1,5 @@
+CAUGHT              official_bist_coverage=None if imported is None else impor
+MISSED                      MarketDataCoverage.provider_id == IMPORT_PROVIDER_
+MISSED                      MarketDataCoverage.adjustment_mode == AdjustmentMo
+MISSED          return MarketDataQuality(found) if found is not None else Fals
+restored

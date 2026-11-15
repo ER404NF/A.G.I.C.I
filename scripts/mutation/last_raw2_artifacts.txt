@@ -1,0 +1,7 @@
+CAUGHT          compressed = gzip.compress(body, mtime=0)
+CAUGHT          if target.exists() and target.stat().st_size == len(compressed
+CAUGHT          except (OSError, EOFError, gzip.BadGzipFile, RawArtifactError)
+CAUGHT      plan.over_cap_bytes = max(0, total_bytes - cap_bytes)
+CAUGHT              artifact.instrument_id is not None             and artifac
+CAUGHT                  artifact.feed_id,                 artifact.timeframe_s
+restored

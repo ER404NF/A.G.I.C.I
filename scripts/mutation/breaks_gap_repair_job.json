@@ -1,0 +1,11 @@
+[
+  ["    return {\"gap_id\": str(gap_id), \"demand\": demand}", "    return {\"gap_id\": str(gap_id), \"demand\": False}"],
+  ["    return gap_id, payload.get(\"demand\") is True", "    return gap_id, bool(payload.get(\"demand\"))"],
+  ["    if not isinstance(raw, str):\n        raise GapRepairJobError(\"the payload has no gap_id\")", "    if False:\n        raise GapRepairJobError(\"the payload has no gap_id\")"],
+  ["            priority=request_priority_for(priority_for(demand)),", "            priority=request_priority_for(priority_for(False)),"],
+  ["            budget_for=lambda provider_id: shared_budget_for(provider_id, factory),", "            budget_for=lambda provider_id: None,"],
+  ["            disk_guard=lambda: backfill_pause_reason(bars_root, settings.market_data_max_local_gb),", "            disk_guard=None,"],
+  ["        bars_root = settings.data.root.joinpath(*BARS_SUBPATH)\n", "        bars_root = settings.data.root\n"],
+  ["    finally:\n        await engine.dispose()", "    finally:\n        pass"],
+  ["    gap_id, demand = parse_payload(context.payload)\n    settings = get_settings()", "    settings = get_settings()\n    gap_id, demand = parse_payload(context.payload)"]
+]

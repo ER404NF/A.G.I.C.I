@@ -1,0 +1,3 @@
+[
+ ["            anchor_ids(self.spec.parameters, anchors) if self._definition.needs_anchors else anchors", "            anchors"]
+]

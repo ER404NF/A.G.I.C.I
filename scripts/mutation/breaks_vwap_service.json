@@ -1,0 +1,7 @@
+[
+ ["            wanted_start = max(0, start_ns - max(preroll_bars * span * margin, preroll_ns))", "            wanted_start = max(0, start_ns - preroll_bars * span * margin)"],
+ ["            and any(ALGORITHMS[s.indicator_id].needs_anchors for s in specs)\n        ):", "            and True\n        ):"],
+ ["            anchors = await self._anchor_loader(\n                instrument_id, bars[0].bar_start_ns, bars[-1].bar_start_ns\n            )", "            anchors = await self._anchor_loader(instrument_id, start_ns, end_ns)"],
+ ["            if definition.needs_anchors and anchors is None:", "            if False:"],
+ ["            anchor_of: AnchorOf = anchors or _no_anchors", "            anchor_of: AnchorOf = self._anchors or anchors or _no_anchors"]
+]

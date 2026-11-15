@@ -1,0 +1,10 @@
+[
+  ["        if self.action_type not in SPLIT_TYPES or self.old_rate is None or self.new_rate is None:\n            return None", "        if self.old_rate is None or self.new_rate is None:\n            return None"],
+  ["    if not isinstance(value, str):\n        raise CorporateActionError(f\"{name} is not a date string\")", "    if not isinstance(value, str):\n        return None"],
+  ["        return format(value.normalize(), \"f\") if value.is_finite() else str(value)", "        return format(value, \"f\") if value.is_finite() else str(value)"],
+  ["    if isinstance(value, int) and not isinstance(value, bool):\n        return str(value)", "    if isinstance(value, int):\n        return str(value)"],
+  ["    if isinstance(value, list):\n        return [_plain(v) for v in value]", "    if isinstance(value, list):\n        return value"],
+  ["        cusip=cusip if isinstance(cusip, str) and cusip.strip() else None,", "        cusip=cusip,"],
+  ["        cash_rate=rates[\"cash_rate\"],", "        cash_rate=rates[\"rate\"],"],
+  ["    \"capital_gains_distributions\": CorporateActionType.CAPITAL_GAINS_DISTRIBUTION,", "    \"capital_gains_distribution\": CorporateActionType.CAPITAL_GAINS_DISTRIBUTION,"]
+]

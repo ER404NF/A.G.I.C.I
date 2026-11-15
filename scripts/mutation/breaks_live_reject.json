@@ -1,0 +1,6 @@
+[
+  ["        bars = self._reject_unstorable(self._sink.drain_bars())", "        bars = self._sink.drain_bars()"],
+  ["            self.status.bars_rejected += 1\n", ""],
+  ["            if problem is None:\n                keep.append(bar)\n                continue", "            if problem is None:\n                continue"],
+  ["        return keep\n", "        return bars\n"]
+]

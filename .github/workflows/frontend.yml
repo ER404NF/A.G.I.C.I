@@ -1,0 +1,60 @@
+name: Frontend
+
+# M1.28.2's required triggers, same as backend.yml. Quoted "on" for the
+# same YAML 1.1 "Norway problem" reason documented there.
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: these jobs only read the repository (CLOSEOUT 01-05).
+permissions:
+  contents: read
+
+# M1.28.1 zero-budget cost policy: one small job, no browser install
+# here (that's integration.yml's job, which needs a live backend to
+# run Playwright's E2E suite against) — this job stops at Vitest +
+# the production build, matching M1.28.2's own 8-step list exactly.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        # `pnpm/action-setup`'s auto-detection from `packageManager`
+        # needs `package_json_file` to resolve against the repo root
+        # (where that field actually lives, M1.12.2) rather than this
+        # job's `apps/web` working directory — a path ambiguity this
+        # sandbox has no way to verify against a real Actions run, so
+        # pinned explicitly instead. Keep this in sync with root
+        # `package.json`'s `packageManager` field.
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies (frozen — never modifies pnpm-lock.yaml)
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Vitest
+        run: pnpm test
+
+      - name: Production build
+        run: pnpm build

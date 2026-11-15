@@ -1,0 +1,13 @@
+CAUGHT              accepted_dir=imports / "accepted",
+CAUGHT              rejected_dir=imports / "rejected",
+CAUGHT              official=bool(args.official),
+CAUGHT              dry_run=not args.execute,
+CAUGHT              dry_run=not args.execute,
+CAUGHT          return {**asdict(report), "executed": bool(args.execute)}     
+CAUGHT      return 1 if report["reasons"] else 0   def _raw_cap_bytes
+CAUGHT          print("error: --instrument is not a UUID")         return 2
+MISSED              lines.append(f"moved to        {imports / 'rejected'}")
+CAUGHT      imports = get_settings().data.root / "imports"
+CAUGHT              manifest_path=Path(args.manifest),             instrument_
+CAUGHT      imported.set_defaults(func=_cmd_import_bist_csv)
+restored

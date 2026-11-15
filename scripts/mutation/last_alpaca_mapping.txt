@@ -1,0 +1,48 @@
+MISSED  PROVIDER_ID = "alpaca"
+CAUGHT      "NASDAQ": "XNAS",
+CAUGHT      "ARCA": "ARCX",
+CAUGHT      "NYSEARCA": "ARCX",
+CAUGHT      "AMEX": "XASE",
+CAUGHT      "BATS": "BATS",
+CAUGHT      if not isinstance(value, str) or not value.strip():         raise 
+MISSED      return value.strip()   def _flag
+CAUGHT      if not isinstance(value, bool):         raise AlpacaAssetsError(f"
+CAUGHT      if not isinstance(payload, list):         raise AlpacaAssetsError(
+CAUGHT              if not isinstance(item, dict):                 raise Alpac
+CAUGHT              if not isinstance(attributes, list) or not all(isinstance(
+MISSED                  cusip=cusip if isinstance(cusip, str) and cusip.strip(
+MISSED                  borrow_status=borrow if isinstance(borrow, str) and bo
+CAUGHT          if asset.asset_id in seen:             result.unparsable += 1 
+CAUGHT          seen.add(asset.asset_id)
+CAUGHT          except AlpacaAssetsError:             result.unparsable += 1  
+CAUGHT              "fractionable": self.fractionable,             "attributes
+CAUGHT          found["cusip"] = self.cusip
+CAUGHT          existing.symbol == asset.symbol         and existing.status ==
+CAUGHT          and existing.tradable == asset.tradable 
+CAUGHT          and existing.exchange == asset.exchange 
+CAUGHT          and existing.asset_class == asset.asset_class 
+CAUGHT          and dict(existing.metadata) == asset.metadata()
+MISSED          by_symbol[_SYMBOLS.normalize_for_match(ref.symbol)].append(ref
+SKIP 0             plan.unmapped_exchange[asset.exchange] = plan.unmapped_exc
+CAUGHT              c for c in by_symbol.get(_SYMBOLS.normalize_for_match(asse
+CAUGHT          if not candidates:             plan.unmatched += 1
+CAUGHT          if len(candidates) > 1:             plan.warnings.append(
+CAUGHT          if current is not None and current.instrument_id != target:
+CAUGHT          if current is None:             plan.creates.append((asset, ta
+CAUGHT          elif _same(current, asset):             plan.unchanged.append(
+CAUGHT      plan.not_listed_now = sum(1 for asset_id in known if asset_id not 
+CAUGHT          listed.add(asset.asset_id)
+CAUGHT                  .where(Instrument.lifecycle_status == LifecycleStatus.
+MISSED                  .join(Venue, Venue.venue_id == Instrument.primary_venu
+CAUGHT                      ProviderInstrument.provider_id == PROVIDER_ID,    
+CAUGHT                  data_available=None,
+CAUGHT                  first_seen_at=observed_at,                 last_seen_a
+CAUGHT          row.provider_status = asset.status         row.tradable = asse
+MISSED          row.provider_symbol = asset.symbol         row.provider_exchan
+CAUGHT      for asset, _ in plan.unchanged:
+MISSED      except AlpacaAssetsError as exc:         report.error = f"the answ
+CAUGHT          report.error = str(exc) or type(exc).__name__         return r
+MISSED      if execute:         await apply_mapping(session, plan, observed_at
+CAUGHT      report.unparsable = parsed.unparsable
+CAUGHT      if plan.unmapped_exchange:         report.warnings.append(
+restored

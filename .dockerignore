@@ -1,0 +1,27 @@
+# Build context is the repository root (compose.yaml: build.context ".").
+# Nothing secret, local or heavy may enter an image layer.
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+secrets
+data
+docs
+spec
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage*
+**/htmlcov
+apps/web/dist
+apps/web/coverage
+apps/web/playwright-report
+apps/web/test-results
+**/*.breakbak
+**/*.breaklock

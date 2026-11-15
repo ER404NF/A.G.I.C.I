@@ -1,0 +1,56 @@
+# secrets
+.env
+.env.*
+!.env.example
+secrets/*
+!secrets/README.md
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+.coverage
+.coverage.*
+htmlcov/
+
+# node
+node_modules/
+apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/coverage/
+
+# local databases/data
+#
+# M1.4.1's literal example (data/raw/* + !data/**/.gitkeep) only un-ignores
+# .gitkeep/README.md at the immediate top level: once a subdirectory (e.g.
+# data/raw/alpaca/) itself matches "data/raw/*", git won't descend into it to
+# apply the negation, so nested .gitkeep files silently never get tracked.
+# Fixed with the dir/** + !dir/**/ pattern (un-ignore every directory so git
+# still traverses it; only files are ignored) — same intent, still passes
+# M1.4.1's own acceptance test (fake .env/secrets/data/raw/test.csv all still
+# ignored).
+postgres-data/
+data/raw/**
+data/normalized/**
+data/parquet/**
+data/imports/**
+!data/raw/**/
+!data/normalized/**/
+!data/parquet/**/
+!data/imports/**/
+!data/**/README.md
+!data/**/.gitkeep
+
+# logs
+logs/
+*.log
+
+# IDE/OS
+.idea/
+.vscode/*.local.json
+.DS_Store
+Thumbs.db

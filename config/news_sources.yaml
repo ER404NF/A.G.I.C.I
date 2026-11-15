@@ -1,0 +1,65 @@
+# M9 news/event source registry (spec/milestones/M09.md M9.1, M9.3, M9.9, M9.37).
+#
+# Loaded by apps/api/src/trading_platform/news/registry.py; `trading-platform news sources sync`
+# writes it to the news_sources table. This file is the authority: a source that is not here is
+# disabled in the database. Every URL below was fetched and parsed for real before it was listed.
+#
+# copyright_policy (ADR-0032): METADATA_ONLY keeps hashes, URLs and snippets only; STORE_PAYLOAD also
+# keeps the fetched bytes and REQUIRES a terms_note saying why that is allowed.
+#
+# Not configured, on purpose: the SEC feeds (the SEC requires a declared contact address in the
+# User-Agent, and that decision is the owner's), KAP (no public developer API is established, M9.7)
+# and GDELT (discovery only, not an authority, M9.8). They are not stubbed with guessed URLs.
+
+version: 1
+user_agent: "agici-research/0.1 (personal research tool; public feed polling)"
+
+sources:
+  - source_id: fed_press
+    display_name: Federal Reserve press releases
+    authority_class: PRIMARY_CENTRAL_BANK
+    copyright_policy: STORE_PAYLOAD
+    terms_note: US federal government publication on federalreserve.gov, offered as a public RSS feed.
+    feeds:
+      - url: https://www.federalreserve.gov/feeds/press_all.xml
+        poll_interval_seconds: 600
+      - url: https://www.federalreserve.gov/feeds/press_monetary.xml
+        poll_interval_seconds: 600
+
+  - source_id: fed_speeches
+    display_name: Federal Reserve speeches and testimony
+    authority_class: PRIMARY_CENTRAL_BANK
+    copyright_policy: STORE_PAYLOAD
+    terms_note: US federal government publication on federalreserve.gov, offered as public RSS feeds.
+    feeds:
+      - url: https://www.federalreserve.gov/feeds/speeches.xml
+        poll_interval_seconds: 1800
+        default_event_type: CENTRAL_BANK_SPEECH
+      - url: https://www.federalreserve.gov/feeds/testimony.xml
+        poll_interval_seconds: 1800
+        default_event_type: CENTRAL_BANK_SPEECH
+
+  - source_id: ecb_press
+    display_name: European Central Bank press releases and statistical press releases
+    authority_class: PRIMARY_CENTRAL_BANK
+    copyright_policy: METADATA_ONLY  # the ECB's reuse terms have not been reviewed for this project
+    feeds:
+      - url: https://www.ecb.europa.eu/rss/press.html
+        poll_interval_seconds: 600
+      - url: https://www.ecb.europa.eu/rss/statpress.html
+        poll_interval_seconds: 1800
+
+  - source_id: bls_releases
+    display_name: US Bureau of Labor Statistics releases
+    authority_class: PRIMARY_STATISTICS
+    copyright_policy: STORE_PAYLOAD
+    terms_note: US federal government publication on bls.gov, offered as public RSS feeds.
+    feeds:
+      - url: https://www.bls.gov/feed/bls_latest.rss
+        poll_interval_seconds: 900
+      - url: https://www.bls.gov/feed/cpi.rss
+        poll_interval_seconds: 1800
+        default_event_type: INFLATION_RELEASE
+      - url: https://www.bls.gov/feed/empsit.rss
+        poll_interval_seconds: 1800
+        default_event_type: LABOR_RELEASE

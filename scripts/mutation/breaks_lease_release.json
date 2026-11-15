@@ -1,0 +1,7 @@
+[
+  ["        except Exception:\n            # the unlock could not run (the connection broke, or a query on it was cancelled): the", "        except ValueError:\n            # the unlock could not run (the connection broke, or a query on it was cancelled): the"],
+  ["            with contextlib.suppress(Exception):\n                await connection.invalidate()\n            return\n        await connection.close()", "            with contextlib.suppress(Exception):\n                await connection.close()\n            return\n        await connection.close()"],
+  ["            with contextlib.suppress(Exception):\n                await connection.invalidate()\n            return\n        await connection.close()", "            await connection.invalidate()\n            return\n        await connection.close()"],
+  ["        await connection.close()\n\n    async def _discard", "        pass\n\n    async def _discard"],
+  ["        connection, self._connection = self._connection, None\n        if connection is None:\n            return\n        try:", "        connection = self._connection\n        if connection is None:\n            return\n        try:"]
+]

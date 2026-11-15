@@ -1,0 +1,5 @@
+[
+  ["    price_basis: str = Field(default=\"RAW\", max_length=60)\n    text: str | None = Field(default=None, max_length=MAX_TEXT_CHARS)", "    price_basis: str = Field(default=\"RAW\", max_length=60)\n    text: str | None = Field(default=None, max_length=2000)"],
+  ["    price_basis: str | None = Field(default=None, max_length=60)\n    text: str | None = Field(default=None, max_length=MAX_TEXT_CHARS)", "    price_basis: str | None = Field(default=None, max_length=60)\n    text: str | None = Field(default=None, max_length=2000)"],
+  ["    price_basis: str = Field(default=\"RAW\", max_length=60)\n    text: str | None = Field(default=None, max_length=MAX_TEXT_CHARS)", "    price_basis: str = Field(default=\"RAW\", max_length=60)\n    text: str | None = Field(default=None, max_length=8000)"]
+]

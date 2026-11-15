@@ -1,0 +1,36 @@
+"""Drawing vocabularies (M7.53, M7.1)."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class DrawingType(StrEnum):
+    TREND_LINE = "TREND_LINE"
+    RAY = "RAY"
+    HORIZONTAL_RAY = "HORIZONTAL_RAY"
+    HORIZONTAL_LINE = "HORIZONTAL_LINE"
+    VERTICAL_LINE = "VERTICAL_LINE"
+    RECTANGLE = "RECTANGLE"
+    ARROW = "ARROW"
+    TEXT = "TEXT"
+    PRICE_RANGE = "PRICE_RANGE"
+    DATE_RANGE = "DATE_RANGE"
+    DATE_PRICE_RANGE = "DATE_PRICE_RANGE"
+    FIB_RETRACEMENT = "FIB_RETRACEMENT"
+    FIB_EXTENSION = "FIB_EXTENSION"
+
+
+class DrawingScope(StrEnum):
+    CHART = "CHART"
+    LAYOUT_SYMBOL = "LAYOUT_SYMBOL"
+    GLOBAL_SYMBOL = "GLOBAL_SYMBOL"
+
+
+class SnapSource(StrEnum):
+    OHLC_OPEN = "OHLC_OPEN"
+    OHLC_HIGH = "OHLC_HIGH"
+    OHLC_LOW = "OHLC_LOW"
+    OHLC_CLOSE = "OHLC_CLOSE"
+    INDICATOR = "INDICATOR"
+    FREE = "FREE"

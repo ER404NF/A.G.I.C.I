@@ -1,0 +1,3 @@
+CAUGHT          if instrument_id is not None and row.instrument_id is None:
+CAUGHT          CorporateActionRow.effective_date, CorporateActionRow.provider
+restored

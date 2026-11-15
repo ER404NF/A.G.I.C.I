@@ -1,0 +1,14 @@
+[
+  ["    if provider_id in ADAPTER_FACTORIES:\n        return None", "    if provider_id in ADAPTER_FACTORIES:\n        return 'x'"],
+  ["    if provider_id not in BUILTIN_FACTORIES:", "    if False:"],
+  ["    return check() if check is not None else None", "    return None"],
+  ["    if unavailable_reason(provider_id) is not None:\n        return None", "    if False:\n        return None"],
+  ["    if fake is not None:\n        return fake()", "    if False:\n        return fake()"],
+  ["    return BUILTIN_FACTORIES[provider_id](session_classifier)", "    return BUILTIN_FACTORIES[provider_id](None)"],
+  ["    if missing:\n        return f\"Alpaca keys", "    if False:\n        return f\"Alpaca keys"],
+  ["        if not present\n", "        if present\n"],
+  ["ALPACA_CREDENTIALS = (\"ALPACA_API_KEY_ID\", \"ALPACA_API_SECRET_KEY\")", "ALPACA_CREDENTIALS = (\"ALPACA_API_KEY_ID\",)"],
+  ["        credentials[\"ALPACA_API_KEY_ID\"].get_secret_value(),\n        credentials[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),", "        credentials[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),\n        credentials[\"ALPACA_API_KEY_ID\"].get_secret_value(),"],
+  ["    return sorted({*BUILTIN_FACTORIES, *ADAPTER_FACTORIES})", "    return sorted({*BUILTIN_FACTORIES})"],
+  ["    \"coinbase_exchange\": _coinbase,\n    \"alpaca\": _alpaca,", "    \"coinbase_exchange\": _coinbase,"]
+]

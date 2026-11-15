@@ -1,0 +1,15 @@
+{
+  "response": {
+    "id": "electricity",
+    "name": "Electricity",
+    "description": "root children (invented)",
+    "routes": [
+      {
+        "id": "retail-sales",
+        "name": "Retail sales"
+      }
+    ]
+  },
+  "request": {},
+  "apiVersion": "2.1.11"
+}

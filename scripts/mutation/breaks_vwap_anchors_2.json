@@ -1,0 +1,5 @@
+[
+ ["        return (iso.year, iso.week)", "        return iso.week"],
+ ["        return (local.year, local.month)", "        return local.month"],
+ ["                session = moment.astimezone(local_zone).date()", "                session = moment.date()"]
+]

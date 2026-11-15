@@ -1,0 +1,57 @@
+/* M2.4 styling architecture:
+     CSS custom properties = design truth  (tokens.css, themes.css)
+       -> Tailwind utilities               (the @theme block below)
+       -> React components
+   Semantic meaning is never encoded through Tailwind palette names in JSX. */
+@import 'tailwindcss';
+@import './tokens.css';
+@import './themes.css';
+@import './accessibility.css';
+@import './utilities.css';
+
+/* Tailwind utilities backed by the semantic tokens (`bg-tp-panel`,
+   `text-tp-muted`, ...). `inline` makes the utilities read the live CSS
+   variable, so switching `data-theme` re-colors everything without a rebuild. */
+@theme inline {
+  --color-tp-app: var(--color-app-bg);
+  --color-tp-panel: var(--color-panel-bg);
+  --color-tp-surface: var(--color-surface);
+  --color-tp-elevated: var(--color-surface-elevated);
+  --color-tp-line: var(--color-border);
+  --color-tp-line-strong: var(--color-border-strong);
+  --color-tp-text: var(--color-text);
+  --color-tp-text-2: var(--color-text-secondary);
+  --color-tp-muted: var(--color-text-muted);
+  --color-tp-accent: var(--color-accent);
+  --color-tp-accent-hover: var(--color-accent-hover);
+  --color-tp-on-accent: var(--color-on-accent);
+  --color-tp-positive: var(--color-positive);
+  --color-tp-negative: var(--color-negative);
+  --color-tp-warning: var(--color-warning);
+  --color-tp-danger: var(--color-danger);
+  --color-tp-focus: var(--color-focus-ring);
+  --color-tp-scrim: var(--color-scrim);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-data);
+  --radius-tp-sm: var(--radius-sm);
+  --radius-tp-md: var(--radius-md);
+  --radius-tp-lg: var(--radius-lg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-app-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

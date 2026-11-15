@@ -1,0 +1,15 @@
+[
+  ["                select(MarketSession).where(\n                    MarketSession.venue_group == venue_group,\n                    MarketSession.session_date >= start,\n                    MarketSession.session_date <= end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0", "                select(MarketSession).where(\n                    MarketSession.session_date >= start,\n                    MarketSession.session_date <= end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0"],
+  ["                    MarketSession.session_date >= start,\n                    MarketSession.session_date <= end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0", "                    MarketSession.session_date > start,\n                    MarketSession.session_date <= end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0"],
+  ["                    MarketSession.session_date >= start,\n                    MarketSession.session_date <= end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0", "                    MarketSession.session_date >= start,\n                    MarketSession.session_date < end,\n                )\n            )\n        )\n        .scalars()\n        .all()\n    )\n    removed = 0"],
+  ["        if (row.session_date, row.session_kind) not in keep:", "        if (row.session_date, row.session_kind) in keep:"],
+  ["        if (row.session_date, row.session_kind) not in keep:", "        if row.session_date not in {d for d, _ in keep}:"],
+  ["            await session.delete(row)\n            removed += 1", "            await session.delete(row)\n            removed += 2"],
+  ["    conditions = [MarketSession.venue_group == venue_group]\n    if start is not None:", "    conditions = []\n    if start is not None:"],
+  ["    if start is not None:\n        conditions.append(MarketSession.session_date >= start)", "    if False:\n        conditions.append(MarketSession.session_date >= start)"],
+  ["        conditions.append(MarketSession.session_date >= start)", "        conditions.append(MarketSession.session_date > start)"],
+  ["    if end is not None:\n        conditions.append(MarketSession.session_date <= end)", "    if False:\n        conditions.append(MarketSession.session_date <= end)"],
+  ["        conditions.append(MarketSession.session_date <= end)", "        conditions.append(MarketSession.session_date < end)"],
+  ["                func.min(MarketSession.session_date),\n                func.max(MarketSession.session_date),", "                func.max(MarketSession.session_date),\n                func.min(MarketSession.session_date),"],
+  ["    return int(row[0]), row[1], row[2]", "    return int(row[0]), row[2], row[1]"]
+]

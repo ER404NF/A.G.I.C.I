@@ -1,0 +1,24 @@
+{
+  "articles": [
+    {
+      "url": "https://9to5mac.com/2026/07/18/is-apple-one-worth-it-for-you/",
+      "url_mobile": "",
+      "title": "Is Apple One worth it for you after recent price hikes ? ",
+      "seendate": "20260719T004500Z",
+      "socialimage": "https://i0.wp.com/9to5mac.com/wp-content/uploads/sites/6/2025/10/apple-one-premier-blue.jpg",
+      "domain": "9to5mac.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    },
+    {
+      "url": "https://www.reuters.com/technology/apple-q3-earnings/",
+      "url_mobile": "",
+      "title": "Apple reports third-quarter earnings",
+      "seendate": "20260819T043000Z",
+      "socialimage": "",
+      "domain": "reuters.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+CAUGHT                      MarketDataGap.reason.in_(list(reasons)),          
+CAUGHT                      MarketDataGap.status.in_(_OPEN_STATUSES),         
+CAUGHT                          MarketDataGap.last_attempt_at <= attempted_bef
+CAUGHT                          MarketDataGap.last_attempt_at <= attempted_bef
+CAUGHT                          MarketDataGap.last_attempt_at.is_(None),
+CAUGHT                      provider_attempts < max_provider_attempts,
+CAUGHT                      provider_attempts < max_provider_attempts,
+CAUGHT                      MarketDataGap.last_attempt_at.asc().nulls_first(),
+MISSED                      MarketDataGap.last_attempt_at.asc().nulls_first(),
+CAUGHT          cast(MarketDataGap.details["provider_attempts"].astext, Intege
+CAUGHT                  .limit(limit)             )         )         .scalars
+MISSED  UNFINISHED_GAP_STATUSES = _OPEN_STATUSES
+restored

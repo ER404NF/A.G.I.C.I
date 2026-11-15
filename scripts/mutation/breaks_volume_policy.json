@@ -1,0 +1,6 @@
+[
+ ["    if volume < 0:\n        raise IndicatorParameterError(\"volume cannot be negative\")", "    if volume < -1e300:\n        raise IndicatorParameterError(\"volume cannot be negative\")"],
+ ["    for v in volume:\n        require_volume(v)\n    stepper = ObvStepper", "    stepper = ObvStepper"],
+ ["    for v in volume:\n        require_volume(v)\n    out: Series = [None] * len(values)", "    out: Series = [None] * len(values)"],
+ ["        require_volume(volume[t])\n        value = stepper.update", "        value = stepper.update"]
+]

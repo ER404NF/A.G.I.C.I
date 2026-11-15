@@ -1,0 +1,21 @@
+[
+  ["    if start > end:\n        print(\"error: --start is after --end\")\n        return 2", "    if False:\n        print(\"error: --start is after --end\")\n        return 2"],
+  ["        print(\"error: --start and --end are dates, YYYY-MM-DD\")\n        return 2", "        print(\"error: --start and --end are dates, YYYY-MM-DD\")\n        return 0"],
+  ["    reason = registry.unavailable_reason(\"alpaca\") if args.execute else None", "    reason = registry.unavailable_reason(\"alpaca\")"],
+  ["    reason = registry.unavailable_reason(\"alpaca\") if args.execute else None", "    reason = None"],
+  ["    if reason is not None:\n        print(f\"error: {reason}\")\n        return 2", "    if reason is not None:\n        print(f\"error: {reason}\")\n        return 0"],
+  ["            if not args.execute:\n                return {\n                    \"range\"", "            if False:\n                return {\n                    \"range\""],
+  ["                if report.error is None:\n                    await session.commit()", "                if True:\n                    await session.commit()"],
+  ["                if report.error is None:\n                    await session.commit()", "                if False:\n                    await session.commit()"],
+  ["                close = getattr(source, \"aclose\", None)\n                if close is not None:\n                    await close()", "                pass"],
+  ["        return {**asdict(report), \"mutated\": report.error is None}", "        return {**asdict(report), \"mutated\": True}"],
+  ["    return 1 if args.execute and report[\"error\"] else 0", "    return 0"],
+  ["    return 1 if args.execute and report[\"error\"] else 0", "    return 1 if report.get(\"error\") else 0"],
+  ["    if len(found) != len(ALPACA_CREDENTIALS):\n        return None", "    if len(found) == 0:\n        return None"],
+  ["    if rows == 0:\n        return \"none stored: Alpaca intraday", "    if rows == 1:\n        return \"none stored: Alpaca intraday"],
+  ["    return f\"{rows} session rows, {first} .. {last}\"", "    return f\"{rows} session rows\""],
+  ["        checks[\"calendar_us_equity\"] = await _calendar_check(factory)", "        pass"],
+  ["    except Exception as exc:  # noqa: BLE001 - reported, not raised\n        return f\"FAILED: {type(exc).__name__}\"\n    if rows == 0:", "    except Exception as exc:  # noqa: BLE001 - reported, not raised\n        return \"ok\"\n    if rows == 0:"],
+  ["                    \"would_request\": f\"GET /v2/calendar start={start} end={end} (inclusive)\",", "                    \"would_request\": \"nothing\","],
+  ["            stored, first, last = await repo.calendar_summary(session, US_EQUITY_GROUP, start, end)", "            stored, first, last = await repo.calendar_summary(session, US_EQUITY_GROUP)"]
+]

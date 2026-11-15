@@ -1,0 +1,2 @@
+CAUGHT                  .where(MarketDataRawArtifact.pruned_at.is_(None))     
+restored

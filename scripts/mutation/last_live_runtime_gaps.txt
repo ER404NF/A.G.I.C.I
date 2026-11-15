@@ -1,0 +1,10 @@
+CAUGHT          if self._gap_scanner is not None:             # only the owner
+CAUGHT              gap_scanner.bind_demand(self.has_demand)
+CAUGHT          return any(instrument_id in stream.demand for stream in self.s
+CAUGHT              await scanner.scan_safely()
+CAUGHT  asyncio.wait_for(halt.wait(), self._timings.gap_scan_seconds)
+CAUGHT  "gap_repair": None if self._gap_scanner is None else self._gap_scanner
+CAUGHT          while not halt.is_set():             await scanner.scan_safely
+CAUGHT          scanner = self._gap_scanner         if scanner is None:       
+CAUGHT      gap_scan_seconds: float = 60.0
+restored

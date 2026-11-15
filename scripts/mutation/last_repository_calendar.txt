@@ -1,0 +1,14 @@
+MISSED                  select(MarketSession).where(                     Marke
+CAUGHT                      MarketSession.session_date >= start,              
+CAUGHT                      MarketSession.session_date >= start,              
+CAUGHT          if (row.session_date, row.session_kind) not in keep:
+CAUGHT          if (row.session_date, row.session_kind) not in keep:
+CAUGHT              await session.delete(row)             removed += 1
+CAUGHT      conditions = [MarketSession.venue_group == venue_group]     if sta
+CAUGHT      if start is not None:         conditions.append(MarketSession.sess
+CAUGHT          conditions.append(MarketSession.session_date >= start)
+CAUGHT      if end is not None:         conditions.append(MarketSession.sessio
+CAUGHT          conditions.append(MarketSession.session_date <= end)
+CAUGHT                  func.min(MarketSession.session_date),                 
+CAUGHT      return int(row[0]), row[1], row[2]
+restored

@@ -1,0 +1,18 @@
+AGICI trading and research platform
+Third-party notices
+
+This file is shipped with the repository and must be kept with any distribution of the web
+application (M5.3, ADR-0068).
+
+------------------------------------------------------------------------
+
+TradingView Lightweight Charts(TM)
+Copyright (c) TradingView, Inc.
+https://www.tradingview.com/
+
+Lightweight Charts is licensed under the Apache License, Version 2.0 (the licence text ships in
+`node_modules/lightweight-charts/LICENSE` and is reproduced by the package manager's licence report).
+The licence asks every application that uses it to carry this attribution notice and to link to
+https://www.tradingview.com/ from the page that shows the chart. The web application meets the link
+requirement with the library's own attribution logo (`layout.attributionLogo`), which stays enabled.
+Used version: 5.2.1 (pinned exactly in `apps/web/package.json`).

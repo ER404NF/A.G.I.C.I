@@ -1,0 +1,6 @@
+CAUGHT              kept_unverified=len(plan.kept_unverified),
+CAUGHT                  mutated=done.deleted > 0,
+CAUGHT      return get_settings().market_data_raw_max_local_gb * 1024**3
+CAUGHT      return get_settings().data.root.joinpath(*RAW_SUBPATH)
+CAUGHT          checks["raw_artifacts"] = await _raw_artifact_check(factory)
+restored

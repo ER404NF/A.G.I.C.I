@@ -1,0 +1,34 @@
+[
+ [
+  "        raw_source = item.get(\"source\") or parameters.pop(\"source\", None)",
+  "        raw_source = item.get(\"source\")"
+ ],
+ [
+  "        parameters = dict(parameters)\n",
+  "        parameters = parameters\n"
+ ],
+ [
+  "        if hub is not None:\n            hub.drop_client(client_id)",
+  "        if False:\n            hub.drop_client(client_id)"
+ ],
+ [
+  "    if not isinstance(raw, list) or not raw or len(raw) > MAX_INSTANCES_PER_CLIENT:",
+  "    if not isinstance(raw, list) or len(raw) > MAX_INSTANCES_PER_CLIENT:"
+ ],
+ [
+  "    if policy not in {p.value for p in SessionPolicy}:",
+  "    if False:"
+ ],
+ [
+  "    if seconds is None:\n        raise IndicatorRequestError",
+  "    if False:\n        raise IndicatorRequestError"
+ ],
+ [
+  "                if time.monotonic() - last_build_check >= BUILD_CHECK_SECONDS:",
+  "                if False:"
+ ],
+ [
+  "                for indicator_message in hub.drain(client_id, DRAIN_BATCH):\n                    await send(indicator_message)",
+  "                for indicator_message in []:\n                    await send(indicator_message)"
+ ]
+]

@@ -1,0 +1,4 @@
+{
+  "error": "Invalid frequency 'millenially' provided. The only valid frequencies are 'monthly', 'quarterly', and 'annual'.",
+  "code": 400
+}

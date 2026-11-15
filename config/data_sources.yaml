@@ -1,0 +1,411 @@
+# M0.4 machine-readable provider registry (spec/milestones/M00.md).
+#
+# Loaded by apps/api/src/trading_platform/data_sources/config_loader.py
+# into apps/api/src/trading_platform/data_sources/registry.py's
+# ProviderRegistry. The registry loader rejects an unknown provider ID
+# (M0.4); feature code must never call a provider directly — always
+# through this registry (M0.0, docs/architecture/data-boundaries.md).
+
+sources:
+  - id: alpaca_iex
+    name: Alpaca Market Data - IEX
+    asset_classes: [us_equity, us_etf]
+    data_types: [trade, quote, bar]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: header_key_secret
+    env_vars: [ALPACA_API_KEY_ID, ALPACA_API_SECRET_KEY]
+    base_urls:
+      rest: https://data.alpaca.markets
+      websocket: wss://stream.data.alpaca.markets/v2/iex
+    limits:
+      historical_requests_per_minute: 200
+      adapter_safe_requests_per_minute: 180
+    freshness:
+      realtime_feed: IEX_ONLY
+      historical_latest_gap_minutes: 15
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    notes:
+      - Free Basic plan; IEX coverage only, never described as consolidated SIP.
+    docs: [https://docs.alpaca.markets/us/docs/about-market-data-api]
+
+  - id: sec_edgar
+    name: SEC EDGAR
+    asset_classes: [us_equity, us_etf, us_fund]
+    data_types: [filing, fundamental_fact, ticker_map]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: user_agent_declaration
+    env_vars: [SEC_USER_AGENT_APP_NAME, SEC_USER_AGENT_CONTACT_EMAIL]
+    base_urls:
+      www: https://www.sec.gov
+      data: https://data.sec.gov
+    limits:
+      max_requests_per_second: 10
+      adapter_safe_requests_per_second: 8
+    freshness:
+      filing_discovery: NEAR_REAL_TIME_VIA_RSS
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes: []
+    docs: [https://www.sec.gov/search-filings/edgar-application-programming-interfaces]
+
+  - id: sec_edgar_filing_discovery
+    name: SEC EDGAR latest-filings feed
+    asset_classes: [us_equity, us_etf, us_fund]
+    data_types: [filing_discovery]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: user_agent_declaration
+    env_vars: [SEC_USER_AGENT_APP_NAME, SEC_USER_AGENT_CONTACT_EMAIL]
+    base_urls:
+      www: https://www.sec.gov
+    limits: { max_requests_per_second: 10, adapter_safe_requests_per_second: 8 }
+    freshness: { filing_discovery: NEAR_REAL_TIME }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - Discovery only; resolve the full filing via sec_edgar's submissions API.
+
+  - id: fred
+    name: FRED / ALFRED
+    asset_classes: [macro]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: api_key
+    env_vars: [FRED_API_KEY]
+    base_urls:
+      rest: https://api.stlouisfed.org/fred
+    limits:
+      max_requests_per_minute: 120
+      adapter_safe_requests_per_minute: 100
+    freshness: { revision_aware: true }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - 'Up to 120 requests per minute before a 429 (https://fred.stlouisfed.org/docs/api/fred/errors.html, read 2026-11-03); not complying can mean a temporary block. 423 Locked is also returned.'
+      - Supports REVISED_RESEARCH and POINT_IN_TIME query modes.
+
+  - id: bls
+    name: BLS Public Data API
+    asset_classes: [macro]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: optional_registration_key
+    env_vars: [BLS_REGISTRATION_KEY]
+    base_urls:
+      rest: https://api.bls.gov/publicAPI/v2/timeseries/data/
+    limits:
+      unregistered_series_per_request: 25
+      registered_series_per_request: 50
+      adapter_safe_requests_per_10_seconds: 40
+    freshness: {}
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes: []
+
+  - id: us_treasury
+    name: US Treasury daily par yield curve
+    asset_classes: [rates]
+    data_types: [yield_curve]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: none
+    env_vars: []
+    base_urls:
+      csv: https://home.treasury.gov
+    limits: {}
+    freshness: { publication: DAILY }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes: []
+
+  - id: ecb
+    name: ECB Data Portal - daily FX reference rates
+    asset_classes: [fx]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rest: https://data-api.ecb.europa.eu/service
+    limits: {}
+    freshness: { publication: DAILY }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - Reference rates only, never execution-grade intraday FX quotes.
+      - Live-reverified 2026-10-10, superseding the earlier 2026-09-13 HTTP 503 - the real
+        endpoint serves format=csvdata exactly as documented, confirmed via
+        marketdata/reference_fetch.py and trading-platform reference-data refresh --source ecb.
+
+  - id: frankfurter
+    name: Frankfurter FX convenience aggregator
+    asset_classes: [fx]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_C_OPEN_AGGREGATOR
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rest: https://api.frankfurter.dev/v2
+    limits: {}
+    freshness: { publication: DAILY }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - Aggregator; canonical records are always source="frankfurter", never "ecb".
+      - v2 response confirmed live as a flat array, not the classic {base,date,rates} wrapper.
+
+  - id: twelve_data
+    name: Twelve Data Basic (quota-limited fallback)
+    asset_classes: [fx, us_equity, crypto]
+    data_types: [quote, bar]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: api_key
+    env_vars: [TWELVE_DATA_API_KEY]
+    base_urls:
+      rest: https://api.twelvedata.com
+      websocket: wss://ws.twelvedata.com
+    limits:
+      credits_per_minute: 8
+      credits_per_day: 800
+      reserve_daily_credits: 80
+    freshness: { realtime: PLAN_DEPENDENT }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    enabled: false
+    notes:
+      - 'Disabled until the owner supplies a key and opts in (OWNER-ACTIONS 2e). The REST client
+        (providers/twelvedata/) is built from the vendor docs read 2026-11-03 and tested against
+        mock transports; it has never been called. Every request is paid for from the credit
+        budget first, is never retried, and a non-critical one is refused in DEGRADED_QUOTA.'
+      - 'The account''s real limits are whatever /api_usage returns (plan_limit per minute,
+        plan_daily_limit per day); 8 and 800 are the project''s Basic-plan assumption (M0.17).'
+
+  - id: coinbase
+    name: Coinbase Exchange public market data
+    asset_classes: [crypto]
+    data_types: [bar, trade]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rest: https://api.coinbase.com/api/v3/brokerage
+      websocket: wss://ws-feed.exchange.coinbase.com
+    limits: {}
+    freshness: { realtime_feed: PUBLIC_WEBSOCKET }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    notes: []
+
+  - id: gdelt
+    name: GDELT DOC 2.0
+    asset_classes: [news]
+    data_types: [news_event]
+    cost_tier: free
+    trust_class: TIER_C_OPEN_AGGREGATOR
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rest: https://api.gdeltproject.org/api/v2/doc/doc
+    limits: {}
+    freshness: { discovery_only: true }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    notes:
+      - Discovery only; does not grant rights to reproduce full article text.
+
+  - id: federal_reserve
+    name: Federal Reserve RSS
+    asset_classes: [news, macro]
+    data_types: [news_event]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rss: https://www.federalreserve.gov
+    limits: {}
+    freshness: { publication: AS_RELEASED }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - Outranks any article reporting on the same release (M0.20 provider precedence).
+
+  - id: kap_public
+    name: KAP public disclosure site
+    asset_classes: [tr_equity]
+    data_types: [news_event]
+    cost_tier: free
+    trust_class: TIER_C_OPEN_AGGREGATOR
+    auth_type: none
+    env_vars: []
+    base_urls:
+      web: https://www.kap.org.tr/
+    limits: {}
+    freshness: { PUBLIC_DISPLAY_DATA: true }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    enabled: false
+    notes:
+      - Manual/low-volume human use only; no scraper implemented (M0.24).
+
+  - id: mkk_test
+    name: MKK API Portal (test/development)
+    asset_classes: [tr_equity]
+    data_types: [news_event]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: api_key
+    env_vars: [MKK_API_USER, MKK_API_KEY]
+    base_urls:
+      portal: https://apiportal.mkk.com.tr/
+      rest: https://apigwdev.mkk.com.tr/api/vyk
+    limits:
+      free_plan_calls_per_minute: 6
+      adapter_safe_calls_per_minute: 5
+    freshness: { DISCLOSURES: NEAR_REAL_TIME_ON_THE_TEST_GATEWAY }
+    production_allowed_for_this_project: false
+    external_redistribution_allowed: false
+    enabled: false
+    zero_budget_compatible: true
+    notes:
+      - 'The REST client (providers/mkk/rest.py) is built from the OpenAPI 3.0.3 document MKK
+        publishes without login (https://apigwdev.mkk.com.tr/api/vyk?openapi, downloaded
+        2026-11-03): eleven GET operations, HTTP Basic, Free plan 6 calls a minute. It has never
+        been called: the portal account needs MKK''s approval (OWNER-ACTIONS 2f).'
+      - 'This is the TEST gateway. The production feed is mkk_kap_prod and needs the data
+        distribution agreement (M0.26).'
+
+  - id: mkk_kap_prod
+    name: KAP production data-publishing REST feed
+    asset_classes: [tr_equity]
+    data_types: [news_event]
+    cost_tier: contract_required
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: contract_and_ip_allowlist
+    env_vars: []
+    base_urls: {}
+    limits: {}
+    freshness: {}
+    production_allowed_for_this_project: false
+    external_redistribution_allowed: false
+    enabled: false
+    zero_budget_compatible: false
+    notes:
+      - BIST_DATA_DISTRIBUTION_AGREEMENT_REQUIRED (M0.26) — never mark free-production-ready.
+
+  - id: borsa_istanbul_public
+    name: Borsa Istanbul public display data
+    asset_classes: [tr_equity]
+    data_types: [bar]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: none
+    env_vars: []
+    base_urls:
+      web: https://www.borsaistanbul.com/en/data
+    limits: {}
+    freshness: { delay_minutes: 15 }
+    production_allowed_for_this_project: false
+    external_redistribution_allowed: false
+    enabled: false
+    notes:
+      - Human-display reference only; no scraper implemented (M0.23). Complete historical
+        data is a paid DataStore product, not zero-budget.
+
+  - id: yfinance_research
+    name: yfinance (unofficial research fallback)
+    asset_classes: [tr_equity, us_equity]
+    data_types: [bar]
+    cost_tier: free
+    trust_class: TIER_D_UNOFFICIAL_RESEARCH
+    auth_type: none
+    env_vars: []
+    base_urls: {}
+    limits: {}
+    freshness: {}
+    production_allowed_for_this_project: false
+    external_redistribution_allowed: false
+    enabled: false
+    notes:
+      - Personal research/prototyping only (M0.27); never the sole source for a live
+        automated execution decision.
+      - 'The live shim (providers/yfinance_research/live.py) needs the optional research-fallback
+        extra and enabled=True on purpose; checked live once on 2026-11-03 (THYAO.IS, 14 daily
+        bars). Stays disabled by default.'
+
+  - id: manual_csv
+    name: Manual CSV import
+    asset_classes: [tr_equity, us_equity, fx, crypto]
+    data_types: [bar]
+    cost_tier: free
+    trust_class: TIER_E_MANUAL_IMPORT
+    auth_type: none
+    env_vars: []
+    base_urls: {}
+    limits: {}
+    freshness: {}
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    notes:
+      - Manifest-validated (ohlcv_v1 schema); see providers/manual_import/.
+
+  - id: bea
+    name: BEA (GDP / national accounts)
+    asset_classes: [macro]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: api_key
+    env_vars: [BEA_API_KEY]
+    base_urls:
+      rest: https://apps.bea.gov/api/data
+    limits:
+      max_requests_per_minute: 100
+      max_data_megabytes_per_minute: 100
+      max_errors_per_minute: 30
+      adapter_safe_requests_per_minute: 80
+    freshness: { publication: ON_BEA_RELEASE_SCHEDULE }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    enabled: true
+    notes:
+      - 'The adapter (providers/bea/) is built from BEA''s API user guide of April 20, 2026 and tested
+        against mock transports with the guide''s documented structures; it has never been called
+        against BEA because the API needs the owner''s free key (OWNER-ACTIONS 2c).'
+      - Throttling is a 429 with Retry-After (about 60 s); the adapter waits it out, it does not retry.
+      - FRED remains the default macro adapter; use BEA for source-level national-account detail.
+
+  - id: eia
+    name: EIA (energy data)
+    asset_classes: [energy]
+    data_types: [macro_observation]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: api_key
+    env_vars: [EIA_API_KEY]
+    base_urls:
+      rest: https://api.eia.gov/v2
+    limits:
+      max_rows_per_request: 5000
+      adapter_safe_requests_per_minute: 120
+    freshness: { publication: PER_DATASET }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    enabled: true
+    notes:
+      - 'EIA publishes no request limit ("due to cybersecurity concerns"); its FAQ says a sustained
+        rate under about 9,000 an hour and a burst under 5 a second is not throttled. The adapter
+        uses 2 a second. https://www.eia.gov/opendata/faqs.php, read 2026-11-03.'
+      - 'The adapter (providers/eia/) is built from EIA''s technical documentation (v2.1.11) and
+        tested against mock transports; it has never been called against EIA because the API needs
+        the owner''s free key (OWNER-ACTIONS 2d).'
+      - Use only when a strategy actually depends on energy-market fundamentals (M0.13).

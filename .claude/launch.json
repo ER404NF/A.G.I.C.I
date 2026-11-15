@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api-e2e",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:APP_ENV='development'; $env:APP_FRONTEND_ORIGIN='http://127.0.0.1:5173'; $env:SESSION_COOKIE_NAME='trading_session_dev'; $env:SESSION_COOKIE_SECURE='false'; $env:POSTGRES_DB='trading_platform_e2e'; $env:DATA_ROOT='C:/Users/Admins/AppData/Local/Temp/e2e-data'; Set-Location apps/api; uv run trading-platform api --port 8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location apps/web; npx.cmd pnpm dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "worker-e2e",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:APP_ENV='development'; $env:APP_FRONTEND_ORIGIN='http://127.0.0.1:5173'; $env:SESSION_COOKIE_NAME='trading_session_dev'; $env:SESSION_COOKIE_SECURE='false'; $env:POSTGRES_DB='trading_platform_e2e'; $env:DATA_ROOT='C:/Users/Admins/AppData/Local/Temp/e2e-data'; Set-Location apps/api; uv run trading-platform worker"
+      ],
+      "port": 8000
+    }
+  ]
+}

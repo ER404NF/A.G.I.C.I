@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor              x16",
+    "ramGiB": 32,
+    "os": "win32 10.0.26200",
+    "browser": "chromium 153.0.8010.12",
+    "devicePixelRatio": 1,
+    "screen": "1440x900",
+    "isProduction": true,
+    "buildCommit": "ed09e37+uncommitted changes",
+    "lightweightCharts": "5.2.1",
+    "baseURL": "http://127.0.0.1:4173",
+    "recordedAt": "2026-11-06T04:05:55.876Z"
+  },
+  "initial-2k": {
+    "candles": 2000,
+    "mountToChartReadyMs": 225,
+    "convertMs": 2.8,
+    "setDataMs": 5.8,
+    "heapBeforeMiB": 2,
+    "heapAfterMiB": 8
+  },
+  "initial-10k": {
+    "candles": 10000,
+    "mountToChartReadyMs": 300,
+    "convertMs": 9.3,
+    "setDataMs": 13,
+    "heapBeforeMiB": 2,
+    "heapAfterMiB": 19
+  },
+  "initial-20k": {
+    "candles": 20000,
+    "mountToChartReadyMs": 428,
+    "convertMs": 27.8,
+    "setDataMs": 32.3,
+    "heapBeforeMiB": 2,
+    "heapAfterMiB": 31
+  },
+  "prepend-1000": {
+    "prependedBars": 1000,
+    "mergeMs": 0.3,
+    "setDataAfterPrependMs": 12.8
+  },
+  "live-1-per-second": {
+    "barsHeld": 10000,
+    "sent": 7,
+    "applied": 7,
+    "updateMs": {
+      "count": 7,
+      "p50": 2.5999999046325684,
+      "p95": 3.0999999046325684,
+      "max": 3.0999999046325684
+    },
+    "longTasksOver50ms": 0
+  },
+  "live-10-per-second": {
+    "barsHeld": 10000,
+    "sent": 73,
+    "applied": 73,
+    "updateMs": {
+      "count": 73,
+      "p50": 1.7000000476837158,
+      "p95": 2.3999998569488525,
+      "max": 2.5
+    },
+    "longTasksOver50ms": 0
+  },
+  "crosshair-10k": {
+    "moves": 400,
+    "callbackMs": {
+      "count": 838,
+      "p50": 0,
+      "p95": 0.10000014305114746,
+      "max": 0.20000004768371582
+    }
+  },
+  "sidebar-resize-10x": {
+    "longTasksOver50ms": 0,
+    "longestTaskMs": 0
+  },
+  "mount-unmount-50": {
+    "heapBeforeMiB": 8,
+    "heapAfterMiB": 11,
+    "growthMiB": 3
+  }
+}

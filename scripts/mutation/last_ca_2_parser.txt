@@ -1,0 +1,9 @@
+CAUGHT          if self.action_type not in SPLIT_TYPES or self.old_rate is Non
+CAUGHT      if not isinstance(value, str):         raise CorporateActionError(
+CAUGHT          return format(value.normalize(), "f") if value.is_finite() els
+CAUGHT      if isinstance(value, int) and not isinstance(value, bool):        
+CAUGHT      if isinstance(value, list):         return [_plain(v) for v in val
+CAUGHT          cusip=cusip if isinstance(cusip, str) and cusip.strip() else N
+CAUGHT          cash_rate=rates["cash_rate"],
+CAUGHT      "capital_gains_distributions": CorporateActionType.CAPITAL_GAINS_D
+restored

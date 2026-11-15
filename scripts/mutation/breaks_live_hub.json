@@ -1,0 +1,78 @@
+[
+ [
+  "            if bar.instrument_id != instrument_id or bar.timeframe_seconds != timeframe:\n                continue",
+  "            if bar.timeframe_seconds != timeframe:\n                continue"
+ ],
+ [
+  "            if bar.instrument_id != instrument_id or bar.timeframe_seconds != timeframe:\n                continue",
+  "            if bar.instrument_id != instrument_id:\n                continue"
+ ],
+ [
+  "                or bar.adjustment_mode.value != adjustment\n",
+  "                or False\n"
+ ],
+ [
+  "                if client != client_id or chart != chart_id:\n                    continue",
+  "                if client != client_id:\n                    continue"
+ ],
+ [
+  "                if instance_ids is not None and instance_id not in instance_ids:\n                    continue",
+  "                if instance_ids is not None and instance_id in instance_ids:\n                    continue"
+ ],
+ [
+  "            if not shared.refs:\n                del self._states[key]",
+  "            if False:\n                del self._states[key]"
+ ],
+ [
+  "        self._outboxes.pop(client_id, None)\n        self._owned.pop(client_id, None)",
+  "        self._owned.pop(client_id, None)"
+ ],
+ [
+  "            if current is not None and current != shared.build_id:",
+  "            if current is not None and current == shared.build_id:"
+ ],
+ [
+  "                checked[window] = await self._probe(\n                    *series, shared.first_bar_ns, shared.last_bar_ns\n                )",
+  "                checked[window] = await self._probe(\n                    *series, shared.first_bar_ns, shared.last_bar_ns + 10**15\n                )"
+ ],
+ [
+  "            if indicator.bar_count == 0 or bar.bar_start_ns > indicator.last_bar_start_ns:",
+  "            if indicator.bar_count == 0 or bar.bar_start_ns >= indicator.last_bar_start_ns:"
+ ],
+ [
+  "        except ReconcileRequiredError:\n            self._resync(shared, \"UNKNOWN_BAR\")\n            return",
+  "        except ReconcileRequiredError:\n            return"
+ ],
+ [
+  "        if plan.outcome is UpdateOutcome.IGNORED_STALE:\n            self.stats.stale_ignored += 1\n            return",
+  "        if plan.outcome is UpdateOutcome.IGNORED_STALE:\n            self.stats.stale_ignored += 1"
+ ],
+ [
+  "        shared.calculation_revision += 1\n        shared.updates_computed += 1",
+  "        shared.updates_computed += 1"
+ ],
+ [
+  "        newest = indicator.index_of(bar.bar_start_ns) == indicator.bar_count - 1\n        if newest:",
+  "        newest = True\n        if newest:"
+ ],
+ [
+  "            \"warmup\": all(v is None for v in values.values()),",
+  "            \"warmup\": False,"
+ ],
+ [
+  "        if len(outbox) >= self._outbox_limit:",
+  "        if len(outbox) > self._outbox_limit * 100:"
+ ],
+ [
+  "        self._states.pop((shared.series, shared.spec.spec_hash), None)\n        self.stats.states = len(self._states)\n\n    def _send",
+  "        self.stats.states = len(self._states)\n\n    def _send"
+ ],
+ [
+  "            self._owned[client] = max(0, self._owned.get(client, 0) - 1)\n            self.stats.resyncs += 1",
+  "            self.stats.resyncs += 1"
+ ],
+ [
+  "        while outbox and len(out) < limit:",
+  "        while outbox and len(out) <= limit:"
+ ]
+]

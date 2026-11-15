@@ -1,0 +1,5 @@
+CAUGHT                  self._config.official_bist_coverage                 if
+CAUGHT                  self._config.official_bist_coverage                 if
+CAUGHT                  self._config.official_bist_coverage                 if
+CAUGHT          official = "borsa_istanbul_import"         if covered:
+restored

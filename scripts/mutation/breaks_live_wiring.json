@@ -1,0 +1,17 @@
+[
+  ["        app_max=min(app_max, provider_max),", "        app_max=app_max,"],
+  ["    provider_max = SOURCE_LIMITS[\"alpaca\"].max_live_symbols or app_max", "    provider_max = app_max"],
+  ["        build_bars_from_trades=False,  # Alpaca sends its own minute bars (and revisions)", "        build_bars_from_trades=True,"],
+  ["        build_bars_from_trades=True,  # Coinbase sends trades, not bars", "        build_bars_from_trades=False,"],
+  ["        provider_max=app_max,\n        app_max=app_max,\n        build_bars_from_trades=True", "        provider_max=app_max + 1,\n        app_max=app_max,\n        build_bars_from_trades=True"],
+  ["    if len(keys) == len(registry.ALPACA_CREDENTIALS):", "    if len(keys) >= 1:"],
+  ["        unconfigured[\"alpaca\"] = registry.unavailable_reason(\"alpaca\") or \"not configured\"", "        unconfigured[\"alpaca\"] = \"not configured\""],
+  ["        timings=RuntimeTimings(idle_close_seconds=settings.market_data_live_idle_close_seconds),", "        timings=RuntimeTimings(),"],
+  ["COINBASE_FEED = \"ws\"", "COINBASE_FEED = \"public\""],
+  ["ALPACA_FEED = \"iex\"", "ALPACA_FEED = \"sip\""],
+  ["        provider_id=\"coinbase_exchange\",\n        feed_id=COINBASE_FEED,", "        provider_id=\"coinbase\",\n        feed_id=COINBASE_FEED,"],
+  ["        if url is None:\n            return AlpacaWsTransport(key_id, secret_key)\n        return AlpacaWsTransport(key_id, secret_key, url=url)", "        return AlpacaWsTransport(key_id, secret_key, url=url)"],
+  ["        return AlpacaNormalizer(lookup, feed_id=ALPACA_FEED, clock_ns=clock_ns)", "        return AlpacaNormalizer(lookup, feed_id=\"sip\", clock_ns=clock_ns)"],
+  ["    app_max = settings.market_data_live_max_symbols\n", "    app_max = 28\n"],
+  ["        definitions.append(\n            alpaca_definition(\n                keys[\"ALPACA_API_KEY_ID\"].get_secret_value(),\n                keys[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),", "        definitions.append(\n            alpaca_definition(\n                keys[\"ALPACA_API_SECRET_KEY\"].get_secret_value(),\n                keys[\"ALPACA_API_KEY_ID\"].get_secret_value(),"]
+]

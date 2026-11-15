@@ -1,0 +1,13 @@
+CAUGHT      if provider_id in ADAPTER_FACTORIES:         return None
+CAUGHT      if provider_id not in BUILTIN_FACTORIES:
+CAUGHT      return check() if check is not None else None
+CAUGHT      if unavailable_reason(provider_id) is not None:         return Non
+CAUGHT      if fake is not None:         return fake()
+CAUGHT      return BUILTIN_FACTORIES[provider_id](session_classifier)
+CAUGHT      if missing:         return f"Alpaca keys
+CAUGHT          if not present 
+CAUGHT  ALPACA_CREDENTIALS = ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY")
+CAUGHT          credentials["ALPACA_API_KEY_ID"].get_secret_value(),         c
+CAUGHT      return sorted({*BUILTIN_FACTORIES, *ADAPTER_FACTORIES})
+CAUGHT      "coinbase_exchange": _coinbase,     "alpaca": _alpaca,
+restored

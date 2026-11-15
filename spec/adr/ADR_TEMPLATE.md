@@ -2,6 +2,8 @@
 
 Status: Proposed
 
+Date: YYYY-MM-DD
+
 ## Context
 
 ## Source requirements
@@ -15,5 +17,7 @@ Status: Proposed
 ## Security/risk impact
 
 ## Migration/rollback
+
+## Revisit trigger
 
 ## Verification sources

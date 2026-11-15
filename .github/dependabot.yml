@@ -1,0 +1,35 @@
+version: 2
+updates:
+  # apps/api's Python dependencies (pyproject.toml + uv.lock, M1.29).
+  - package-ecosystem: "pip"
+    directory: "/apps/api"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+
+  # compose.yaml's postgres:18 image (M1.29: "never use latest for
+  # database or runtime images in release definitions" — Dependabot
+  # keeps the pinned major tag current as new patch releases ship).
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # GitHub Actions workflows (backend.yml/frontend.yml, M1.28.2 — now
+  # built, both using several versioned actions: actions/checkout,
+  # actions/setup-python, astral-sh/setup-uv, pnpm/action-setup,
+  # actions/setup-node).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # apps/web's npm/pnpm dependencies (package.json + the shared
+  # workspace pnpm-lock.yaml at repo root, M1.12/M1.29). `directory`
+  # points at the workspace root, matching Dependabot's pnpm-workspace
+  # support (one shared lockfile, not a per-package one).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10

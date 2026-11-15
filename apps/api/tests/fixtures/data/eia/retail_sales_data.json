@@ -1,0 +1,60 @@
+{
+  "response": {
+    "total": "5",
+    "dateFormat": "YYYY-MM",
+    "frequency": "monthly",
+    "data": [
+      {
+        "period": "2021-09",
+        "stateid": "CO",
+        "stateDescription": "Colorado",
+        "sectorid": "RES",
+        "sectorName": "residential",
+        "price": "13.31",
+        "price-units": "cents per kilowatthour"
+      },
+      {
+        "period": "2021-10",
+        "stateid": "CO",
+        "stateDescription": "Colorado",
+        "sectorid": "RES",
+        "sectorName": "residential",
+        "price": "13.12",
+        "price-units": "cents per kilowatthour"
+      },
+      {
+        "period": "2021-11",
+        "stateid": "CO",
+        "stateDescription": "Colorado",
+        "sectorid": "RES",
+        "sectorName": "residential",
+        "price": null,
+        "price-units": "cents per kilowatthour"
+      },
+      {
+        "period": "2021-12",
+        "stateid": "CO",
+        "stateDescription": "Colorado",
+        "sectorid": "RES",
+        "sectorName": "residential",
+        "price": "NA",
+        "price-units": "cents per kilowatthour"
+      },
+      {
+        "period": "2022-01",
+        "stateid": "CO",
+        "stateDescription": "Colorado",
+        "sectorid": "RES",
+        "sectorName": "residential",
+        "price": 13.5,
+        "price-units": "cents per kilowatthour"
+      }
+    ],
+    "description": "Electricity sales (invented values for tests)"
+  },
+  "request": {
+    "command": "/v2/electricity/retail-sales/data/",
+    "params": {}
+  },
+  "apiVersion": "2.1.11"
+}

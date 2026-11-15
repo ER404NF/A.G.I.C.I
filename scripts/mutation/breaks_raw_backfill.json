@@ -1,0 +1,9 @@
+[
+  ["            if raw_sink is not None and answer.raw:", "            if raw_sink is not None:"],
+  ["            if raw_sink is not None and answer.raw:", "            if answer.raw:"],
+  ["                    await raw_sink(answer.raw, request, window)", "                    await raw_sink(answer.raw, request, (window[1], window[0]))"],
+  ["                except Exception as exc:  # noqa: BLE001 - a raw copy is forensic; the bars are the product\n                    note", "                except OSError as exc:  # noqa: BLE001 - a raw copy is forensic; the bars are the product\n                    note"],
+  ["                    if note not in result.notes:\n                        result.notes.append(note)", "                    result.notes.append(note)\n                    raise"],
+  ["                    note = f\"raw provider answer not stored: {type(exc).__name__}\"", "                    note = \"raw provider answer not stored\""],
+  ["            result.chunks_fetched += 1\n            if raw_sink is not None", "            result.chunks_fetched += 1\n            if False and raw_sink is not None"]
+]

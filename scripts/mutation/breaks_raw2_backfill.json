@@ -1,0 +1,4 @@
+[
+  ["            if raw_sink is not None and answer.raw:", "            if answer.raw:"],
+  ["                except Exception as exc:  # noqa: BLE001 - a raw copy is forensic; the bars are the product\n                    note", "                except OSError as exc:  # noqa: BLE001 - a raw copy is forensic; the bars are the product\n                    note"]
+]

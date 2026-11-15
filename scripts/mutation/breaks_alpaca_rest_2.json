@@ -1,0 +1,5 @@
+[
+  ["            if not isinstance(token, str):", "            if False:"],
+  ["            payload = response.json(parse_float=Decimal)", "            payload = response.json()"],
+  ["            if isinstance(count, int) and not isinstance(count, bool)", "            if isinstance(count, int)"]
+]

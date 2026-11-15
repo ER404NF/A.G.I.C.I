@@ -1,0 +1,4 @@
+CAUGHT  MAX_AUTOMATIC_ATTEMPTS = 10  # six
+CAUGHT          details["provider_attempts"] = provider_attempts_of(gap) + 1
+CAUGHT      elif found > 0:
+restored

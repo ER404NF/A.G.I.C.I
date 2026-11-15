@@ -1,0 +1,19 @@
+[
+  ["    if args.execute and not args.prune:\n        print(\"error: --execute needs --prune\")\n        return 2", "    if args.execute and not args.prune:\n        print(\"error: --execute needs --prune\")\n        return 0"],
+  ["    if args.execute and not args.prune:", "    if args.execute or not args.prune:"],
+  ["            \"unverified_artifacts\": sum(1 for c in candidates if not c.verified),", "            \"unverified_artifacts\": sum(1 for c in candidates if c.verified),"],
+  ["            \"over_cap_bytes\": max(0, total - cap),", "            \"over_cap_bytes\": total - cap,"],
+  ["        if not args.prune:\n            return report", "        if args.prune:\n            return report"],
+  ["        plan = plan_prune(candidates, total_bytes=total, cap_bytes=cap)", "        plan = plan_prune(candidates, total_bytes=total, cap_bytes=cap * 2)"],
+  ["            would_free_bytes=sum(c.stored_bytes for c in plan.selected),", "            would_free_bytes=0,"],
+  ["            kept_unverified=len(plan.kept_unverified),", "            kept_unverified=0,"],
+  ["        if args.execute:\n            done = await execute_prune(factory, store, plan, now=datetime.now(UTC))", "        if not args.execute:\n            done = await execute_prune(factory, store, plan, now=datetime.now(UTC))"],
+  ["                mutated=done.deleted > 0,", "                mutated=True,"],
+  ["    return get_settings().market_data_raw_max_local_gb * 1024**3", "    return get_settings().market_data_raw_max_local_gb * 1000**3"],
+  ["    return get_settings().data.root.joinpath(*RAW_SUBPATH)", "    return get_settings().data.root"],
+  ["    if report.level.value == \"OK\":", "    if report.level.value != \"OK\":"],
+  ["    return f\"WARNING: {report.describe()} (market-data raw-artifacts --prune)\"", "    return f\"WARNING: {report.describe()}\""],
+  ["        checks[\"raw_artifacts\"] = await _raw_artifact_check(factory)", "        pass"],
+  ["    raw.set_defaults(func=_cmd_raw_artifacts)", "    raw.set_defaults(func=_cmd_gaps)"],
+  ["        help=\"Plan the removal of the oldest VERIFIED artifacts while the tree is over its cap.\",\n    )", "        help=\"x\",\n    )\n    raw.set_defaults(prune=True)"]
+]

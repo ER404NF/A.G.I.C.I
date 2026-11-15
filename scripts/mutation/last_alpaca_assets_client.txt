@@ -1,0 +1,13 @@
+CAUGHT  BASE_URL = "https://paper-api.alpaca.markets"
+CAUGHT  PATH = "/v2/assets"
+CAUGHT  ASSET_CLASSES = frozenset({"us_equity"})
+CAUGHT          if asset_class not in ASSET_CLASSES:
+CAUGHT                  PATH, params={"asset_class": asset_class}, headers=sel
+CAUGHT                  PATH, params={"asset_class": asset_class}, headers=sel
+CAUGHT          raise_for_status(response)         return response.content
+CAUGHT              "APCA-API-SECRET-KEY": api_secret_key,
+CAUGHT          if not api_key_id.strip() or not api_secret_key.strip():
+CAUGHT          return "AlpacaAssetsClient()"
+CAUGHT                  f"network error: {type(exc).__name__}",
+CAUGHT              raise ProviderError(                 PROVIDER_ID, Provider
+restored

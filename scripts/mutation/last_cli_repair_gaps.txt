@@ -1,0 +1,34 @@
+CAUGHT      if args.limit < 1:         print("error: --limit must be at least 
+CAUGHT          print("error: --limit must be at least 1")         return 2
+CAUGHT          print("error: --gap is not a UUID")         return 2
+CAUGHT                  if gap is None:                     return {"error": "
+CAUGHT                      max_provider_attempts=MAX_AUTOMATIC_ATTEMPTS,     
+MISSED                      max_provider_attempts=MAX_AUTOMATIC_ATTEMPTS,     
+CAUGHT                  gaps = [g for g in found if is_due(g, now)]
+CAUGHT              "executed": bool(args.execute),
+CAUGHT          if not args.execute:             return {**report, "mutated": 
+CAUGHT              return {**report, "mutated": False}
+CAUGHT                      priority=RequestPriority.USER_BACKFILL,
+CAUGHT                      disk_guard=lambda: backfill_pause_reason(root, max
+CAUGHT                      budget_for=lambda provider_id: shared_budget_for(p
+CAUGHT                          "status": "ERROR",
+CAUGHT                          "detail": f"{exc.category.value}: {exc.safe_me
+SKIP 3     if "error" in report:         print(f"error: {report['error']}")  
+SKIP 3         print(f"error: {report['error']}")         return 2     lines 
+CAUGHT          + (" EXHAUSTED" if g["exhausted"] else "")
+CAUGHT      ] or ["no live gap is due for repair"]
+CAUGHT      if not report["executed"]:         lines.append(
+CAUGHT          "due": gap_repair.is_due(gap, now),
+CAUGHT          "exhausted": gap_repair.is_exhausted(gap),
+MISSED          "repair_attempts": gap_repair.attempts_of(gap),
+MISSED          "provider_attempts": gap_repair.provider_attempts_of(gap),
+CAUGHT                              MarketDataGap.reason.in_(REPAIRABLE_REASON
+CAUGHT                              MarketDataGap.status.in_(UNFINISHED_GAP_ST
+CAUGHT      if not gaps:         return "ok: no unrepaired live gaps"
+CAUGHT      summary = ", ".join(f"{n} {status}" for status, n in sorted(counts
+CAUGHT      exhausted = sum(1 for g in gaps if is_exhausted(g))     if exhaust
+CAUGHT          return f"FAILED: {type(exc).__name__}"     if not gaps:
+CAUGHT          checks["live_gap_repair"] = await _gap_repair_check(factory)
+CAUGHT      repair.add_argument("--limit", type=int, default=10, help="Most ga
+CAUGHT      repair.set_defaults(func=_cmd_repair_gaps)
+restored

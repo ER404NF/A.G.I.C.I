@@ -1,0 +1,14 @@
+# Normalize line endings to LF for text files, regardless of platform
+# (this repo is developed on Windows but the spec/toolchain assume LF —
+# see .editorconfig and M1.4.3).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.parquet binary
+*.db binary
+*.sqlite binary

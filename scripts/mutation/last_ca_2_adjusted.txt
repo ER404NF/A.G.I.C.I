@@ -1,0 +1,4 @@
+CAUGHT              result.not_applied[row.action_type] = result.not_applied.g
+CAUGHT  window_start_ns=start_ns, window_end_ns=end_ns, request_count=0
+CAUGHT      observed_ns = int(now.timestamp()) * NS_PER_SECOND
+restored

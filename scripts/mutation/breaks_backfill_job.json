@@ -1,0 +1,12 @@
+[
+  ["    if group is None or request.timeframe_seconds >= DAILY_SECONDS:", "    if group is None:"],
+  ["    if group is None or request.timeframe_seconds >= DAILY_SECONDS:", "    if group is None or request.timeframe_seconds > DAILY_SECONDS:"],
+  ["    if group is None or request.timeframe_seconds >= DAILY_SECONDS:", "    if False:"],
+  ["CALENDAR_VENUE_GROUPS = {\"alpaca\": US_EQUITY_GROUP}", "CALENDAR_VENUE_GROUPS = {\"alpaca\": US_EQUITY_GROUP, \"coinbase_exchange\": US_EQUITY_GROUP}"],
+  ["CALENDAR_MARGIN = timedelta(days=1)", "CALENDAR_MARGIN = timedelta(days=0)"],
+  ["    return calendar.session_classifier() if calendar.has_rows else None", "    return calendar.session_classifier()"],
+  ["    return calendar.session_classifier() if calendar.has_rows else None", "    return None"],
+  ["        calendar = await load_calendar(session, group, first, last)", "        calendar = await load_calendar(session, 'BIST', first, last)"],
+  ["            session_classifier=await load_session_classifier(factory, request),", "            session_classifier=None,"],
+  ["        close = getattr(provider, \"aclose\", None)\n        if close is not None:\n            await close()\n        await engine.dispose()", "        await engine.dispose()"]
+]

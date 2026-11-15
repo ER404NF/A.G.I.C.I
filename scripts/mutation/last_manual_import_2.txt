@@ -1,0 +1,13 @@
+CAUGHT  MAX_REASONS = 20
+CAUGHT      except (ZoneInfoNotFoundError, ValueError) as exc:
+CAUGHT                      day = date.fromisoformat((row["date"] or "").strip
+CAUGHT          except csv.Error as exc:
+CAUGHT                  request_count=0,
+CAUGHT          if previous is not None and previous in _CLAIM_ORDER:
+CAUGHT              lower = min(previous, quality.value, key=_CLAIM_ORDER.inde
+CAUGHT              lower = min(previous, quality.value, key=_CLAIM_ORDER.inde
+CAUGHT              report.series_quality = lower         else:             re
+MISSED              "adjustment_mode": bars[0].adjustment_mode.value,
+CAUGHT              "timeframe_seconds": DAILY_SECONDS,
+SKIP 0 _CLAIM_ORDER = (MarketDataQuality.MANUAL_IMPORTED.value, MarketDataQua
+restored

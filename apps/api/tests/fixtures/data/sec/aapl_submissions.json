@@ -1,0 +1,16 @@
+{
+  "cik": "320193",
+  "name": "Apple Inc.",
+  "tickers": ["AAPL"],
+  "exchanges": ["Nasdaq"],
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0000320193-26-000010", "0000320193-26-000009"],
+      "filingDate": ["2026-08-01", "2026-05-01"],
+      "reportDate": ["2026-06-30", "2026-03-31"],
+      "acceptanceDateTime": ["2026-08-01T16:30:00.000Z", "2026-05-01T16:30:00.000Z"],
+      "form": ["10-Q", "10-Q"],
+      "primaryDocument": ["aapl-20260630.htm", "aapl-20260331.htm"]
+    }
+  }
+}

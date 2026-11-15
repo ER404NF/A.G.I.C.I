@@ -1,0 +1,6 @@
+[
+ ["        if context.instrument_type is InstrumentType.CRYPTO_SPOT_PAIR:\n            return ContinuousCalendar()\n        if context.market_mic in US_MICS:\n            first = datetime", "        if context.instrument_type is InstrumentType.CRYPTO_SPOT_PAIR:\n            return None\n        if context.market_mic in US_MICS:\n            first = datetime"],
+ ["                first - timedelta(days=7),\n                last + timedelta(days=7),", "                first,\n                last"],
+ ["            return calendar if calendar.has_rows else None\n        return None\n\n    # -- coverage", "            return calendar\n        return None\n\n    # -- coverage"],
+ ["        context = await self._context(instrument_id)\n        if context.instrument_type is InstrumentType.CRYPTO_SPOT_PAIR:\n            return ContinuousCalendar()", "        context = await self._context(instrument_id)\n        if False:\n            return ContinuousCalendar()"]
+]

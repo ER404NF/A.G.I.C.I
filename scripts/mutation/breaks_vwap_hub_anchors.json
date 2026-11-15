@@ -1,0 +1,3 @@
+[
+ ["        anchors = loaded.anchors\n        if anchors is None and self._anchors_for is not None:", "        anchors = None\n        if anchors is None and self._anchors_for is not None:"]
+]

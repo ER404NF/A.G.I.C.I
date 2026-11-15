@@ -1,0 +1,34 @@
+CAUGHT  "end": _iso(request.end_ns - NS_PER_SECOND),
+CAUGHT  "feed": FEED_ID,  # the documented default is `sip`, which the Basic p
+CAUGHT  "adjustment": adjustment,
+CAUGHT  "sort": "asc",
+CAUGHT  "limit": str(MAX_PAGE_SIZE),
+CAUGHT          for _ in range(MAX_PAGES_PER_REQUEST):
+CAUGHT                      rejected += 1  # quarantined, never repaired (M4.3
+CAUGHT  if request.start_ns <= bar.bar_start_ns < request.end_ns:
+CAUGHT  if request.start_ns <= bar.bar_start_ns < request.end_ns:
+MISSED              if not isinstance(token, str):
+CAUGHT          if rejected:
+CAUGHT          if unknown:
+CAUGHT          if request.end_ns > self._clock_ns() - RESTRICTED_WINDOW_NS:
+CAUGHT          if request.end_ns > self._clock_ns() - RESTRICTED_WINDOW_NS:
+CAUGHT  RESTRICTED_WINDOW_NS = 15 * 60 * NS_PER_SECOND
+MISSED              payload = response.json(parse_float=Decimal)
+CAUGHT              if reset.isdigit():  # the UNIX epoch at which the quota c
+CAUGHT                  retry_after = max(0.0, float(reset) - time.time())
+CAUGHT          if status == 429:
+CAUGHT          if status == 401:
+CAUGHT          if status == 403:
+CAUGHT          if 400 <= status < 500:
+CAUGHT          if timeframe == 86400:
+CAUGHT          elif self._classify is not None:
+MISSED              if isinstance(count, int) and not isinstance(count, bool)
+CAUGHT                  params={"symbols": "AAPL", "feed": FEED_ID},
+CAUGHT          symbol = request.provider_symbol.upper()
+CAUGHT          if not symbol or not set(symbol) <= _SYMBOL:
+CAUGHT      60: "1Min",
+CAUGHT      AdjustmentMode.SPINOFF_ADJUSTED: "spin-off",
+CAUGHT      max_live_symbols=30,  # Basic plan: "Websocket subscriptions 30 sy
+CAUGHT          if not api_key_id.strip() or not api_secret_key.strip():
+CAUGHT          return f"AlpacaMarketDataProvider(feed={FEED_ID!r})"
+restored

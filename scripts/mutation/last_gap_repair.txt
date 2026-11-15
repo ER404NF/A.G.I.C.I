@@ -1,0 +1,69 @@
+CAUGHT  BASE_BACKOFF_SECONDS = 300 
+CAUGHT  MAX_BACKOFF_SECONDS = 3600 
+MISSED  MAX_AUTOMATIC_ATTEMPTS = 10  # about
+CAUGHT  ACTIVE_CHART_PRIORITY = 40 
+CAUGHT  BACKGROUND_PRIORITY = 100 
+CAUGHT  REPAIRABLE_REASONS = (GapReason.WS_DISCONNECT.value, GapReason.SEQUENC
+CAUGHT  DEFAULT_TIMEFRAME_SECONDS = 60 
+CAUGHT  (2 ** max(0, attempts))
+CAUGHT  min(BASE_BACKOFF_SECONDS * (2 ** max(0, attempts)), MAX_BACKOFF_SECOND
+MISSED  get("repair_attempts", 0)     return value if isinstance(value, int) a
+CAUGHT  get("repair_attempts", 0)     return value if isinstance(value, int) a
+CAUGHT  get("provider_attempts", 0)     return value if isinstance(value, int)
+MISSED  get("provider_attempts", 0)     return value if isinstance(value, int)
+CAUGHT      return provider_attempts_of(gap) >= MAX_AUTOMATIC_ATTEMPTS
+CAUGHT      if is_exhausted(gap):         return False     if gap.last_attempt
+CAUGHT      if gap.last_attempt_at is None:         return True     return now
+CAUGHT  >= next_attempt_after(attempts_of(gap))
+CAUGHT  next_attempt_after(attempts_of(gap))
+CAUGHT      return ACTIVE_CHART_PRIORITY if has_demand else BACKGROUND_PRIORIT
+CAUGHT          if job_priority <= ACTIVE_CHART_PRIORITY 
+CAUGHT      cutoff = now_ns - minutes * 60 * NS_PER_SECOND
+CAUGHT  for start, end in missing if end > cutoff]
+CAUGHT  [(max(start, cutoff), end) for
+CAUGHT      if not minutes:         return []
+CAUGHT      timeframe = gap.timeframe_seconds if gap.timeframe_seconds > 0 els
+CAUGHT      start = gap.start_ns - gap.start_ns % span
+CAUGHT      end = gap.end_ns + (-gap.end_ns) % span
+CAUGHT          details["repair_attempts"] = attempts_of(gap) + 1
+CAUGHT          if note.get("outcome") != "BLOCKED":
+MISSED          details["provider_attempts"] = provider_attempts_of(gap) + 1
+CAUGHT          details["repair"] = {**note, "at": now.isoformat()}
+CAUGHT          if gap.status == GapStatus.RESOLVED.value:             status 
+CAUGHT          await repo.set_gap_status(session, gap_id, status, now=now)   
+CAUGHT          if gap.status in (GapStatus.RESOLVED.value, GapStatus.UNRESOLV
+CAUGHT          if gap.status in (GapStatus.RESOLVED.value, GapStatus.UNRESOLV
+CAUGHT          if gap.reason not in REPAIRABLE_REASONS:
+CAUGHT          await repo.set_gap_status(session, gap_id, GapStatus.REPAIRING
+CAUGHT          await repo.set_gap_status(session, gap_id, GapStatus.REPAIRING
+CAUGHT      now_ns = int(now.timestamp()) * NS_PER_SECOND
+CAUGHT  {"outcome": "BLOCKED", "reason": reason}
+CAUGHT          return RepairOutcome(gap_id, RepairStatus.BLOCKED, reason)
+CAUGHT  before.unavailable_reason or "no market-data source is available"
+CAUGHT      if why_not is not None:         return await blocked(why_not)
+CAUGHT      if before.missing:         provider = await provider_for(request)
+CAUGHT          if provider is None:  # never fetch without an adapter
+CAUGHT                  budget=budget_for(request.provider_id),
+CAUGHT                  priority=priority, 
+CAUGHT                  disk_guard=disk_guard,
+CAUGHT              if exc.retryable:                 raise
+CAUGHT              if exc.category in (ProviderErrorCategory.AUTH, ProviderEr
+CAUGHT              if exc.category in (ProviderErrorCategory.AUTH, ProviderEr
+CAUGHT              outcome.detail = exc.safe_message 
+CAUGHT              if close is not None:                 await close()
+CAUGHT          outcome.bars_written = result.bars_written
+CAUGHT          outcome.chunks_fetched = result.chunks_fetched
+CAUGHT          if result.paused_reason:
+CAUGHT          still_missing, _ = await plan_missing(session, request)
+CAUGHT      outcome.bars_found = found
+CAUGHT      if after.missing:         # something fetchable
+CAUGHT      elif withheld_part(still_missing, SOURCE_LIMITS.get(request.provid
+CAUGHT      elif found > 0:
+MISSED      elif found > 0:
+CAUGHT              if still_missing             else "the provider answered
+CAUGHT              GapStatus.WAITING_PROVIDER_WINDOW,             now,
+CAUGHT          await _record(factory, gap_id, GapStatus.RESOLVED, now, {"outc
+CAUGHT              GapStatus.UNRESOLVABLE,             now,
+CAUGHT          "bars_written": outcome.bars_written,     }
+CAUGHT      store = HistoricalBarStore(bars_root)     async with factory() as 
+restored

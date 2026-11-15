@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "symbol": "AAPL",
+    "interval": "1min",
+    "currency": "USD",
+    "exchange_timezone": "America/New_York",
+    "exchange": "NASDAQ",
+    "mic_code": "XNAS",
+    "type": "Common Stock"
+  },
+  "values": [
+    {
+      "datetime": "2026-11-02 14:30:00",
+      "open": "271.10",
+      "high": "271.50",
+      "low": "270.90",
+      "close": "271.30",
+      "volume": "152312"
+    },
+    {
+      "datetime": "2026-11-02 14:31:00",
+      "open": "271.30",
+      "high": "271.60",
+      "low": "271.20",
+      "close": "271.55",
+      "volume": "98123"
+    }
+  ],
+  "status": "ok"
+}

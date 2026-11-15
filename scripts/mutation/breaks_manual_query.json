@@ -1,0 +1,9 @@
+[
+  ["            official_bist_coverage=None if imported is None else imported is not False,", "            official_bist_coverage=None,"],
+  ["            official_bist_coverage=None if imported is None else imported is not False,", "            official_bist_coverage=imported is not None,"],
+  ["        if provider == IMPORT_PROVIDER_ID and isinstance(imported, MarketDataQuality):", "        if False:"],
+  ["        if context.market_mic != BIST_MIC:\n            return None", "        if False:\n            return None"],
+  ["                    MarketDataCoverage.provider_id == IMPORT_PROVIDER_ID,\n                    MarketDataCoverage.data_kind == \"bars\",\n                )\n                .order_by(MarketDataCoverage.quality)", "                    MarketDataCoverage.data_kind == \"bars\",\n                )\n                .order_by(MarketDataCoverage.quality)"],
+  ["                .order_by(MarketDataCoverage.quality)\n                .limit(1)", "                .order_by(MarketDataCoverage.quality.desc())\n                .limit(1)"],
+  ["        return MarketDataQuality(found) if found is not None else False", "        return MarketDataQuality(found) if found is not None else None"]
+]

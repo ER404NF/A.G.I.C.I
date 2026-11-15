@@ -1,0 +1,8 @@
+[
+  ["        compressed = gzip.compress(body, mtime=0)", "        compressed = gzip.compress(body)"],
+  ["        if target.exists() and target.stat().st_size == len(compressed):", "        if target.exists():"],
+  ["        except (OSError, EOFError, gzip.BadGzipFile, RawArtifactError):", "        except (OSError, gzip.BadGzipFile, RawArtifactError):"],
+  ["    plan.over_cap_bytes = max(0, total_bytes - cap_bytes)", "    plan.over_cap_bytes = total_bytes - cap_bytes"],
+  ["            artifact.instrument_id is not None\n            and artifact.timeframe_seconds is not None\n            and artifact.window_start_ns is not None\n            and artifact.window_end_ns is not None", "            artifact.instrument_id is not None\n            and artifact.timeframe_seconds is not None\n            and artifact.window_start_ns is not None"],
+  ["                artifact.feed_id,\n                artifact.timeframe_seconds,\n            )", "                artifact.feed_id,\n            )"]
+]

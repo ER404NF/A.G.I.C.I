@@ -1,0 +1,8 @@
+Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares
+AAPL|Apple Inc. - Common Stock|Q|N|N|100|N|N
+QQQ|Invesco QQQ Trust, Series 1|G|N|N|100|Y|N
+ZVZZT|NASDAQ TEST STOCK|G|Y|N|100|N|N
+ABCDW|Example Corp - Warrant|S|N|N|100|N|N
+bad|Lowercase Symbol Co|Q|N|N|100|N|N
+XYZ|Wrong Flag Co|Q|X|N|100|N|N
+File Creation Time: 0910202623:00|||||||

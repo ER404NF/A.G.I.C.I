@@ -1,0 +1,42 @@
+CAUGHT  PROVIDER_ID = "borsa_istanbul_import"
+CAUGHT  FEED_ID = "manual_csv"
+CAUGHT  BIST_MARKETS = frozenset({"BIST", "XIST"})
+CAUGHT  BIST_MIC = "XIST"
+MISSED  MAX_REASONS = 20
+CAUGHT      SourceAdjustment.SPLIT_ADJUSTED: AdjustmentMode.SPLIT_ADJUSTED,
+CAUGHT      SourceAdjustment.DIVIDEND_ADJUSTED: AdjustmentMode.DIVIDEND_ADJUST
+CAUGHT      if not isinstance(raw, dict):         raise ImportRefused(["the ma
+CAUGHT          number = Decimal((text or "").strip())
+CAUGHT      if not number.is_finite():         reasons.append(f"line {line}: {
+MISSED      except (ZoneInfoNotFoundError, ValueError) as exc:
+CAUGHT      if adjustment is None:         raise ImportRefused(
+CAUGHT              if missing:                 raise ImportRefused(
+CAUGHT                  if len(reasons) >= MAX_REASONS:                     br
+MISSED                      day = date.fromisoformat((row["date"] or "").strip
+CAUGHT                  if any(v is None for v in values.values()):           
+CAUGHT                  if day in bars:                     reasons.append(
+MISSED                  end = datetime.combine(day + timedelta(days=1), midnig
+CAUGHT                  start = datetime.combine(day, midnight, tzinfo=zone)
+CAUGHT                          timeframe_seconds=DAILY_SECONDS,
+CAUGHT                          aggregation_origin=AggregationOrigin.MANUAL_IM
+CAUGHT                          session_kind=SessionKind.REGULAR,
+CAUGHT                          settlement_state=settlement_state(end_ns, now_
+CAUGHT                          revision=1,
+CAUGHT                  except InvalidMarketDataError as exc:                 
+MISSED          except csv.Error as exc:
+CAUGHT      if not bars:         raise ImportRefused(["the file has no data ro
+CAUGHT      if (first, last) != (manifest.first_row_date, manifest.last_row_da
+CAUGHT      if (first, last) != (manifest.first_row_date, manifest.last_row_da
+CAUGHT      if manifest.market.strip().upper() not in BIST_MARKETS:
+CAUGHT      if instrument is None:         raise ImportRefused(["no instrument
+CAUGHT      if venue is None or venue.mic != BIST_MIC:
+CAUGHT      if instrument.display_symbol.upper() != manifest.symbol.strip().up
+CAUGHT          MarketDataQuality.OFFICIAL_DELAYED_MANUAL if official else Mar
+CAUGHT          MarketDataQuality.OFFICIAL_DELAYED_MANUAL if official else Mar
+CAUGHT          report.first_date = str(manifest.first_row_date)
+CAUGHT          if dry_run:             return report         result = await i
+MISSED                  request_count=0,
+MISSED                  window_end_ns=bars[-1].bar_end_ns,
+CAUGHT      report.accepted, report.stored_at = True, str(moved)
+CAUGHT      except OSError as exc:         report.reasons = [f"the data file c
+restored

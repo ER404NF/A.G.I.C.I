@@ -1,0 +1,30 @@
+[
+ [
+  "        if isinstance(dto, CoinbaseMatch):\n            trade_id = _numeric_id(dto.trade_id)",
+  "        if isinstance(dto, CoinbaseTicker):\n            trade_id = _numeric_id('x')"
+ ],
+ [
+  "                if verdict.verdict is SequenceVerdict.GAP:\n                    outcome.gaps.append(verdict)\n                elif verdict.verdict is SequenceVerdict.DUPLICATE_OR_OUT_OF_ORDER:\n                    outcome.skipped.append(\n                        f\"duplicate/out-of-order {dto.product_id} trade {dto.trade_id}\"\n                    )\n                    return outcome",
+  "                if verdict.verdict is SequenceVerdict.GAP:\n                    outcome.gaps.append(verdict)"
+ ],
+ [
+  "                if verdict.verdict is SequenceVerdict.GAP:\n                    outcome.gaps.append(verdict)\n                elif",
+  "                if False:\n                    outcome.gaps.append(verdict)\n                elif"
+ ],
+ [
+  "        elif isinstance(dto, CoinbaseTicker) and dto.sequence is not None:",
+  "        elif isinstance(dto, CoinbaseTicker) and dto.sequence is not None and False:"
+ ],
+ [
+  "        self._trade_ids.reset()\n        self._tickers.reset()",
+  "        self._trade_ids.reset()"
+ ],
+ [
+  "        self._trade_ids.reset()\n        self._tickers.reset()",
+  "        self._tickers.reset()"
+ ],
+ [
+  "    return int(value) if value.isdecimal() else None",
+  "    return int(value) if value else None"
+ ]
+]

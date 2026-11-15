@@ -1,0 +1,4 @@
+[
+  ["    report.warnings = [f\"{w.code}: {w.message}\" for w in parsed.warnings]", "    report.warnings = []"],
+  ["            US_EQUITY_GROUP,\n            start,\n            end,\n            {(row", "            US_EQUITY_GROUP,\n            start,\n            start,\n            {(row"]
+]

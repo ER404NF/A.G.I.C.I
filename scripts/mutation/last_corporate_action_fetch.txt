@@ -1,0 +1,22 @@
+CAUGHT      mapped = {s: ids[0] for s, ids in by_symbol.items() if len(ids) ==
+CAUGHT      ambiguous = sorted(s for s, ids in by_symbol.items() if len(ids) >
+CAUGHT      wanted = sorted({s.strip().upper() for s in symbols if s.strip()})
+CAUGHT      wanted = sorted({s.strip().upper() for s in symbols if s.strip()})
+CAUGHT              body = await source.fetch_page(wanted, start, end, types=t
+CAUGHT              body = await source.fetch_page(wanted, start, end, types=t
+CAUGHT              report.error = str(exc)  # already free of keys and respon
+CAUGHT              report.error = f"the answer could not be read: {exc}"     
+CAUGHT          report.pages += 1
+CAUGHT          collected.extend(page.actions)
+MISSED          report.unparsable += page.unparsable
+MISSED              report.unknown_types[key] = report.unknown_types.get(key, 
+CAUGHT          if not token:             break
+CAUGHT      report.actions_returned = len(collected)
+CAUGHT      foreign = [a for a in collected if a.symbol not in asked]
+CAUGHT      report.unmapped = sum(1 for a in collected if a.symbol not in mapp
+CAUGHT      if report.ambiguous_symbols:         report.warnings.append(
+CAUGHT          session, collected, observed_at=observed_at, instrument_ids=ma
+MISSED          session, sorted({a.symbol for a in collected})
+MISSED  MAX_PAGES = 200
+CAUGHT      if report.unparsable:         report.warnings.append(f"{report.unp
+restored

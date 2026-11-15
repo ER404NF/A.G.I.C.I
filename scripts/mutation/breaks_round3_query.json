@@ -1,0 +1,5 @@
+[
+  ["                    MarketDataCoverage.provider_id == IMPORT_PROVIDER_ID,\n                    MarketDataCoverage.data_kind == \"bars\",\n                    MarketDataCoverage.adjustment_mode == AdjustmentMode.RAW.value,", "                    MarketDataCoverage.data_kind == \"bars\",\n                    MarketDataCoverage.adjustment_mode == AdjustmentMode.RAW.value,"],
+  ["                    MarketDataCoverage.adjustment_mode == AdjustmentMode.RAW.value,\n                )\n                .order_by(MarketDataCoverage.quality)", "                )\n                .order_by(MarketDataCoverage.quality)"],
+  ["        return MarketDataQuality(found) if found is not None else False", "        return MarketDataQuality(found) if found is not None else None"]
+]

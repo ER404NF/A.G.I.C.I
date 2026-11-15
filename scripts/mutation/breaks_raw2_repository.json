@@ -1,0 +1,3 @@
+[
+  ["                .where(MarketDataRawArtifact.pruned_at.is_(None))\n                .order_by(MarketDataRawArtifact.created_at, MarketDataRawArtifact.relative_path)", "                .order_by(MarketDataRawArtifact.created_at, MarketDataRawArtifact.relative_path)"]
+]

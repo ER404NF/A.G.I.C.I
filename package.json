@@ -1,0 +1,19 @@
+{
+  "name": "trading-platform",
+  "private": true,
+  "packageManager": "pnpm@12.4.1",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:web": "pnpm --dir apps/web dev",
+    "build:web": "pnpm --dir apps/web build",
+    "lint:web": "pnpm --dir apps/web lint",
+    "test:web": "pnpm --dir apps/web test",
+    "test:e2e:web": "pnpm --dir apps/web test:e2e",
+    "test:coverage:web": "pnpm --dir apps/web test:coverage",
+    "typecheck:web": "pnpm --dir apps/web typecheck",
+    "api:generate": "node scripts/api-generate.mjs",
+    "api:check-drift": "node scripts/check-api-contract-drift.mjs"
+  }
+}

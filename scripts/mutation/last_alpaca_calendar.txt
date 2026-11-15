@@ -1,0 +1,22 @@
+CAUGHT          if start > end:
+CAUGHT          if start > end:
+CAUGHT          if start < DOCUMENTED_FIRST_DATE or end > DOCUMENTED_LAST_DATE
+CAUGHT          if start < DOCUMENTED_FIRST_DATE or end > DOCUMENTED_LAST_DATE
+CAUGHT          if start < DOCUMENTED_FIRST_DATE or end > DOCUMENTED_LAST_DATE
+CAUGHT          if start < DOCUMENTED_FIRST_DATE or end > DOCUMENTED_LAST_DATE
+CAUGHT                  params={"start": start.isoformat(), "end": end.isoform
+CAUGHT                  params={"start": start.isoformat(), "end": end.isoform
+CAUGHT          raise_for_status(response)  # the same documented statuses as 
+CAUGHT          return response.content
+CAUGHT  PROVIDER_ID = "alpaca_calendar"
+MISSED  BASE_URL = "https://paper-api.alpaca.markets"
+CAUGHT  CALENDAR_PATH = "/v2/calendar"
+MISSED  DOCUMENTED_FIRST_DATE = date(1970, 1, 1)
+CAUGHT  DOCUMENTED_LAST_DATE = date(2029, 12, 31)
+CAUGHT          if not api_key_id.strip() or not api_secret_key.strip():
+CAUGHT          return "AlpacaCalendarClient()"
+CAUGHT              self._record(started, "transport_error", "timeout")
+MISSED              self._record(started, "transport_error", "network")
+CAUGHT          self._record(started, response.status_code)
+CAUGHT          if self._owns_client:
+restored

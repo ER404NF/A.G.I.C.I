@@ -1,0 +1,6 @@
+[
+  ["                self._config.official_bist_coverage\n                if official_bist_coverage is None\n                else official_bist_coverage", "                self._config.official_bist_coverage\n                if official_bist_coverage is not None\n                else official_bist_coverage"],
+  ["                self._config.official_bist_coverage\n                if official_bist_coverage is None\n                else official_bist_coverage", "                official_bist_coverage"],
+  ["                self._config.official_bist_coverage\n                if official_bist_coverage is None\n                else official_bist_coverage", "                self._config.official_bist_coverage"],
+  ["        official = \"borsa_istanbul_import\"\n        if covered:", "        official = \"borsa_istanbul_import\"\n        if not covered:"]
+]

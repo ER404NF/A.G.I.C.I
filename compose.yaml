@@ -1,0 +1,130 @@
+# M1.24 Docker Compose local stack: postgres, migrate, api, worker, and web (profile "web").
+#
+# Recommended development mode (M1.24): PostgreSQL in Docker, API / worker / frontend run natively for
+# fast reload:   docker compose up -d postgres
+# Full-container mode (M1.24: "must also be testable"):
+#   docker compose up --build                  # postgres, migrate, api, worker
+#   docker compose --profile web up --build    # ... plus the Vite dev server on 127.0.0.1:5173
+#
+# NOT VERIFIED BY A RUN: Docker is not installed on the development host, so `docker compose config` and
+# `docker compose up` have not been executed against this file (OWNER-ACTIONS 4). What was checked
+# without Docker: the file parses, validates against the compose-specification JSON schema, every
+# `depends_on` / secret / volume reference resolves, the base-image tags exist in their registries, and
+# the Dockerfiles are covered by the repository's static checks (tests/contract/test_docker_files.py).
+#
+# Ports are published on 127.0.0.1 only (M1.24.2): nothing is exposed on 0.0.0.0.
+
+x-api-environment: &api-environment
+  APP_ENV: development
+  APP_HOST: 0.0.0.0
+  APP_PORT: "8000"
+  APP_FRONTEND_ORIGIN: http://localhost:5173
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: trading_platform
+  POSTGRES_USER: trading_platform
+  POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+  # Plain-HTTP local use: a __Host- cookie needs HTTPS (Settings fails fast otherwise), so the container
+  # stack uses the development cookie name, as .env.example describes (M1.8.5).
+  SESSION_COOKIE_NAME: trading_session_dev
+  SESSION_COOKIE_SECURE: "false"
+
+x-api-service: &api-service
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: trading-platform-api:local
+  # provider keys and the other optional settings come from .env when it exists (never copied into an image)
+  env_file:
+    - path: .env
+      required: false
+  secrets:
+    - postgres_password
+  volumes:
+    - app_data:/app/data
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: trading_platform
+      POSTGRES_USER: trading_platform
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    ports:
+      - "127.0.0.1:5432:5432" # localhost only (M1.24.2) - never 0.0.0.0
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trading_platform -d trading_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # one-shot: applies the migrations, then the api and worker start (M1.24.1: depend on health, not startup)
+  migrate:
+    <<: *api-service
+    environment: *api-environment
+    command: ["alembic", "-c", "alembic.ini", "upgrade", "head"]
+    restart: "no"
+    healthcheck:
+      disable: true # the image's HTTP check belongs to the api container only
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api-service
+    environment: *api-environment
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *api-service
+    environment: *api-environment
+    command: ["trading-platform", "worker"]
+    healthcheck:
+      disable: true # the image's HTTP check belongs to the api container only
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: trading-platform-web:local
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+
+# Named volumes survive `docker compose down` (M1.24.3); deleting data takes the explicit reset script.
+volumes:
+  postgres_data:
+    name: trading_platform_postgres_data
+  app_data:
+    name: trading_platform_app_data

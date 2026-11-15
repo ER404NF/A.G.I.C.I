@@ -1,0 +1,105 @@
+name: Backend
+
+# M1.28.2's required triggers. Quoted "on" (not bare `on:`) so a
+# standard YAML 1.1 parser doesn't read it as the boolean `True` — a
+# real, if harmless-to-GitHub, surprise found by round-tripping this
+# file through `yaml.safe_load` to verify it, the same way every other
+# YAML config in this repo has been checked.
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: these jobs only read the repository (CLOSEOUT 01-05).
+permissions:
+  contents: read
+
+# M1.28.1 zero-budget cost policy: one small job, no browser matrix
+# here (that's integration.yml's job), dependency caching via
+# actions/setup-python's built-in pip cache is skipped since uv
+# manages its own cache — uv's GitHub Actions guidance recommends
+# actions/cache keyed on uv.lock instead, added below.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+
+    # M1.7.1: PostgreSQL 18, matching compose.yaml. A CI-only
+    # throwaway password — never a real secret, this container only
+    # ever exists for the lifetime of this job.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: trading_platform
+          POSTGRES_USER: trading_platform
+          POSTGRES_PASSWORD: ci-only-not-a-real-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading_platform -d trading_platform"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "apps/api/uv.lock"
+
+      - name: Install dependencies (locked — never modifies uv.lock)
+        # --extra analytics-foundation: a plain `uv sync --locked`
+        # uninstalls duckdb/pyarrow/pytz, which
+        # tests/integration/test_parquet_duckdb_foundation.py (M1.35)
+        # needs to even collect — found by actually running this
+        # sequence locally via scripts/check.sh, not assumed.
+        run: uv sync --locked --extra analytics-foundation
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: mypy
+        run: uv run mypy src
+
+      - name: Write CI-only secret file
+        # M1.6.3: Settings reads the DB password from a file, never a
+        # bare env var — matches the same secret-file contract local
+        # development uses (secrets/postgres_password).
+        run: |
+          mkdir -p ../../secrets
+          printf '%s' "ci-only-not-a-real-secret" > ../../secrets/postgres_password
+
+      - name: pytest (unit + contract + integration)
+        env:
+          APP_ENV: test
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+          POSTGRES_DB: trading_platform
+          POSTGRES_USER: trading_platform
+        run: uv run pytest -q
+
+      - name: Migration check
+        # Applies the real initial migration (and any later ones) to the
+        # empty service database. The DB-backed job-queue tests
+        # (tests/integration/test_jobs_postgres.py) run in the pytest step
+        # above, each in its own throwaway schema.
+        env:
+          APP_ENV: test
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+          POSTGRES_DB: trading_platform
+          POSTGRES_USER: trading_platform
+        run: uv run alembic upgrade head

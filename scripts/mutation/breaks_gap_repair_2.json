@@ -1,0 +1,5 @@
+[
+  ["MAX_AUTOMATIC_ATTEMPTS = 10  # six", "MAX_AUTOMATIC_ATTEMPTS = 11  # six"],
+  ["        details[\"provider_attempts\"] = provider_attempts_of(gap) + 1", "        details[\"provider_attempts\"] = attempts_of(gap) + 1"],
+  ["    elif found > 0:", "    elif found > 1:"]
+]

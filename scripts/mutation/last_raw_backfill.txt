@@ -1,0 +1,8 @@
+CAUGHT              if raw_sink is not None and answer.raw:
+MISSED              if raw_sink is not None and answer.raw:
+CAUGHT                      await raw_sink(answer.raw, request, window)
+MISSED                  except Exception as exc:  # noqa: BLE001 - a raw copy 
+CAUGHT                      if note not in result.notes:                      
+CAUGHT                      note = f"raw provider answer not stored: {type(exc
+CAUGHT              result.chunks_fetched += 1             if raw_sink is not 
+restored

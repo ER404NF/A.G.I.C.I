@@ -1,0 +1,3 @@
+[
+ ["    if any(later <= earlier for earlier, later in zip(stamps, stamps[1:], strict=False)):", "    if any(later < earlier for earlier, later in zip(stamps, stamps[1:], strict=False)):"]
+]

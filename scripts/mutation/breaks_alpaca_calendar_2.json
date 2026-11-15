@@ -1,0 +1,5 @@
+[
+  ["BASE_URL = \"https://paper-api.alpaca.markets\"", "BASE_URL = \"https://data.alpaca.markets\""],
+  ["DOCUMENTED_FIRST_DATE = date(1970, 1, 1)", "DOCUMENTED_FIRST_DATE = date(1980, 1, 1)"],
+  ["            self._record(started, \"transport_error\", \"network\")", "            pass"]
+]

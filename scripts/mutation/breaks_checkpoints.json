@@ -1,0 +1,58 @@
+[
+ [
+  "        if not self.fingerprint or self.fingerprint != self._digest():",
+  "        if False:"
+ ],
+ [
+  "        if mine.spec_hash != expected.spec_hash:",
+  "        if False:"
+ ],
+ [
+  "        if mine.algorithm_version != expected.algorithm_version:",
+  "        if False:"
+ ],
+ [
+  "        if mine.market_data_build_id != expected.market_data_build_id:",
+  "        if False:"
+ ],
+ [
+  "        if mine.session_policy != expected.session_policy:",
+  "        if False:"
+ ],
+ [
+  "        if mine.adjustment_mode != expected.adjustment_mode:",
+  "        if False:"
+ ],
+ [
+  "            if checkpoint.bar_start_ns >= before_bar_start_ns:\n                continue",
+  "            if checkpoint.bar_start_ns > before_bar_start_ns:\n                continue"
+ ],
+ [
+  "            if checkpoint.bar_start_ns >= before_bar_start_ns:\n                continue",
+  "            pass"
+ ],
+ [
+  "        while len(self._entries) > self.max_checkpoints:",
+  "        while len(self._entries) > self.max_checkpoints + 1000000:"
+ ],
+ [
+  "        if consumed % every == 0:",
+  "        if consumed % every == 1:"
+ ],
+ [
+  "        consumed = bars_before + (i - first_bar) + 1",
+  "        consumed = (i - first_bar) + 1"
+ ],
+ [
+  "            if normalized != (kind == \"natr\"):",
+  "            if False:"
+ ],
+ [
+  "        return _VwapPipeline(VwapStepper())",
+  "        return _VwapPipeline(VwapStepper()) if False else None"
+ ],
+ [
+  "        return _ObvPipeline(ObvStepper(profile is CompatibilityProfile.TALIB_0_7_1))",
+  "        return _ObvPipeline(ObvStepper(False))"
+ ]
+]

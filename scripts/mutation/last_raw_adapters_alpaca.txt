@@ -1,0 +1,5 @@
+CAUGHT              raw=tuple(raw),         )
+CAUGHT              request={"method": "GET", "host": BASE_URL, "path": path, 
+MISSED              status=response.status_code,             body=response.con
+CAUGHT              raw.append(answer)             requests_made += 1
+restored

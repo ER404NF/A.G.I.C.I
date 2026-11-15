@@ -1,0 +1,11 @@
+CAUGHT      if group is None or request.timeframe_seconds >= DAILY_SECONDS:
+CAUGHT      if group is None or request.timeframe_seconds >= DAILY_SECONDS:
+CAUGHT      if group is None or request.timeframe_seconds >= DAILY_SECONDS:
+CAUGHT  CALENDAR_VENUE_GROUPS = {"alpaca": US_EQUITY_GROUP}
+CAUGHT  CALENDAR_MARGIN = timedelta(days=1)
+CAUGHT      return calendar.session_classifier() if calendar.has_rows else Non
+CAUGHT      return calendar.session_classifier() if calendar.has_rows else Non
+CAUGHT          calendar = await load_calendar(session, group, first, last)
+CAUGHT              session_classifier=await load_session_classifier(factory, 
+CAUGHT          close = getattr(provider, "aclose", None)         if close is 
+restored

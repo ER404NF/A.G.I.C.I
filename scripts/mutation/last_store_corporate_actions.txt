@@ -1,0 +1,21 @@
+CAUGHT          instrument_id = instrument_ids.get(action.symbol)
+CAUGHT                      revision=1,                     first_seen_at=obse
+CAUGHT                      first_seen_at=observed_at,                     las
+CAUGHT                      last_seen_at=observed_at,                     inge
+CAUGHT              result.inserted += 1             continue
+MISSED          if instrument_id is not None and row.instrument_id is None:
+CAUGHT          if instrument_id is not None and row.instrument_id is None:
+CAUGHT          row.last_seen_at = observed_at         if row.content_hash == 
+CAUGHT          if row.content_hash == action.content_hash:             result
+CAUGHT          if row.content_hash == action.content_hash:
+CAUGHT          for name, value in values.items():             setattr(row, na
+CAUGHT          row.revision += 1         row.ingested_at = observed_at
+CAUGHT          row.revision += 1         row.ingested_at = observed_at
+CAUGHT          result.revised += 1     await session.flush()
+CAUGHT          row = await session.get(CorporateActionRow, (action.provider_i
+CAUGHT      statement = select(CorporateActionRow).where(CorporateActionRow.in
+CAUGHT          statement = statement.where(CorporateActionRow.first_seen_at <
+CAUGHT          statement = statement.where(CorporateActionRow.first_seen_at <
+MISSED          CorporateActionRow.effective_date, CorporateActionRow.provider
+CAUGHT              CorporateActionRow.action_type.in_([t.value for t in actio
+restored

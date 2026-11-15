@@ -1,0 +1,5 @@
+CAUGHT          report.unparsable += page.unparsable
+CAUGHT              report.unknown_types[key] = report.unknown_types.get(key, 
+CAUGHT          session, sorted({a.symbol for a in collected})
+CAUGHT  MAX_PAGES = 200
+restored

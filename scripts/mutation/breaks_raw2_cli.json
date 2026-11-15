@@ -1,0 +1,7 @@
+[
+  ["            kept_unverified=len(plan.kept_unverified),", "            kept_unverified=0,"],
+  ["                mutated=done.deleted > 0,", "                mutated=True,"],
+  ["    return get_settings().market_data_raw_max_local_gb * 1024**3", "    return get_settings().market_data_raw_max_local_gb * 1000**3"],
+  ["    return get_settings().data.root.joinpath(*RAW_SUBPATH)", "    return get_settings().data.root"],
+  ["        checks[\"raw_artifacts\"] = await _raw_artifact_check(factory)", "        pass"]
+]

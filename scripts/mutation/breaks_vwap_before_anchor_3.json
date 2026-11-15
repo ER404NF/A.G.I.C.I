@@ -1,0 +1,4 @@
+[
+ ["        return PointState.WARMUP if self._before_anchor else PointState.UNAVAILABLE_VOLUME", "        return PointState.UNAVAILABLE_VOLUME"],
+ ["        self._before_anchor = columns.anchors[i] == BEFORE_ANCHOR", "        self._before_anchor = False"]
+]

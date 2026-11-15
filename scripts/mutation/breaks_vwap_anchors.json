@@ -1,0 +1,66 @@
+[
+ [
+  "        return (iso.year, iso.week)",
+  "        return iso.week"
+ ],
+ [
+  "        return (local.year, local.month)",
+  "        return local.month"
+ ],
+ [
+  "        return (local.year, (local.month - 1) // 3 + 1)",
+  "        return (local.year, local.month // 3 + 1)"
+ ],
+ [
+  "    if anchor == \"YEAR\":\n        return local.year",
+  "    if anchor == \"YEAR\":\n        return local.year // 10"
+ ],
+ [
+  "    if anchor == \"SESSION\":\n        return day\n    local",
+  "    if anchor == \"SESSION\":\n        return day // 7\n    local"
+ ],
+ [
+  "            return [\"CUSTOM\" if b.bar_start_ns >= anchor_ns else BEFORE_ANCHOR for b in bars]",
+  "            return [\"CUSTOM\" if b.bar_start_ns > anchor_ns else BEFORE_ANCHOR for b in bars]"
+ ],
+ [
+  "        anchor_ns = int(parameters.get(\"anchor_time_s\", 0)) * NS_PER_SECOND\n\n        def custom",
+  "        anchor_ns = int(parameters.get(\"anchor_time_s\", 0)) * 1_000_000\n\n        def custom"
+ ],
+ [
+  "        return max(0, (first_visible_ns - anchor_ns) // NS_PER_SECOND)",
+  "        return 0"
+ ],
+ [
+  "    return PERIOD_SECONDS.get(anchor, 0)",
+  "    return 0"
+ ],
+ [
+  "            if session is None and bar.timeframe_seconds >= DAILY_SECONDS:",
+  "            if session is None:"
+ ],
+ [
+  "                session = moment.astimezone(local_zone).date()",
+  "                session = moment.date()"
+ ],
+ [
+  "            if session is None:\n                raise UnsupportedSeriesError(",
+  "            if False:\n                raise UnsupportedSeriesError("
+ ],
+ [
+  "    if isinstance(calendar, ContinuousCalendar):\n        return utc_day_anchors",
+  "    if False:\n        return utc_day_anchors"
+ ],
+ [
+  "    \"WEEK\": 8 * SECONDS_PER_DAY,",
+  "    \"WEEK\": 3 * SECONDS_PER_DAY,"
+ ],
+ [
+  "    \"YEAR\": 367 * SECONDS_PER_DAY,",
+  "    \"YEAR\": 30 * SECONDS_PER_DAY,"
+ ],
+ [
+  "        return None if calendar is None else session_day_anchors(calendar, zone=zone)",
+  "        return session_day_anchors(calendar, zone=zone) if calendar is not None else None"
+ ]
+]

@@ -1,0 +1,4 @@
+[
+  ["        if instrument_id is not None and row.instrument_id is None:", "        if instrument_id is not None:"],
+  ["        CorporateActionRow.effective_date, CorporateActionRow.provider_action_id", "        CorporateActionRow.provider_action_id, CorporateActionRow.effective_date"]
+]

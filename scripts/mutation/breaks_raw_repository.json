@@ -1,0 +1,10 @@
+[
+  [".on_conflict_do_nothing(index_elements=[\"relative_path\"])\n        .returning(MarketDataRawArtifact.artifact_id)", ".returning(MarketDataRawArtifact.artifact_id)"],
+  ["    return (await session.execute(statement)).first() is not None\n\n\nasync def mark_raw_artifact_pruned", "    return (await session.execute(statement)).first() is None\n\n\nasync def mark_raw_artifact_pruned"],
+  ["        .where(MarketDataRawArtifact.artifact_id == artifact_id)\n        .values(pruned_at=now)", "        .values(pruned_at=now)"],
+  ["        .values(pruned_at=now)", "        .values(pruned_at=None)"],
+  ["                .where(MarketDataRawArtifact.pruned_at.is_(None))\n                .order_by(MarketDataRawArtifact.created_at, MarketDataRawArtifact.relative_path)", "                .order_by(MarketDataRawArtifact.created_at, MarketDataRawArtifact.relative_path)"],
+  ["                .order_by(MarketDataRawArtifact.created_at, MarketDataRawArtifact.relative_path)", "                .order_by(MarketDataRawArtifact.created_at.desc())"],
+  ["            window_start_ns=window_start_ns,\n            window_end_ns=window_end_ns,\n            relative_path=written.relative_path,", "            window_start_ns=window_end_ns,\n            window_end_ns=window_start_ns,\n            relative_path=written.relative_path,"],
+  ["            content_sha256=written.content_sha256,\n            raw_bytes=written.raw_bytes,\n            stored_bytes=written.stored_bytes,", "            content_sha256=written.content_sha256,\n            raw_bytes=written.stored_bytes,\n            stored_bytes=written.raw_bytes,"]
+]

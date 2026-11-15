@@ -1,0 +1,9 @@
+[
+  ["PROVIDER_ID = \"alpaca\"", "PROVIDER_ID = \"alpaca_x\""],
+  ["    return value.strip()\n\n\ndef _flag", "    return value\n\n\ndef _flag"],
+  ["                cusip=cusip if isinstance(cusip, str) and cusip.strip() else None,", "                cusip=cusip,"],
+  ["                borrow_status=borrow if isinstance(borrow, str) and borrow.strip() else None,", "                borrow_status=borrow,"],
+  ["        by_symbol[_SYMBOLS.normalize_for_match(ref.symbol)].append(ref)", "        by_symbol[ref.symbol].append(ref)"],
+  ["        row.provider_symbol = asset.symbol\n        row.provider_exchange = asset.exchange", "        row.provider_exchange = asset.exchange"],
+  ["    if execute:\n        await apply_mapping(session, plan, observed_at=observed_at)", "    if True:\n        await apply_mapping(session, plan, observed_at=observed_at)"]
+]

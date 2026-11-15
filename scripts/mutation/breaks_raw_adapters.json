@@ -1,0 +1,6 @@
+[
+  ["            raw=tuple(raw),\n        )", "            raw=(),\n        )"],
+  ["            request={\"method\": \"GET\", \"host\": BASE_URL, \"path\": path, **params},\n            status=response.status_code,\n            body=response.content,", "            request={\"method\": \"GET\", \"host\": BASE_URL, \"path\": path},\n            status=response.status_code,\n            body=response.content,"],
+  ["            status=response.status_code,\n            body=response.content,\n        )\n\n    def _record", "            status=200,\n            body=response.content,\n        )\n\n    def _record"],
+  ["            raw.append(answer)\n            requests_made += 1", "            requests_made += 1"]
+]

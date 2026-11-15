@@ -1,0 +1,22 @@
+[
+  ["        instrument_id = instrument_ids.get(action.symbol)", "        instrument_id = None"],
+  ["                    revision=1,\n                    first_seen_at=observed_at,", "                    revision=2,\n                    first_seen_at=observed_at,"],
+  ["                    first_seen_at=observed_at,\n                    last_seen_at=observed_at,", "                    first_seen_at=NOW_PLACEHOLDER,\n                    last_seen_at=observed_at,"],
+  ["                    last_seen_at=observed_at,\n                    ingested_at=observed_at,", "                    last_seen_at=observed_at,\n                    ingested_at=None,"],
+  ["            result.inserted += 1\n            continue", "            result.inserted += 1"],
+  ["        if instrument_id is not None and row.instrument_id is None:", "        if instrument_id is not None:"],
+  ["        if instrument_id is not None and row.instrument_id is None:", "        if False:"],
+  ["        row.last_seen_at = observed_at\n        if row.content_hash == action.content_hash:", "        if row.content_hash == action.content_hash:"],
+  ["        if row.content_hash == action.content_hash:\n            result.unchanged += 1\n            continue", "        if row.content_hash == action.content_hash:\n            result.unchanged += 1"],
+  ["        if row.content_hash == action.content_hash:", "        if row.content_hash != action.content_hash:"],
+  ["        for name, value in values.items():\n            setattr(row, name, value)", "        for name, value in values.items():\n            pass"],
+  ["        row.revision += 1\n        row.ingested_at = observed_at", "        row.revision += 2\n        row.ingested_at = observed_at"],
+  ["        row.revision += 1\n        row.ingested_at = observed_at", "        row.revision += 1"],
+  ["        result.revised += 1\n    await session.flush()", "        result.unchanged += 1\n    await session.flush()"],
+  ["        row = await session.get(CorporateActionRow, (action.provider_id, action.provider_action_id))", "        row = await session.get(CorporateActionRow, (\"alpaca\", action.provider_action_id))"],
+  ["    statement = select(CorporateActionRow).where(CorporateActionRow.instrument_id == instrument_id)", "    statement = select(CorporateActionRow)"],
+  ["        statement = statement.where(CorporateActionRow.first_seen_at <= known_at)", "        statement = statement.where(CorporateActionRow.first_seen_at < known_at)"],
+  ["        statement = statement.where(CorporateActionRow.first_seen_at <= known_at)", "        statement = statement.where(CorporateActionRow.first_seen_at >= known_at)"],
+  ["        CorporateActionRow.effective_date, CorporateActionRow.provider_action_id", "        CorporateActionRow.provider_action_id, CorporateActionRow.effective_date"],
+  ["            CorporateActionRow.action_type.in_([t.value for t in action_types])", "            CorporateActionRow.action_type.notin_([t.value for t in action_types])"]
+]

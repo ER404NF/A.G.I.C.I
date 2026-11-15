@@ -1,0 +1,45 @@
+# M0.10.6 Initial series catalog (spec/milestones/M00.md).
+#
+# The coding agent must verify each series' units/frequency/seasonal
+# adjustment before using it in a model (M0.10.6) — `unit` here is a
+# placeholder label, not yet independently confirmed against FRED's
+# series-metadata endpoint (out of scope for M0.10, see
+# providers/fred/mapper.py).
+
+US:
+  CPI:
+    series_id: CPIAUCSL
+    unit: Index
+  CORE_CPI:
+    series_id: CPILFESL
+    unit: Index
+  UNEMPLOYMENT:
+    series_id: UNRATE
+    unit: Percent
+  FED_FUNDS:
+    series_id: FEDFUNDS
+    unit: Percent
+  GDP:
+    series_id: GDP
+    unit: Billions of Dollars
+  REAL_GDP:
+    series_id: GDPC1
+    unit: Billions of Chained Dollars
+  PAYROLLS:
+    series_id: PAYEMS
+    unit: Thousands of Persons
+  VIX:
+    series_id: VIXCLS
+    unit: Index
+  DXY_PROXY:
+    series_id: DTWEXBGS
+    unit: Index
+  TEN_YEAR_TREASURY:
+    series_id: DGS10
+    unit: Percent
+  TWO_YEAR_TREASURY:
+    series_id: DGS2
+    unit: Percent
+  THREE_MONTH_TREASURY:
+    series_id: DGS3MO
+    unit: Percent

@@ -1,0 +1,26 @@
+CAUGHT          if per_minute < 1:             raise ValueError("per_minute mu
+CAUGHT          if window_seconds <= 0:
+CAUGHT          return self._capacity * RESERVE_PERCENT[priority] // 100
+CAUGHT          return self._capacity * RESERVE_PERCENT[priority] // 100
+CAUGHT          if cost < 1 or cost > self._largest_cost(priority):
+CAUGHT          if cost < 1 or cost > self._largest_cost(priority):
+CAUGHT(timeout)              if wait <= 0:                 return             await sel
+CAUGHT              await self._sleep(wait)
+CAUGHT                      ProviderRateEvent.at <= now - self._window,       
+CAUGHT              if blocked_until is not None and blocked_until > now:
+CAUGHT                  return max(MIN_WAIT_SECONDS, (blocked_until - now).tot
+CAUGHT              if self._capacity - int(used) - cost >= self.reserve(prior
+CAUGHT              if self._capacity - int(used) - cost >= self.reserve(prior
+CAUGHT                  session.add(ProviderRateEvent(provider_id=self.provide
+CAUGHT              if oldest is None:  # cannot happen (nothing used, yet no 
+CAUGHT              return max(MIN_WAIT_SECONDS, (oldest + self._window - now)
+CAUGHT          if seconds <= 0:             return         async with self._f
+CAUGHT                          "blocked_until": func.greatest(ProviderRateBlo
+CAUGHT          if retry_after is not None and retry_after > 0:             aw
+CAUGHT          if remaining <= 0:             now = (wall_clock or time.time)
+CAUGHT                          ProviderRateEvent.at > now - self._window,
+CAUGHT      return SharedRateBudget(factory, provider_id, per_minute) if per_m
+CAUGHT      if limits is None or limits.historical_requests_per_minute is None
+CAUGHT  APPLICATION_SHARE = 0.9
+CAUGHT      RequestPriority.BACKGROUND_COMPLETENESS: 30,
+restored

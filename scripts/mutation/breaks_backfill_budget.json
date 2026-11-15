@@ -1,0 +1,9 @@
+[
+  ["                if budget is not None:\n                    await budget.acquire(1, priority=priority)", "                if budget is not None:\n                    pass"],
+  ["                    await budget.acquire(1, priority=priority)", "                    await budget.acquire(1)"],
+  ["                    if budget is not None and exc.category is ProviderErrorCategory.RATE_LIMIT:", "                    if budget is not None and exc.category is not ProviderErrorCategory.RATE_LIMIT:"],
+  ["                            exc.retry_after_seconds or DEFAULT_RATE_LIMIT_PENALTY_SECONDS", "                            exc.retry_after_seconds or 0.5"],
+  ["                            exc.retry_after_seconds or DEFAULT_RATE_LIMIT_PENALTY_SECONDS", "                            exc.retry_after_seconds"],
+  ["                        await budget.note_rate_limited(", "                        print("],
+  ["                    raise\n\n            answer = await retry_provider_call", "                    return BarFetchResult(bars=[])\n\n            answer = await retry_provider_call"]
+]

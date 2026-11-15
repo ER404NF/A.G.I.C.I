@@ -1,0 +1,512 @@
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+............................................................ssssssss.... [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Projects\AGICI\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Projects\AGICI\apps\api\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.15-final-0 _______________
+
+Name                                                                        Stmts   Miss  Cover
+-----------------------------------------------------------------------------------------------
+src\trading_platform\__init__.py                                                0      0   100%
+src\trading_platform\api\__init__.py                                            1      0   100%
+src\trading_platform\api\dependencies.py                                       27      0   100%
+src\trading_platform\api\errors.py                                             43      0   100%
+src\trading_platform\api\market_ws.py                                         138     15    89%
+src\trading_platform\api\router.py                                             63      0   100%
+src\trading_platform\api\routes\__init__.py                                     0      0   100%
+src\trading_platform\api\routes\ai.py                                         124      0   100%
+src\trading_platform\api\routes\ai_conversations.py                           113      0   100%
+src\trading_platform\api\routes\ai_runs.py                                     37      0   100%
+src\trading_platform\api\routes\ai_status.py                                   16      0   100%
+src\trading_platform\api\routes\drawings.py                                   178      2    99%
+src\trading_platform\api\routes\event_outcomes.py                             105      0   100%
+src\trading_platform\api\routes\events.py                                     137      2    99%
+src\trading_platform\api\routes\evidence.py                                    33      0   100%
+src\trading_platform\api\routes\fundamentals.py                               336      3    99%
+src\trading_platform\api\routes\indicator_layouts.py                          143      4    97%
+src\trading_platform\api\routes\indicators.py                                 185      2    99%
+src\trading_platform\api\routes\instrument_master.py                           43      0   100%
+src\trading_platform\api\routes\instruments.py                                118      0   100%
+src\trading_platform\api\routes\macro.py                                       78      0   100%
+src\trading_platform\api\routes\market_data.py                                206      5    98%
+src\trading_platform\api\routes\market_data_backfill.py                        93      1    99%
+src\trading_platform\api\routes\meta.py                                        27      0   100%
+src\trading_platform\api\routes\news.py                                       283      5    98%
+src\trading_platform\api\routes\reference_data.py                              62      0   100%
+src\trading_platform\api\routes\replay.py                                     110      0   100%
+src\trading_platform\api\routes\scheduled_events.py                            83      0   100%
+src\trading_platform\api\routes\watchlists.py                                 176      1    99%
+src\trading_platform\api\system_ws.py                                          93      0   100%
+src\trading_platform\api\user_events.py                                        60      1    98%
+src\trading_platform\api\utc.py                                                 5      0   100%
+src\trading_platform\api\ws_envelope.py                                        30      0   100%
+src\trading_platform\assistant\__init__.py                                      0      0   100%
+src\trading_platform\assistant\capabilities.py                                 56      0   100%
+src\trading_platform\assistant\cli.py                                          41     26    37%
+src\trading_platform\assistant\context.py                                      64      0   100%
+src\trading_platform\assistant\doctor.py                                      321      7    98%
+src\trading_platform\assistant\evidence.py                                    104      0   100%
+src\trading_platform\assistant\limits.py                                       55      0   100%
+src\trading_platform\assistant\market_read.py                                  36      0   100%
+src\trading_platform\assistant\orchestrator.py                                232      0   100%
+src\trading_platform\assistant\permissions.py                                   9      0   100%
+src\trading_platform\assistant\persistence\__init__.py                          0      0   100%
+src\trading_platform\assistant\persistence\models.py                          102      0   100%
+src\trading_platform\assistant\persistence\recorder.py                         34      0   100%
+src\trading_platform\assistant\persistence\store.py                           133      0   100%
+src\trading_platform\assistant\pit_bars.py                                     39      0   100%
+src\trading_platform\assistant\prompts.py                                      34      0   100%
+src\trading_platform\assistant\providers\__init__.py                            0      0   100%
+src\trading_platform\assistant\providers\base.py                              147      0   100%
+src\trading_platform\assistant\providers\factory.py                            16      0   100%
+src\trading_platform\assistant\providers\fake.py                               57      0   100%
+src\trading_platform\assistant\providers\nvidia_nim.py                        141      0   100%
+src\trading_platform\assistant\providers\openai_wire.py                       178      0   100%
+src\trading_platform\assistant\redaction.py                                    15      0   100%
+src\trading_platform\assistant\run_manager.py                                 108      0   100%
+src\trading_platform\assistant\runs.py                                        178      0   100%
+src\trading_platform\assistant\sse.py                                          11      0   100%
+src\trading_platform\assistant\tools\__init__.py                                0      0   100%
+src\trading_platform\assistant\tools\assembly.py                               20      0   100%
+src\trading_platform\assistant\tools\citable.py                                64      0   100%
+src\trading_platform\assistant\tools\common.py                                 22      0   100%
+src\trading_platform\assistant\tools\drawing_tools.py                          53      0   100%
+src\trading_platform\assistant\tools\executor.py                              118      0   100%
+src\trading_platform\assistant\tools\fundamentals_tools.py                    116      0   100%
+src\trading_platform\assistant\tools\indicator_tools.py                        98      0   100%
+src\trading_platform\assistant\tools\loop_guard.py                             42      0   100%
+src\trading_platform\assistant\tools\market_tools.py                          124      0   100%
+src\trading_platform\assistant\tools\news_tools.py                            113      2    98%
+src\trading_platform\assistant\tools\registry.py                              128      0   100%
+src\trading_platform\assistant\tools\schema.py                                189      0   100%
+src\trading_platform\assistant\tools\shared.py                                 16      0   100%
+src\trading_platform\assistant\verifier.py                                     92      0   100%
+src\trading_platform\assistant\workspace.py                                    83      0   100%
+src\trading_platform\audit\__init__.py                                          1      0   100%
+src\trading_platform\audit\repository.py                                       20      0   100%
+src\trading_platform\audit\service.py                                          42      0   100%
+src\trading_platform\auth\__init__.py                                           0      0   100%
+src\trading_platform\auth\dependencies.py                                      64      7    89%
+src\trading_platform\auth\repository.py                                        25      1    96%
+src\trading_platform\auth\router.py                                            31      0   100%
+src\trading_platform\auth\schemas.py                                           15      0   100%
+src\trading_platform\auth\service.py                                          144      0   100%
+src\trading_platform\cli.py                                                   308     44    86%
+src\trading_platform\core\__init__.py                                           1      0   100%
+src\trading_platform\core\clock.py                                             21      0   100%
+src\trading_platform\core\config.py                                           223      5    98%
+src\trading_platform\core\constants.py                                          3      0   100%
+src\trading_platform\core\http_client.py                                        7      0   100%
+src\trading_platform\core\ids.py                                                6      0   100%
+src\trading_platform\core\logging.py                                          113      0   100%
+src\trading_platform\core\rate_limit.py                                        56      0   100%
+src\trading_platform\core\retry.py                                             38      0   100%
+src\trading_platform\core\security.py                                          38      1    97%
+src\trading_platform\data_sources\__init__.py                                   0      0   100%
+src\trading_platform\data_sources\ai_provenance.py                             12      0   100%
+src\trading_platform\data_sources\availability.py                               7      0   100%
+src\trading_platform\data_sources\cache.py                                     57      0   100%
+src\trading_platform\data_sources\config_loader.py                              9      0   100%
+src\trading_platform\data_sources\contracts.py                                173      9    95%
+src\trading_platform\data_sources\dataset_manifest.py                          22      0   100%
+src\trading_platform\data_sources\directory_fetch.py                           88      0   100%
+src\trading_platform\data_sources\errors.py                                     2      0   100%
+src\trading_platform\data_sources\health.py                                    27      0   100%
+src\trading_platform\data_sources\http.py                                     133      0   100%
+src\trading_platform\data_sources\metrics.py                                  109      0   100%
+src\trading_platform\data_sources\provenance.py                                16      0   100%
+src\trading_platform\data_sources\provider_protocols.py                        17      0   100%
+src\trading_platform\data_sources\providers\__init__.py                         0      0   100%
+src\trading_platform\data_sources\providers\alpaca\__init__.py                  0      0   100%
+src\trading_platform\data_sources\providers\alpaca\auth.py                      7      0   100%
+src\trading_platform\data_sources\providers\alpaca\client.py                   32      2    94%
+src\trading_platform\data_sources\providers\alpaca\health.py                    2      0   100%
+src\trading_platform\data_sources\providers\alpaca\mapper.py                   22      0   100%
+src\trading_platform\data_sources\providers\alpaca\models.py                   39      1    97%
+src\trading_platform\data_sources\providers\alpaca\rate_limit.py                4      0   100%
+src\trading_platform\data_sources\providers\alpaca\rest.py                     82      6    93%
+src\trading_platform\data_sources\providers\alpaca\websocket.py                47      0   100%
+src\trading_platform\data_sources\providers\bea\__init__.py                     0      0   100%
+src\trading_platform\data_sources\providers\bea\client.py                      22      0   100%
+src\trading_platform\data_sources\providers\bea\mapper.py                      32      0   100%
+src\trading_platform\data_sources\providers\bea\models.py                      57      2    96%
+src\trading_platform\data_sources\providers\bea\rest.py                        93      3    97%
+src\trading_platform\data_sources\providers\bist\__init__.py                    7      0   100%
+src\trading_platform\data_sources\providers\bls\__init__.py                     0      0   100%
+src\trading_platform\data_sources\providers\bls\client.py                      24      2    92%
+src\trading_platform\data_sources\providers\bls\mapper.py                      14      0   100%
+src\trading_platform\data_sources\providers\bls\models.py                      17      0   100%
+src\trading_platform\data_sources\providers\bls\rate_limit.py                  13      1    92%
+src\trading_platform\data_sources\providers\bls\rest.py                        45      3    93%
+src\trading_platform\data_sources\providers\coinbase\__init__.py                0      0   100%
+src\trading_platform\data_sources\providers\coinbase\client.py                 25      0   100%
+src\trading_platform\data_sources\providers\coinbase\mapper.py                  8      0   100%
+src\trading_platform\data_sources\providers\coinbase\models.py                 23      0   100%
+src\trading_platform\data_sources\providers\coinbase\rest.py                   25      2    92%
+src\trading_platform\data_sources\providers\coinbase\websocket.py              26      0   100%
+src\trading_platform\data_sources\providers\ecb\__init__.py                     0      0   100%
+src\trading_platform\data_sources\providers\ecb\client.py                      23      1    96%
+src\trading_platform\data_sources\providers\ecb\mapper.py                       7      0   100%
+src\trading_platform\data_sources\providers\ecb\parser.py                      29      4    86%
+src\trading_platform\data_sources\providers\ecb\rest.py                        32      3    91%
+src\trading_platform\data_sources\providers\eia\__init__.py                     0      0   100%
+src\trading_platform\data_sources\providers\eia\client.py                      29      0   100%
+src\trading_platform\data_sources\providers\eia\mapper.py                      43      0   100%
+src\trading_platform\data_sources\providers\eia\models.py                      49      0   100%
+src\trading_platform\data_sources\providers\eia\rest.py                       109      2    98%
+src\trading_platform\data_sources\providers\fedrss\__init__.py                  0      0   100%
+src\trading_platform\data_sources\providers\fedrss\client.py                   24      1    96%
+src\trading_platform\data_sources\providers\fedrss\mapper.py                    7      0   100%
+src\trading_platform\data_sources\providers\fedrss\parser.py                   20      0   100%
+src\trading_platform\data_sources\providers\fedrss\rest.py                     25      2    92%
+src\trading_platform\data_sources\providers\frankfurter\__init__.py             0      0   100%
+src\trading_platform\data_sources\providers\frankfurter\client.py              24      3    88%
+src\trading_platform\data_sources\providers\frankfurter\mapper.py               7      0   100%
+src\trading_platform\data_sources\providers\frankfurter\models.py               8      0   100%
+src\trading_platform\data_sources\providers\frankfurter\rest.py                27      2    93%
+src\trading_platform\data_sources\providers\fred\__init__.py                    0      0   100%
+src\trading_platform\data_sources\providers\fred\client.py                     24      3    88%
+src\trading_platform\data_sources\providers\fred\mapper.py                      5      0   100%
+src\trading_platform\data_sources\providers\fred\models.py                     13      0   100%
+src\trading_platform\data_sources\providers\fred\rest.py                       42      2    95%
+src\trading_platform\data_sources\providers\gdelt\__init__.py                   0      0   100%
+src\trading_platform\data_sources\providers\gdelt\client.py                    30      1    97%
+src\trading_platform\data_sources\providers\gdelt\dedup.py                     23      0   100%
+src\trading_platform\data_sources\providers\gdelt\mapper.py                    10      0   100%
+src\trading_platform\data_sources\providers\gdelt\models.py                    14      0   100%
+src\trading_platform\data_sources\providers\gdelt\rest.py                      28      2    93%
+src\trading_platform\data_sources\providers\kap\__init__.py                     3      0   100%
+src\trading_platform\data_sources\providers\manual_import\__init__.py           3      0   100%
+src\trading_platform\data_sources\providers\manual_import\csv_provider.py      20      1    95%
+src\trading_platform\data_sources\providers\manual_import\manifest.py          29      1    97%
+src\trading_platform\data_sources\providers\manual_import\workflow.py          12      0   100%
+src\trading_platform\data_sources\providers\mkk\__init__.py                    19      0   100%
+src\trading_platform\data_sources\providers\mkk\models.py                     138      2    99%
+src\trading_platform\data_sources\providers\mkk\rest.py                       132      2    98%
+src\trading_platform\data_sources\providers\sec\__init__.py                     0      0   100%
+src\trading_platform\data_sources\providers\sec\archives.py                     3      0   100%
+src\trading_platform\data_sources\providers\sec\client.py                      47      0   100%
+src\trading_platform\data_sources\providers\sec\companyfacts.py                56      1    98%
+src\trading_platform\data_sources\providers\sec\fair_access.py                 89      0   100%
+src\trading_platform\data_sources\providers\sec\funds.py                        7      0   100%
+src\trading_platform\data_sources\providers\sec\mapper.py                      20      0   100%
+src\trading_platform\data_sources\providers\sec\parser.py                       9      0   100%
+src\trading_platform\data_sources\providers\sec\rss.py                         48      3    94%
+src\trading_platform\data_sources\providers\sec\submissions.py                 57      0   100%
+src\trading_platform\data_sources\providers\sec\ticker_map.py                  34      2    94%
+src\trading_platform\data_sources\providers\treasury\__init__.py                0      0   100%
+src\trading_platform\data_sources\providers\treasury\client.py                 25      1    96%
+src\trading_platform\data_sources\providers\treasury\mapper.py                  6      0   100%
+src\trading_platform\data_sources\providers\treasury\parser.py                 23      1    96%
+src\trading_platform\data_sources\providers\treasury\rest.py                   25      2    92%
+src\trading_platform\data_sources\providers\twelvedata\__init__.py              0      0   100%
+src\trading_platform\data_sources\providers\twelvedata\client.py               33      0   100%
+src\trading_platform\data_sources\providers\twelvedata\credit_budget.py        33      1    97%
+src\trading_platform\data_sources\providers\twelvedata\mapper.py               22      0   100%
+src\trading_platform\data_sources\providers\twelvedata\models.py               47      0   100%
+src\trading_platform\data_sources\providers\twelvedata\rest.py                 74      2    97%
+src\trading_platform\data_sources\providers\yfinance_research\__init__.py       6      0   100%
+src\trading_platform\data_sources\providers\yfinance_research\live.py         100      6    94%
+src\trading_platform\data_sources\providers\yfinance_research\mapper.py         9      0   100%
+src\trading_platform\data_sources\providers\yfinance_research\models.py        12      0   100%
+src\trading_platform\data_sources\rate_limit.py                                65      1    98%
+src\trading_platform\data_sources\raw_model.py                                 14      0   100%
+src\trading_platform\data_sources\registry.py                                  65      0   100%
+src\trading_platform\data_sources\retry.py                                     38      1    97%
+src\trading_platform\data_sources\url_guard.py                                 87      8    91%
+src\trading_platform\db\__init__.py                                             1      0   100%
+src\trading_platform\db\base.py                                                 6      0   100%
+src\trading_platform\db\engine.py                                               5      0   100%
+src\trading_platform\db\migration_status.py                                    27      1    96%
+src\trading_platform\db\models\__init__.py                                     14      0   100%
+src\trading_platform\db\models\audit_event.py                                  22      0   100%
+src\trading_platform\db\models\auth_session.py                                 19      0   100%
+src\trading_platform\db\models\job.py                                          29      0   100%
+src\trading_platform\db\models\user.py                                         16      0   100%
+src\trading_platform\db\session.py                                             12      0   100%
+src\trading_platform\drawings\__init__.py                                       0      0   100%
+src\trading_platform\drawings\enums.py                                         27      0   100%
+src\trading_platform\drawings\models.py                                        35      0   100%
+src\trading_platform\drawings\service.py                                      179     11    94%
+src\trading_platform\drawings\validation.py                                   238     15    94%
+src\trading_platform\fundamentals\__init__.py                                   0      0   100%
+src\trading_platform\fundamentals\cli.py                                      215     10    95%
+src\trading_platform\fundamentals\diff.py                                     161      4    98%
+src\trading_platform\fundamentals\domain\__init__.py                            0      0   100%
+src\trading_platform\fundamentals\domain\facts.py                              43      0   100%
+src\trading_platform\fundamentals\domain\filings.py                            84      4    95%
+src\trading_platform\fundamentals\events.py                                    52      1    98%
+src\trading_platform\fundamentals\ingestion\__init__.py                         0      0   100%
+src\trading_platform\fundamentals\ingestion\archive.py                        120      3    98%
+src\trading_platform\fundamentals\ingestion\bulk.py                           114     11    90%
+src\trading_platform\fundamentals\ingestion\jobs.py                            77      4    95%
+src\trading_platform\fundamentals\ingestion\raw_store.py                       68      0   100%
+src\trading_platform\fundamentals\ingestion\repository.py                      94      3    97%
+src\trading_platform\fundamentals\models.py                                   133      0   100%
+src\trading_platform\fundamentals\normalization\__init__.py                     0      0   100%
+src\trading_platform\fundamentals\normalization\derivations.py                 68      0   100%
+src\trading_platform\fundamentals\normalization\duplicates.py                  37      0   100%
+src\trading_platform\fundamentals\normalization\engine.py                      95      1    99%
+src\trading_platform\fundamentals\normalization\mappings.py                    84      1    99%
+src\trading_platform\fundamentals\normalization\metrics.py                    182      3    98%
+src\trading_platform\fundamentals\normalization\periods.py                     36      0   100%
+src\trading_platform\fundamentals\normalization\pointintime.py                 70      1    99%
+src\trading_platform\fundamentals\normalization\reconciliation.py              85      0   100%
+src\trading_platform\fundamentals\normalization\review.py                      45      0   100%
+src\trading_platform\fundamentals\normalization\service.py                    102      1    99%
+src\trading_platform\fundamentals\normalization\units.py                       27      0   100%
+src\trading_platform\fundamentals\queries.py                                  152      9    94%
+src\trading_platform\fundamentals\sources\__init__.py                           0      0   100%
+src\trading_platform\fundamentals\sources\sec\__init__.py                       0      0   100%
+src\trading_platform\fundamentals\sources\sec\companyfacts.py                  86      6    93%
+src\trading_platform\fundamentals\sources\sec\submissions.py                  111      4    96%
+src\trading_platform\fundamentals\versions.py                                   6      0   100%
+src\trading_platform\health\__init__.py                                         1      0   100%
+src\trading_platform\health\router.py                                          42      1    98%
+src\trading_platform\health\service.py                                         54      0   100%
+src\trading_platform\indicators\__init__.py                                     0      0   100%
+src\trading_platform\indicators\bars.py                                        41      1    98%
+src\trading_platform\indicators\engine.py                                      57      0   100%
+src\trading_platform\indicators\incremental.py                                103      3    97%
+src\trading_platform\indicators\kernels.py                                    337      4    99%
+src\trading_platform\indicators\layout_models.py                               33      0   100%
+src\trading_platform\indicators\layout_service.py                             205      9    96%
+src\trading_platform\indicators\quality.py                                     61      2    97%
+src\trading_platform\indicators\registry.py                                   147      2    99%
+src\trading_platform\indicators\rendering.py                                   46      2    96%
+src\trading_platform\indicators\service.py                                    147      1    99%
+src\trading_platform\indicators\spec.py                                        37      0   100%
+src\trading_platform\instruments\__init__.py                                    0      0   100%
+src\trading_platform\instruments\anomaly.py                                    65      0   100%
+src\trading_platform\instruments\build_id.py                                   30      0   100%
+src\trading_platform\instruments\candidates.py                                101      6    94%
+src\trading_platform\instruments\classification.py                             33      0   100%
+src\trading_platform\instruments\cli.py                                       237    160    32%
+src\trading_platform\instruments\config.py                                     88      1    99%
+src\trading_platform\instruments\docs_gen.py                                   25      0   100%
+src\trading_platform\instruments\enums.py                                      97      0   100%
+src\trading_platform\instruments\import_service.py                             48      1    98%
+src\trading_platform\instruments\lifecycle.py                                  31      0   100%
+src\trading_platform\instruments\master_service.py                            212      9    96%
+src\trading_platform\instruments\models.py                                    226      0   100%
+src\trading_platform\instruments\normalization.py                              50      3    94%
+src\trading_platform\instruments\parsers\__init__.py                            0      0   100%
+src\trading_platform\instruments\parsers\common.py                             71      4    94%
+src\trading_platform\instruments\parsers\iso_mic.py                            77      5    94%
+src\trading_platform\instruments\parsers\kap.py                               119      3    97%
+src\trading_platform\instruments\parsers\nasdaq_pipe.py                       101     14    86%
+src\trading_platform\instruments\parsers\reference.py                         163      8    95%
+src\trading_platform\instruments\parsers\sec_json.py                           52      4    92%
+src\trading_platform\instruments\rebuild.py                                    77      5    94%
+src\trading_platform\instruments\reconcile_service.py                         108      3    97%
+src\trading_platform\instruments\reconciliation.py                            160      0   100%
+src\trading_platform\instruments\reference_reconcile.py                       174      6    97%
+src\trading_platform\instruments\resolution.py                                157      8    95%
+src\trading_platform\instruments\search.py                                    192      4    98%
+src\trading_platform\instruments\sec_enrichment.py                            124      7    94%
+src\trading_platform\instruments\source_health.py                              78      2    97%
+src\trading_platform\instruments\sources\__init__.py                            0      0   100%
+src\trading_platform\instruments\sources\base.py                              100      1    99%
+src\trading_platform\instruments\sources\reference_sources.py                  16      0   100%
+src\trading_platform\instruments\sources\us_listed.py                         103      4    96%
+src\trading_platform\instruments\venue_registry.py                            104      3    97%
+src\trading_platform\jobs\__init__.py                                           0      0   100%
+src\trading_platform\jobs\handlers\__init__.py                                 21      0   100%
+src\trading_platform\jobs\handlers\self_test.py                                13      0   100%
+src\trading_platform\jobs\queue.py                                             25      0   100%
+src\trading_platform\jobs\repository.py                                        72      0   100%
+src\trading_platform\jobs\router.py                                            36      0   100%
+src\trading_platform\jobs\schemas.py                                           42      0   100%
+src\trading_platform\jobs\worker.py                                           146      3    98%
+src\trading_platform\main.py                                                  113      3    97%
+src\trading_platform\marketdata\__init__.py                                     0      0   100%
+src\trading_platform\marketdata\aggregation.py                                 52      0   100%
+src\trading_platform\marketdata\backfill.py                                   215      8    96%
+src\trading_platform\marketdata\backfill_job.py                                56      0   100%
+src\trading_platform\marketdata\bus.py                                        221      0   100%
+src\trading_platform\marketdata\calendar.py                                   132      5    96%
+src\trading_platform\marketdata\calendar_fetch.py                              50      0   100%
+src\trading_platform\marketdata\chunking.py                                    40      0   100%
+src\trading_platform\marketdata\cli.py                                        470    121    74%
+src\trading_platform\marketdata\db_models.py                                  160      0   100%
+src\trading_platform\marketdata\dedup.py                                       59      0   100%
+src\trading_platform\marketdata\disk.py                                        55      2    96%
+src\trading_platform\marketdata\docs_gen.py                                    42      0   100%
+src\trading_platform\marketdata\enums.py                                       64      0   100%
+src\trading_platform\marketdata\freshness.py                                   99      0   100%
+src\trading_platform\marketdata\gaps.py                                        46      0   100%
+src\trading_platform\marketdata\ingest.py                                     118      2    98%
+src\trading_platform\marketdata\lease.py                                       52      3    94%
+src\trading_platform\marketdata\live_manager.py                               191     10    95%
+src\trading_platform\marketdata\live_service.py                               106      4    96%
+src\trading_platform\marketdata\live_sink.py                                  172      7    96%
+src\trading_platform\marketdata\livebars.py                                    95      2    98%
+src\trading_platform\marketdata\models.py                                     122      0   100%
+src\trading_platform\marketdata\parquet_store.py                              203      6    97%
+src\trading_platform\marketdata\providers\__init__.py                           0      0   100%
+src\trading_platform\marketdata\providers\alpaca_calendar.py                   50      0   100%
+src\trading_platform\marketdata\providers\alpaca_rest.py                      192      4    98%
+src\trading_platform\marketdata\providers\alpaca_ws_transport.py              118      0   100%
+src\trading_platform\marketdata\providers\coinbase_exchange.py                136      5    96%
+src\trading_platform\marketdata\providers\coinbase_ws_transport.py             59      3    95%
+src\trading_platform\marketdata\providers\contracts.py                         68      0   100%
+src\trading_platform\marketdata\providers\errors.py                            58      0   100%
+src\trading_platform\marketdata\providers\limits.py                            23      0   100%
+src\trading_platform\marketdata\providers\messages.py                         243      3    99%
+src\trading_platform\marketdata\providers\policy.py                            74      1    99%
+src\trading_platform\marketdata\providers\registry.py                          42      0   100%
+src\trading_platform\marketdata\providers\resolver.py                          77      1    99%
+src\trading_platform\marketdata\providers\retry.py                             25      1    96%
+src\trading_platform\marketdata\query_service.py                              247      7    97%
+src\trading_platform\marketdata\ratelimit.py                                   77      1    99%
+src\trading_platform\marketdata\reference.py                                  151      7    95%
+src\trading_platform\marketdata\reference_fetch.py                             49      2    96%
+src\trading_platform\marketdata\repository.py                                 144      3    98%
+src\trading_platform\marketdata\sequence.py                                    41      0   100%
+src\trading_platform\marketdata\settlement.py                                  11      1    91%
+src\trading_platform\marketdata\subscriptions.py                               53      0   100%
+src\trading_platform\marketdata\ws_resolver.py                                 46      7    85%
+src\trading_platform\meta\__init__.py                                           0      0   100%
+src\trading_platform\meta\capabilities.py                                      61      1    98%
+src\trading_platform\meta\models.py                                            18      0   100%
+src\trading_platform\meta\service.py                                           18      0   100%
+src\trading_platform\news\__init__.py                                           0      0   100%
+src\trading_platform\news\aliases.py                                           80      3    96%
+src\trading_platform\news\classification.py                                    40      0   100%
+src\trading_platform\news\cli.py                                              894     53    94%
+src\trading_platform\news\collector.py                                        200      3    98%
+src\trading_platform\news\corrections.py                                       57      1    98%
+src\trading_platform\news\derived.py                                           16      0   100%
+src\trading_platform\news\discovery.py                                        226      3    99%
+src\trading_platform\news\doctor.py                                           674     27    96%
+src\trading_platform\news\domain\__init__.py                                    0      0   100%
+src\trading_platform\news\domain\availability.py                               32      0   100%
+src\trading_platform\news\domain\identity.py                                   50      0   100%
+src\trading_platform\news\domain\timestamps.py                                 83      3    96%
+src\trading_platform\news\domain\urls.py                                       55      3    95%
+src\trading_platform\news\duplicates.py                                       198      0   100%
+src\trading_platform\news\entity_linking.py                                    76      1    99%
+src\trading_platform\news\entity_resolver.py                                  137      0   100%
+src\trading_platform\news\event_outcomes.py                                   131      0   100%
+src\trading_platform\news\event_queries.py                                    117      1    99%
+src\trading_platform\news\event_typing.py                                      34      0   100%
+src\trading_platform\news\evidence.py                                         176      0   100%
+src\trading_platform\news\feeds.py                                            115      5    96%
+src\trading_platform\news\filing_events.py                                    106      3    97%
+src\trading_platform\news\health.py                                            49      0   100%
+src\trading_platform\news\ingestion.py                                        131      0   100%
+src\trading_platform\news\latency.py                                           52      0   100%
+src\trading_platform\news\link_corrections.py                                  86      1    99%
+src\trading_platform\news\live_events.py                                      136      2    99%
+src\trading_platform\news\macro.py                                            223      0   100%
+src\trading_platform\news\models.py                                           222      0   100%
+src\trading_platform\news\pit_export.py                                       214      3    99%
+src\trading_platform\news\registry.py                                         139      0   100%
+src\trading_platform\news\regression_corpus.py                                 60      1    98%
+src\trading_platform\news\replay.py                                           137      1    99%
+src\trading_platform\news\schedule.py                                         128      0   100%
+src\trading_platform\news\scheduler.py                                         58      0   100%
+src\trading_platform\news\search.py                                             5      0   100%
+src\trading_platform\news\similarity.py                                        81      0   100%
+src\trading_platform\news\status.py                                            28      0   100%
+src\trading_platform\news\taxonomy.py                                          83      0   100%
+src\trading_platform\observability\__init__.py                                  0      0   100%
+src\trading_platform\observability\request_context.py                          41      0   100%
+src\trading_platform\observability\telemetry.py                                31      0   100%
+src\trading_platform\watchlists\__init__.py                                     0      0   100%
+src\trading_platform\watchlists\import_service.py                             164      3    98%
+src\trading_platform\watchlists\models.py                                      29      0   100%
+src\trading_platform\watchlists\ordering.py                                    20      1    95%
+src\trading_platform\watchlists\portability.py                                145      5    97%
+src\trading_platform\watchlists\service.py                                    227      2    99%
+-----------------------------------------------------------------------------------------------
+TOTAL                                                                       29953    953    97%
+Required test coverage of 85% reached. Total coverage: 96.82%
+5701 passed, 8 skipped, 2 warnings in 1346.46s (0:22:26)
+exit=0

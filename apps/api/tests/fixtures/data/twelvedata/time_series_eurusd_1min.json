@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "symbol": "EUR/USD",
+    "interval": "1min",
+    "currency_base": "Euro",
+    "currency_quote": "US Dollar",
+    "exchange_timezone": "UTC",
+    "type": "Physical Currency"
+  },
+  "values": [
+    {
+      "datetime": "2026-11-02 14:30:00",
+      "open": "1.12100",
+      "high": "1.12130",
+      "low": "1.12090",
+      "close": "1.12120"
+    },
+    {
+      "datetime": "2026-11-02 14:31:00",
+      "open": "1.12120",
+      "high": "1.12150",
+      "low": "1.12110",
+      "close": "1.12140"
+    }
+  ],
+  "status": "ok"
+}

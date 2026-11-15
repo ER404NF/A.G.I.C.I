@@ -1,0 +1,42 @@
+CAUGHT      CorporateActionType.NAME_CHANGE: ("old_symbol", "old_cusip"),
+CAUGHT      CorporateActionType.SPIN_OFF: ("source_symbol", "source_cusip"),
+CAUGHT      CorporateActionType.CASH_MERGER: ("acquiree_symbol", "acquiree_cus
+CAUGHT      CorporateActionType.UNIT_SPLIT: ("old_symbol", "old_cusip"),
+CAUGHT      CorporateActionType.REVERSE_SPLIT: ("symbol", "old_cusip"),
+CAUGHT  _DEFAULT_SYMBOL_FIELDS = ("symbol", "cusip")
+CAUGHT  _RATE_FIELDS = ("rate", "old_rate", "new_rate", "cash_rate")
+CAUGHT  _DATE_FIELDS = ("ex_date", "effective_date", "process_date", "record_d
+CAUGHT  SPLIT_TYPES = frozenset({CorporateActionType.FORWARD_SPLIT, CorporateA
+MISSED          if self.action_type not in SPLIT_TYPES or self.old_rate is Non
+CAUGHT          if self.old_rate <= 0 or self.new_rate <= 0:             retur
+CAUGHT          return self.new_rate / self.old_rate
+MISSED      if value is None or value == "":         return None     if not is
+MISSED      if isinstance(value, bool):         raise CorporateActionError(f"{
+CAUGHT      if not number.is_finite():         raise CorporateActionError(f"{n
+MISSED          return format(value.normalize(), "f") if value.is_finite() els
+MISSED      if isinstance(value, int) and not isinstance(value, bool):        
+CAUGHT      if isinstance(value, int) and not isinstance(value, bool):        
+MISSED      if isinstance(value, list):         return [_plain(v) for v in val
+CAUGHT  json.dumps(plain, sort_keys=True, separators=(",", ":"))
+CAUGHT      if not isinstance(action_id, str) or not action_id.strip():
+CAUGHT      if not isinstance(symbol, str) or not symbol.strip():
+CAUGHT      if process_date is None:         raise CorporateActionError("an it
+CAUGHT          symbol=symbol.strip().upper(),
+CAUGHT          symbol=symbol.strip().upper(),
+MISSED          cusip=cusip if isinstance(cusip, str) and cusip.strip() else N
+CAUGHT          effective_date=dates["effective_date"] or dates["ex_date"],
+CAUGHT          effective_date=dates["effective_date"] or dates["ex_date"],
+CAUGHT          payable_date=dates["payable_date"],
+MISSED          cash_rate=rates["cash_rate"],
+CAUGHT          payload = json.loads(body, parse_float=Decimal)
+CAUGHT      if not isinstance(payload, dict) or not isinstance(payload.get("co
+CAUGHT      if token is not None and not isinstance(token, str):         raise
+CAUGHT  ParsedCorporateActions(next_page_token=token or None)
+CAUGHT              count = len(items) if isinstance(items, list) else 1
+CAUGHT              result.unknown_types[key] = result.unknown_types.get(key, 
+CAUGHT          if not isinstance(items, list):             raise CorporateAct
+CAUGHT              except CorporateActionError:                 result.unpars
+CAUGHT              + ", ".join(f"{key} ({n})" for key, n in sorted(result.unk
+MISSED      "capital_gains_distributions": CorporateActionType.CAPITAL_GAINS_D
+CAUGHT      CorporateActionType.STOCK_AND_CASH_MERGER: "stock_and_cash_merger"
+restored

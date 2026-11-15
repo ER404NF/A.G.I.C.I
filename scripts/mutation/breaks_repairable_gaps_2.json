@@ -1,0 +1,4 @@
+[
+  ["                    MarketDataGap.last_attempt_at.asc().nulls_first(),", "                    MarketDataGap.last_attempt_at.desc().nulls_first(),"],
+  ["UNFINISHED_GAP_STATUSES = _OPEN_STATUSES", "UNFINISHED_GAP_STATUSES = _OPEN_STATUSES[:2]"]
+]

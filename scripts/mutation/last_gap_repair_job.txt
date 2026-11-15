@@ -1,0 +1,10 @@
+CAUGHT      return {"gap_id": str(gap_id), "demand": demand}
+CAUGHT      return gap_id, payload.get("demand") is True
+CAUGHT      if not isinstance(raw, str):         raise GapRepairJobError("the 
+CAUGHT              priority=request_priority_for(priority_for(demand)),
+CAUGHT              budget_for=lambda provider_id: shared_budget_for(provider_
+MISSED              disk_guard=lambda: backfill_pause_reason(bars_root, settin
+CAUGHT          bars_root = settings.data.root.joinpath(*BARS_SUBPATH) 
+CAUGHT      finally:         await engine.dispose()
+MISSED      gap_id, demand = parse_payload(context.payload)     settings = get
+restored

@@ -1,0 +1,26 @@
+MISSED          print("error: --start and --end are dates, YYYY-MM-DD")       
+CAUGHT      symbols = sorted({s.strip().upper() for s in args.symbols.split(",
+CAUGHT      if not symbols:         print("error: --symbols names no symbol") 
+CAUGHT      reason = registry.unavailable_reason("alpaca") if args.execute els
+MISSED                              CorporateActionRow.symbol.in_(symbols),
+MISSED                              CorporateActionRow.process_date.between(st
+CAUGHT                      "mutated": False,                 }             so
+MISSED                  if report.error is None:                     await ses
+CAUGHT                  if report.error is None:                     await ses
+CAUGHT          return {**asdict(report), "mutated": report.error is None}    
+SKIP 2                 close = getattr(source, "aclose", None)               
+CAUGHT      return 1 if report.get("error") else 0   def _cmd_adjusted_series
+CAUGHT      if len(found) != len(ALPACA_CREDENTIALS):         return None     
+MISSED          found["ALPACA_API_KEY_ID"].get_secret_value(),         found["
+CAUGHT              f"pages           {report['pages']}",
+CAUGHT              f"unmapped        {report['unmapped']}",
+CAUGHT          known_at = (             datetime.fromtimestamp(_parse_instant
+MISSED      if not start_ns < end_ns:         print("error: --start must be be
+MISSED              known = await repo.corporate_actions_for(session, instrume
+CAUGHT          if not args.execute:             events, skipped = split_event
+MISSED                          "ratio": str(e.ratio.normalize()),
+MISSED              provider_id=plan.source.provider_id,             feed_id=p
+MISSED          return {**asdict(built), "mutated": built.written > 0}
+CAUGHT      adjusted.set_defaults(func=_cmd_adjusted_series)
+CAUGHT      actions.set_defaults(func=_cmd_corporate_actions_refresh)
+restored

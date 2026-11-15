@@ -1,0 +1,6 @@
+[
+  ["        report.unparsable += page.unparsable", "        report.unparsable = page.unparsable"],
+  ["            report.unknown_types[key] = report.unknown_types.get(key, 0) + count", "            report.unknown_types[key] = count"],
+  ["        session, sorted({a.symbol for a in collected})", "        session, sorted({a.symbol for a in collected})[:1]"],
+  ["MAX_PAGES = 200", "MAX_PAGES = 2"]
+]

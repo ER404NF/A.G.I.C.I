@@ -1,0 +1,20 @@
+CAUGHT      if start > end:         print("error: --start is after --end")    
+CAUGHT          print("error: --start and --end are dates, YYYY-MM-DD")       
+CAUGHT      reason = registry.unavailable_reason("alpaca") if args.execute els
+CAUGHT      reason = registry.unavailable_reason("alpaca") if args.execute els
+CAUGHT      if reason is not None:         print(f"error: {reason}")         r
+CAUGHT              if not args.execute:                 return {             
+MISSED                  if report.error is None:                     await ses
+CAUGHT                  if report.error is None:                     await ses
+CAUGHT                  close = getattr(source, "aclose", None)               
+CAUGHT          return {**asdict(report), "mutated": report.error is None}
+CAUGHT      return 1 if args.execute and report["error"] else 0
+MISSED      return 1 if args.execute and report["error"] else 0
+CAUGHT      if len(found) != len(ALPACA_CREDENTIALS):         return None
+CAUGHT      if rows == 0:         return "none stored: Alpaca intraday
+CAUGHT      return f"{rows} session rows, {first} .. {last}"
+CAUGHT          checks["calendar_us_equity"] = await _calendar_check(factory)
+CAUGHT      except Exception as exc:  # noqa: BLE001 - reported, not raised   
+CAUGHT                      "would_request": f"GET /v2/calendar start={start} 
+MISSED              stored, first, last = await repo.calendar_summary(session,
+restored

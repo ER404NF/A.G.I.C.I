@@ -1,0 +1,27 @@
+CAUGHT  BASE_URL = "https://data.alpaca.markets"
+CAUGHT  PATH = "/v1/corporate-actions"
+CAUGHT  MAX_PAGE_SIZE = 1000
+CAUGHT          if not symbols:             raise _refused("no symbol was give
+CAUGHT          cleaned = [s.strip().upper() for s in symbols]
+CAUGHT          cleaned = [s.strip().upper() for s in symbols]
+CAUGHT          if any(not s or not set(s) <= _SYMBOL for s in cleaned):
+CAUGHT          if any(not s or not set(s) <= _SYMBOL for s in cleaned):
+CAUGHT  _SYMBOL = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
+MISSED          if start > end:             raise _refused(
+CAUGHT          if start > end:             raise _refused(
+CAUGHT              "symbols": ",".join(cleaned),
+CAUGHT              "start": start.isoformat(),
+CAUGHT              "end": end.isoformat(),
+CAUGHT              "sort": "asc",
+CAUGHT              "region": "us",  # the documented default, said explicitly
+CAUGHT              "data_quality": "complete",  # likewise: incomplete action
+CAUGHT          if types:             params["types"] = ",".join(types)
+CAUGHT          if page_token:             params["page_token"] = page_token
+CAUGHT              response = await self._client.get(PATH, params=params, hea
+CAUGHT              raise ProviderError(                 PROVIDER_ID, Provider
+CAUGHT                  f"network error: {type(exc).__name__}",
+CAUGHT          raise_for_status(response)         return response.content
+CAUGHT              "APCA-API-KEY-ID": api_key_id,
+CAUGHT          if not api_key_id.strip() or not api_secret_key.strip():
+CAUGHT          return "AlpacaCorporateActionsClient()"
+restored

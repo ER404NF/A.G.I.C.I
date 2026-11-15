@@ -1,0 +1,18 @@
+CAUGHT      if args.execute and not args.prune:         print("error: --execut
+CAUGHT      if args.execute and not args.prune:
+CAUGHT              "unverified_artifacts": sum(1 for c in candidates if not c
+CAUGHT              "over_cap_bytes": max(0, total - cap),
+CAUGHT          if not args.prune:             return report
+CAUGHT          plan = plan_prune(candidates, total_bytes=total, cap_bytes=cap
+CAUGHT              would_free_bytes=sum(c.stored_bytes for c in plan.selected
+MISSED              kept_unverified=len(plan.kept_unverified),
+CAUGHT          if args.execute:             done = await execute_prune(factor
+MISSED                  mutated=done.deleted > 0,
+MISSED      return get_settings().market_data_raw_max_local_gb * 1024**3
+MISSED      return get_settings().data.root.joinpath(*RAW_SUBPATH)
+CAUGHT      if report.level.value == "OK":
+CAUGHT      return f"WARNING: {report.describe()} (market-data raw-artifacts -
+MISSED          checks["raw_artifacts"] = await _raw_artifact_check(factory)
+CAUGHT      raw.set_defaults(func=_cmd_raw_artifacts)
+CAUGHT          help="Plan the removal of the oldest VERIFIED artifacts while 
+restored

@@ -1,0 +1,3 @@
+[
+ ["        if anchor == BEFORE_ANCHOR:\n            return None  # before the anchor instant nothing is accumulated\n", ""]
+]

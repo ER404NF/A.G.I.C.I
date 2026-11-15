@@ -1,0 +1,23 @@
+[
+  ["    mapped = {s: ids[0] for s, ids in by_symbol.items() if len(ids) == 1}", "    mapped = {s: ids[0] for s, ids in by_symbol.items()}"],
+  ["    ambiguous = sorted(s for s, ids in by_symbol.items() if len(ids) > 1)", "    ambiguous = sorted(s for s, ids in by_symbol.items() if len(ids) > 2)"],
+  ["    wanted = sorted({s.strip().upper() for s in symbols if s.strip()})", "    wanted = sorted({s.strip() for s in symbols if s.strip()})"],
+  ["    wanted = sorted({s.strip().upper() for s in symbols if s.strip()})", "    wanted = sorted({s.strip().upper() for s in symbols})"],
+  ["            body = await source.fetch_page(wanted, start, end, types=types, page_token=token)", "            body = await source.fetch_page(wanted, start, end, types=(), page_token=token)"],
+  ["            body = await source.fetch_page(wanted, start, end, types=types, page_token=token)", "            body = await source.fetch_page(wanted, start, end, types=types, page_token=None)"],
+  ["            report.error = str(exc)  # already free of keys and response bodies\n            return report", "            report.error = str(exc)  # already free of keys and response bodies"],
+  ["            report.error = f\"the answer could not be read: {exc}\"\n            return report", "            report.error = f\"the answer could not be read: {exc}\""],
+  ["        report.pages += 1", "        report.pages += 2"],
+  ["        collected.extend(page.actions)", "        collected = page.actions"],
+  ["        report.unparsable += page.unparsable", "        report.unparsable = page.unparsable"],
+  ["            report.unknown_types[key] = report.unknown_types.get(key, 0) + count", "            report.unknown_types[key] = count"],
+  ["        if not token:\n            break", "        if token:\n            break"],
+  ["    report.actions_returned = len(collected)", "    report.actions_returned = 0"],
+  ["    foreign = [a for a in collected if a.symbol not in asked]", "    foreign = []"],
+  ["    report.unmapped = sum(1 for a in collected if a.symbol not in mapped)", "    report.unmapped = 0"],
+  ["    if report.ambiguous_symbols:\n        report.warnings.append(", "    if not report.ambiguous_symbols:\n        report.warnings.append("],
+  ["        session, collected, observed_at=observed_at, instrument_ids=mapped", "        session, collected, observed_at=observed_at, instrument_ids={}"],
+  ["        session, sorted({a.symbol for a in collected})", "        session, sorted({a.symbol for a in collected})[:1]"],
+  ["MAX_PAGES = 200", "MAX_PAGES = 2"],
+  ["    if report.unparsable:\n        report.warnings.append(f\"{report.unparsable} item(s) could not be read and were not stored\")", "    if False:\n        report.warnings.append(f\"{report.unparsable} item(s) could not be read and were not stored\")"]
+]

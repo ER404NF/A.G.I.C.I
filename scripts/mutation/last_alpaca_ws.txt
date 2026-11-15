@@ -1,0 +1,40 @@
+CAUGHT  AUTH_TIMEOUT_SECONDS = 10.0  # the documented limit
+CAUGHT  websockets.connect(self._url, open_timeout=10)
+CAUGHT      400: (ProviderErrorCategory.INVALID_REQUEST, "invalid syntax"),
+CAUGHT      401: (ProviderErrorCategory.AUTH, "not authenticated"),
+CAUGHT      402: (ProviderErrorCategory.AUTH, "auth failed"),
+CAUGHT      403: (ProviderErrorCategory.INVALID_REQUEST, "already authenticate
+CAUGHT      404: (ProviderErrorCategory.TRANSIENT, "auth timeout"),
+CAUGHT      405: (ProviderErrorCategory.INVALID_REQUEST, "symbol limit exceede
+CAUGHT      406: (ProviderErrorCategory.TRANSIENT, "connection limit exceeded"
+CAUGHT      407: (ProviderErrorCategory.TRANSIENT, "slow client"),
+CAUGHT      409: (ProviderErrorCategory.ENTITLEMENT, "insufficient subscriptio
+CAUGHT      410: (ProviderErrorCategory.INVALID_REQUEST, "invalid subscribe ac
+CAUGHT      500: (ProviderErrorCategory.TRANSIENT, "internal error"),
+CAUGHT      if isinstance(code, int) and code in _DOCUMENTED_ERRORS:  # True i
+CAUGHT          return ProviderError(PROVIDER_ID, category, f"stream error {co
+CAUGHT          if not api_key_id.strip() or not api_secret_key.strip():
+CAUGHT          return f"AlpacaWsTransport(url={self._url!r}, channels={self._
+CAUGHT          await self._expect("connected") 
+CAUGHT          await self._expect("authenticated")
+CAUGHT  await self._send({"action": "auth", "key": self._key, "secret": self._
+CAUGHT              if message.get("T") == "success" and message.get("msg") ==
+CAUGHT              if message.get("T") == "error":                 raise erro
+CAUGHT          if isinstance(parsed, Mapping):             parsed = [parsed]
+CAUGHT          if not isinstance(parsed, list) or not all(isinstance(m, Mappi
+CAUGHT          if symbols:             await self._send(self._change("subscri
+CAUGHT          if symbols:             await self._send(self._change("unsubsc
+CAUGHT              message[channel] = sorted(symbols)
+CAUGHT          message: dict[str, object] = {"action": action}
+CAUGHT                      logger.warning("alpaca ws: dropped a malformed fra
+CAUGHT                      if kind == "error":                         raise 
+CAUGHT                      if kind in ("success", "subscription"):
+CAUGHT                      if kind in ("success", "subscription"):
+CAUGHT                  if data:                     yield data
+CAUGHT          except ConnectionClosed as exc:             raise ConnectionEr
+CAUGHT              connection, self._connection = self._connection, None
+CAUGHT          if self._connection is None:             raise RuntimeError("c
+CAUGHT  PROVIDER_ID, ProviderErrorCategory.TRANSIENT, "send on a closed socket
+CAUGHT  PROVIDER_ID, ProviderErrorCategory.TRANSIENT, "the server closed durin
+CAUGHT                  category_for_http_status(status),
+restored

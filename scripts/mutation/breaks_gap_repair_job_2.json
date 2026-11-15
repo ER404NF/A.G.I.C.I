@@ -1,0 +1,3 @@
+[
+  ["            disk_guard=lambda: backfill_pause_reason(bars_root, settings.market_data_max_local_gb),", "            disk_guard=None,"]
+]

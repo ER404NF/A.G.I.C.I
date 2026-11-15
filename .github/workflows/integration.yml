@@ -1,0 +1,146 @@
+name: Integration
+
+# M1.28.2's `integration.yml`: real PostgreSQL + migrations + API + worker +
+# frontend + Playwright Chromium E2E + OpenAPI drift check. Same triggers as
+# the other workflows ("on" quoted so a YAML 1.1 parser doesn't read it as
+# the boolean True).
+#
+# M1.28.1 zero-budget policy: one job, Chromium only (Firefox/WebKit are a
+# local/manual concern), no large artifact uploads (the Playwright report is
+# only kept on failure).
+#
+# NOT VERIFIED against a real GitHub Actions run — this sandbox cannot run
+# Actions. Every command below was instead run locally, one by one, against a
+# real PostgreSQL 18 (see docs/evidence/M01.md); the workflow YAML itself is
+# only syntax-checked.
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: these jobs only read the repository (CLOSEOUT 01-05).
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: trading_platform
+          POSTGRES_USER: trading_platform
+          POSTGRES_PASSWORD: ci-only-not-a-real-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading_platform -d trading_platform"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The suite talks plain HTTP through Vite's proxy, so it uses M1.8.5's
+      # development cookie exception (a separate, non-__Host- name).
+      APP_ENV: development
+      APP_FRONTEND_ORIGIN: http://127.0.0.1:5173
+      SESSION_COOKIE_NAME: trading_session_dev
+      SESSION_COOKIE_SECURE: "false"
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: trading_platform
+      POSTGRES_USER: trading_platform
+      WORKER_POLL_INTERVAL_SECONDS: "0.3"
+      # CI-only throwaway owner for the browser suite — never a real secret.
+      E2E_OWNER_EMAIL: e2e-owner@example.com
+      E2E_OWNER_PASSWORD: ci-only-owner-password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "apps/api/uv.lock"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.4.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Write CI-only secret file
+        run: |
+          mkdir -p secrets
+          printf '%s' "ci-only-not-a-real-secret" > secrets/postgres_password
+
+      - name: Install backend dependencies (locked)
+        working-directory: apps/api
+        run: uv sync --locked --extra analytics-foundation
+
+      - name: Run migrations
+        working-directory: apps/api
+        run: uv run alembic upgrade head
+
+      - name: Create the E2E owner
+        # `create-owner` prompts with getpass; with no TTY it reads the
+        # password (and its confirmation) from stdin.
+        working-directory: apps/api
+        run: |
+          printf '%s\n%s\n' "$E2E_OWNER_PASSWORD" "$E2E_OWNER_PASSWORD" \
+            | uv run trading-platform create-owner --email "$E2E_OWNER_EMAIL"
+
+      - name: Start API and worker
+        working-directory: apps/api
+        run: |
+          nohup uv run trading-platform api --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup uv run trading-platform worker > "$RUNNER_TEMP/worker.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health/ready > /dev/null; then
+              echo "API ready"; exit 0
+            fi
+            sleep 1
+          done
+          echo "API never became ready"; cat "$RUNNER_TEMP/api.log"; exit 1
+
+      - name: Install frontend dependencies (frozen)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright E2E (Chromium)
+        # playwright.config.ts starts the Vite dev server itself; Vite
+        # proxies /api/v1 to the API started above.
+        working-directory: apps/web
+        run: pnpm test:e2e
+
+      - name: OpenAPI drift check
+        run: node scripts/check-api-contract-drift.mjs
+
+      - name: Upload Playwright report (failures only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+      - name: Show service logs (failures only)
+        if: failure()
+        run: |
+          echo "--- api.log"; cat "$RUNNER_TEMP/api.log" || true
+          echo "--- worker.log"; cat "$RUNNER_TEMP/worker.log" || true

@@ -1,0 +1,3 @@
+[
+  ["        session_of=lambda _ns: SessionKind.CONTINUOUS_24_7,  # an exchange that never closes\n", ""]
+]
