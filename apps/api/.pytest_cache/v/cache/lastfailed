@@ -1,0 +1,7 @@
+{
+  "tests/integration/test_main.py::test_health_ready_is_honestly_503_without_a_database": true,
+  "tests/integration/test_main.py::test_unregistered_jobs_routes_are_a_real_404_but_auth_is_registered": true,
+  "tests/unit/db/models/test_models.py::test_all_four_tables_are_registered_on_base_metadata": true,
+  "tests/unit/assistant/test_tool_executor.py::TestSuccess::test_the_result_cap_is_inclusive": true,
+  "tests/unit/assistant/test_tool_common.py::TestUntrusted::test_nothing_is_none": true
+}

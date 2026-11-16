@@ -1,0 +1,62 @@
+/* M2.46 focus + target policy, M2.44 motion, M2.108 focus-not-obscured. */
+
+/* Clear 2px focus treatment on every keyboard-focusable control. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Sticky header must never completely hide a focused control (WCAG 2.2
+   "Focus Not Obscured"): scrolled-into-view focus stops below it. */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+@media (max-width: 639px) {
+  html {
+    scroll-padding-top: calc(var(--header-height-mobile) + var(--space-4));
+  }
+}
+
+/* Skip link: visible only on keyboard focus (M2.70). */
+.tp-skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  z-index: 110;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.tp-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Product hit-target floor: 40x40 (WCAG 2.2's AA floor is 24x24). */
+.tp-target {
+  min-height: var(--control-height-md);
+  min-width: var(--control-height-md);
+}
+
+/* Reduced motion removes non-essential motion (M2.44). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forced-colors (Windows high contrast): keep borders visible. */
+@media (forced-colors: active) {
+  .tp-target,
+  input,
+  button {
+    border: 1px solid ButtonText;
+  }
+}
