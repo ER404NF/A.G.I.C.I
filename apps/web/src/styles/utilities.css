@@ -1,0 +1,26 @@
+/* Small project utilities that Tailwind does not provide (M2.39, M2.43). */
+
+/* Reusable cards/groups react to the width of their CONTAINER, which changes
+   when the docked sidebar opens — not to the viewport (M2.39). */
+.tp-workspace {
+  container-type: inline-size;
+  container-name: workspace;
+}
+
+/* Numeric/data text (M2.43): monospace with tabular figures. */
+.tp-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long names wrap/ellipsize instead of breaking the shell (M2.100). */
+.tp-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

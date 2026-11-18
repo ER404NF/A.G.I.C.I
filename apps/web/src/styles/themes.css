@@ -1,0 +1,51 @@
+/* M2.4 / M2.5 / M2.42: CSS custom properties are the design truth. Dark is
+   the default theme (a product decision); Light is supported. `color-scheme`
+   follows `data-theme` so native controls/scrollbars match.
+
+   Contrast (WCAG 2.2 AA, M2.46): text roles are >= 4.5:1 against the
+   backgrounds they sit on in both themes (checked with the WCAG relative
+   luminance formula — see styles/contrast.test.ts). */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-app-bg: #0b0e14;
+  --color-panel-bg: #121722;
+  --color-surface: #182030;
+  --color-surface-elevated: #1f2a3e;
+  --color-border: #2a3550;
+  --color-border-strong: #5b6d94;
+  --color-text: #e8ecf4;
+  --color-text-secondary: #b8c1d4;
+  --color-text-muted: #94a0b8;
+  --color-accent: #6aa5ff;
+  --color-accent-hover: #8dbbff;
+  --color-on-accent: #06101f;
+  --color-positive: #3ecf8e;
+  --color-negative: #ff7b7b;
+  --color-warning: #f5b544;
+  --color-danger: #ff7b7b;
+  --color-focus-ring: #9cc4ff;
+  --color-scrim: rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-app-bg: #f4f6fa;
+  --color-panel-bg: #ffffff;
+  --color-surface: #edf1f7;
+  --color-surface-elevated: #ffffff;
+  --color-border: #d3dae6;
+  --color-border-strong: #737f99;
+  --color-text: #0e1524;
+  --color-text-secondary: #38445c;
+  --color-text-muted: #56617a;
+  --color-accent: #1f5fd6;
+  --color-accent-hover: #1a4fb3;
+  --color-on-accent: #ffffff;
+  --color-positive: #0f7a4d;
+  --color-negative: #b42323;
+  --color-warning: #8a5a00;
+  --color-danger: #b42323;
+  --color-focus-ring: #1f5fd6;
+  --color-scrim: rgb(14 21 36 / 0.45);
+}

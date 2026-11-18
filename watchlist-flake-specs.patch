@@ -1,0 +1,142 @@
+diff --git a/apps/web/e2e/archive-watchlists.ts b/apps/web/e2e/archive-watchlists.ts
+new file mode 100644
+index 0000000..eca91ae
+--- /dev/null
++++ b/apps/web/e2e/archive-watchlists.ts
+@@ -0,0 +1,26 @@
++import type { Page } from '@playwright/test'
++
++// The e2e owner's watchlists are ONE persistent, shared set, and both the save dialog and the Watchlists
++// page read one detail request per list in it before they show anything. A spec that makes lists and
++// leaves them behind therefore slows every later run (and every parallel worker) a little more, until the
++// 5 s expectations in those same specs start to time out. So a spec that creates lists archives them again
++// (soft: the product's own archive, nothing is destroyed), by the exact names it made and nothing else.
++//
++// Best effort by design: it runs from `afterEach`, where a second error would bury the real one, so a
++// failure to clean up never fails the test; a leak shows up as a growing list count instead.
++export async function archiveWatchlistsNamed(page: Page, names: readonly string[]): Promise<void> {
++  // the product's own client echoes the CSRF cookie in a header on every state-changing call
++  const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'trading_csrf')
++  if (!csrf) return // never signed in: nothing was created
++
++  const listed = await page.request.get('/api/v1/watchlists')
++  if (!listed.ok()) return
++  const { watchlists } = (await listed.json()) as {
++    watchlists: { watchlist_id: string; name: string }[]
++  }
++  for (const list of watchlists.filter((w) => names.includes(w.name))) {
++    await page.request.delete(`/api/v1/watchlists/${list.watchlist_id}`, {
++      headers: { 'X-CSRF-Token': csrf.value },
++    })
++  }
++}
+diff --git a/apps/web/e2e/instruments.spec.ts b/apps/web/e2e/instruments.spec.ts
+index 0b32df0..4fdcc12 100644
+--- a/apps/web/e2e/instruments.spec.ts
++++ b/apps/web/e2e/instruments.spec.ts
+@@ -1,5 +1,6 @@
+ import AxeBuilder from '@axe-core/playwright'
+ import { expect, test, type Page } from '@playwright/test'
++import { archiveWatchlistsNamed } from './archive-watchlists'
+ 
+ // M3 browser journey against the REAL API and a database seeded by
+ // `scripts/e2e_seed.py` (synthetic listing files through the real import ->
+@@ -74,10 +75,19 @@ test('typo-tolerant and Turkish-insensitive search reach the same instrument', a
+   await expect(page.getByRole('option', { name: /INIT/ })).toBeVisible()
+ })
+ 
++// The watchlists this test made, archived again afterwards (pass or fail) so the shared owner's set of
++// lists does not grow with every run: see archive-watchlists.ts.
++const madeWatchlists: string[] = []
++test.afterEach(async ({ page }) => {
++  const names = madeWatchlists.splice(0)
++  if (names.length > 0) await archiveWatchlistsNamed(page, names).catch(() => undefined)
++})
++
+ test('save to a new watchlist, see it in the sidebar, remove it again', async ({ page }) => {
+   await signIn(page)
+   await requireSeed(page)
+   const listName = `E2E ${Date.now()}`
++  madeWatchlists.push(listName)
+ 
+   await page.getByRole('combobox', { name: 'Global search' }).fill('wayne')
+   await page.getByRole('option', { name: /WAYNE/ }).click()
+@@ -111,8 +121,14 @@ test('save to a new watchlist, see it in the sidebar, remove it again', async ({
+   ).toBeVisible()
+   await aside.getByRole('link', { name: 'Manage' }).click()
+   await expect(page).toHaveURL(/\/app\/watchlists$/)
++  // inside `main`: the docked sidebar is still open and, while it shows this list too (it lists the
++  // first 12), has a region of the same name with its own WAYNE link, so the page-wide locator matched
++  // twice whenever the sidebar had finished loading by the time this ran
+   await expect(
+-    page.getByRole('region', { name: listName }).getByRole('link', { name: /WAYNE/ }),
++    page
++      .getByRole('main')
++      .getByRole('region', { name: listName })
++      .getByRole('link', { name: /WAYNE/ }),
+   ).toBeVisible()
+   await page.goBack()
+   await expect(page.getByRole('heading', { name: 'WAYNE', level: 1 })).toBeVisible()
+diff --git a/apps/web/e2e/watchlists.spec.ts b/apps/web/e2e/watchlists.spec.ts
+index e7dc305..f0b9886 100644
+--- a/apps/web/e2e/watchlists.spec.ts
++++ b/apps/web/e2e/watchlists.spec.ts
+@@ -1,5 +1,6 @@
+ import AxeBuilder from '@axe-core/playwright'
+ import { expect, test, type Page } from '@playwright/test'
++import { archiveWatchlistsNamed } from './archive-watchlists'
+ 
+ // M3.12 management journey against the REAL API and the seeded throwaway database
+ // (see instruments.spec.ts / scripts/e2e_seed.py). Every run uses uniquely named lists.
+@@ -39,6 +40,14 @@ async function saveTo(page: Page, query: string, symbol: string, list: string):
+   await expect(page.getByRole('button', { name: 'Save to watchlist' })).toBeFocused()
+ }
+ 
++// The watchlists this test made, archived again afterwards (pass or fail) so the shared owner's set of
++// lists does not grow with every run: see archive-watchlists.ts.
++const madeWatchlists: string[] = []
++test.afterEach(async ({ page }) => {
++  const names = madeWatchlists.splice(0)
++  if (names.length > 0) await archiveWatchlistsNamed(page, names).catch(() => undefined)
++})
++
+ test('create, rename, reorder, fill, export, re-import check and archive', async ({ page }) => {
+   await signIn(page)
+   await requireSeed(page)
+@@ -46,6 +55,7 @@ test('create, rename, reorder, fill, export, re-import check and archive', async
+   const first = `Alpha ${stamp}`
+   const second = `Beta ${stamp}`
+   const renamed = `Gamma ${stamp}`
++  madeWatchlists.push(first, second, renamed) // `first` is renamed to `renamed` below
+ 
+   await page.goto('/app/watchlists')
+   for (const name of [first, second]) {
+@@ -73,13 +83,21 @@ test('create, rename, reorder, fill, export, re-import check and archive', async
+       .evaluateAll((els) =>
+         els.map((el) => el.querySelector('h2')?.textContent ?? '').filter(Boolean),
+       )
+-  await page.getByRole('button', { name: `Move ${second} up` }).click()
+-  await expect
+-    .poll(async () => {
+-      const all = await names()
+-      return all.indexOf(second) < all.indexOf(renamed)
+-    })
+-    .toBe(true)
++  const isAbove = async () => {
++    const all = await names()
++    return all.indexOf(second) < all.indexOf(renamed)
++  }
++  // New lists are appended to the owner's ONE ordered set, and other specs make theirs in it while this
++  // one runs, so a list of theirs can land between these two and a single "Move up" is not always
++  // enough (seen in a failing trace: the list moved up one place and two others still sat above it).
++  // Keep moving it up, each click moving it exactly one place, until it is above - bounded, and never
++  // a click once it is.
++  for (let moves = 0; moves < 10 && !(await isAbove()); moves += 1) {
++    const before = (await names()).indexOf(second)
++    await page.getByRole('button', { name: `Move ${second} up` }).click()
++    await expect.poll(async () => (await names()).indexOf(second)).toBe(before - 1)
++  }
++  await expect.poll(isAbove).toBe(true)
+ 
+   // fill one list from an instrument page, then reorder/remove inside the list
+   await saveTo(page, 'acme', 'ACME', renamed)

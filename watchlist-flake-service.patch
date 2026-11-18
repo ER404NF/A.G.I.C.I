@@ -1,0 +1,114 @@
+diff --git a/apps/web/src/services/watchlists.service.ts b/apps/web/src/services/watchlists.service.ts
+index 509a1f5..b96b977 100644
+--- a/apps/web/src/services/watchlists.service.ts
++++ b/apps/web/src/services/watchlists.service.ts
+@@ -76,11 +76,33 @@ export function mutationMessage(error: unknown): string {
+   return 'Could not save the change. Nothing was changed.'
+ }
+ 
++// What a mutation changed, so that only that is refetched. The per-list detail queries
++// (`['watchlists', id]`) sit under the summaries key (`['watchlists']`), so invalidating the bare
++// prefix refetches the detail of EVERY list the owner has: one request each, queued six at a time by
++// the browser, ahead of the request that shows the change. That made every create/add/remove take
++// time proportional to how many lists exist (and the awaited refresh below made the mutation wait for
++// all of it), which is what timed out the e2e "save to a new watchlist" flow once an owner had a few
++// dozen lists and several tabs were open. The screens read a list's detail for its `items` only (names
++// and versions come from the summaries, which are always refetched), so a change to one list refreshes
++// that list's detail and nothing else.
++interface Changed {
++  /** the lists whose items changed: their detail queries are refetched */
++  lists?: readonly string[]
++  /** archive/restore: the archived list changes too */
++  archived?: boolean
++}
++
+ function useRefreshAfterChange() {
+   const queryClient = useQueryClient()
+-  return () =>
++  return ({ lists = [], archived = false }: Changed = {}) =>
+     Promise.all([
+-      queryClient.invalidateQueries({ queryKey: queryKeys.watchlists }),
++      queryClient.invalidateQueries({ queryKey: queryKeys.watchlists, exact: true }),
++      ...lists.map((id) =>
++        queryClient.invalidateQueries({ queryKey: queryKeys.watchlist(id), exact: true }),
++      ),
++      ...(archived
++        ? [queryClient.invalidateQueries({ queryKey: queryKeys.archivedWatchlists, exact: true })]
++        : []),
+       queryClient.invalidateQueries({ queryKey: queryKeys.homeSavedSummary }),
+     ])
+ }
+@@ -96,7 +118,7 @@ export function useAddToWatchlist() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, input) => refresh({ lists: [input.watchlistId] }),
+   })
+ }
+ 
+@@ -112,7 +134,7 @@ export function useRemoveFromWatchlist() {
+       )
+       if (!response.ok) throw new ApiRequestError(normalizeApiError(error))
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, input) => refresh({ lists: [input.watchlistId] }),
+   })
+ }
+ 
+@@ -124,7 +146,8 @@ export function useCreateWatchlist() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    // A new list changes no existing list: only the summaries gain an entry.
++    onSuccess: () => refresh(),
+   })
+ }
+ 
+@@ -175,7 +198,7 @@ export function useRenameWatchlist() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, input) => refresh({ lists: [input.watchlistId] }),
+   })
+ }
+ 
+@@ -188,7 +211,7 @@ export function useArchiveWatchlist() {
+       })
+       if (!response.ok) throw new ApiRequestError(normalizeApiError(error))
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, watchlistId) => refresh({ lists: [watchlistId], archived: true }),
+   })
+ }
+ 
+@@ -202,7 +225,9 @@ export function useReorderWatchlists() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    // Moves lists around, so every list's position and version changes, but the screens read those
++    // from the summaries; no list's items changed.
++    onSuccess: () => refresh(),
+   })
+ }
+ 
+@@ -221,7 +246,7 @@ export function useReorderItems() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, input) => refresh({ lists: [input.watchlistId] }),
+   })
+ }
+ 
+@@ -305,6 +330,6 @@ export function useRestoreWatchlist() {
+       if (!data) throw new ApiRequestError(normalizeApiError(error))
+       return data
+     },
+-    onSuccess: refresh,
++    onSuccess: (_data, watchlistId) => refresh({ lists: [watchlistId], archived: true }),
+   })
+ }
