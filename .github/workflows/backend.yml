@@ -27,6 +27,11 @@ jobs:
       run:
         working-directory: apps/api
 
+    env:
+      # Not secrets/postgres_password: tests/unit/core/test_config.py needs that default path to stay
+      # empty so Settings() fails fast without a real secret.
+      POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/secrets/postgres_password.ci
+
     # M1.7.1: PostgreSQL 18, matching compose.yaml. A CI-only
     # throwaway password — never a real secret, this container only
     # ever exists for the lifetime of this job.
@@ -80,7 +85,7 @@ jobs:
         # development uses (secrets/postgres_password).
         run: |
           mkdir -p ../../secrets
-          printf '%s' "ci-only-not-a-real-secret" > ../../secrets/postgres_password
+          printf '%s' "ci-only-not-a-real-secret" > ../../secrets/postgres_password.ci
 
       - name: pytest (unit + contract + integration)
         env:

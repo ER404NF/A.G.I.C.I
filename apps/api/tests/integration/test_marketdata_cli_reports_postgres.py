@@ -396,7 +396,7 @@ async def test_stream_test_against_coinbase_reports_events_gaps_and_connection_s
         cli._cmd_stream_test,
         provider="coinbase_exchange",
         instrument=str(INSTRUMENT),
-        seconds=0.2,
+        seconds=3,  # real wall-clock wait; 0.2 s was too short for a loaded CI runner
     )
     report = await work(factory, tmp_path)
     assert report["mapping"] == f"{INSTRUMENT} -> coinbase_exchange:AAPL"

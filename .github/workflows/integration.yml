@@ -50,6 +50,7 @@ jobs:
       SESSION_COOKIE_NAME: trading_session_dev
       SESSION_COOKIE_SECURE: "false"
       POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/secrets/postgres_password.ci
       POSTGRES_PORT: "5432"
       POSTGRES_DB: trading_platform
       POSTGRES_USER: trading_platform
@@ -84,7 +85,7 @@ jobs:
       - name: Write CI-only secret file
         run: |
           mkdir -p secrets
-          printf '%s' "ci-only-not-a-real-secret" > secrets/postgres_password
+          printf '%s' "ci-only-not-a-real-secret" > secrets/postgres_password.ci
 
       - name: Install backend dependencies (locked)
         working-directory: apps/api

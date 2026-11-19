@@ -67,14 +67,14 @@ def test_it_lists_the_issuers_and_their_files_in_published_order(tmp_path: Path)
     ],
 )
 def test_a_name_that_is_a_path_is_never_a_member(tmp_path: Path, name: str) -> None:
+    # zipfile turns os.sep into "/" on Windows only; on Linux a backslash stays in the member name
+    member = name.replace("\\", "/") if os.sep == "\\" else name
     path = make_zip(tmp_path / "x.zip", {name: b"{}", MAIN: b"{}"})
     with BulkArchive(path) as archive:
         assert archive.ciks() == ["0000789019"]  # only the genuine file is indexed
-        assert [(m, r) for m, r, _ in archive.rejections] == [
-            (name.replace("\\", "/"), RejectionReason.UNSAFE_NAME)
-        ]
+        assert [(m, r) for m, r, _ in archive.rejections] == [(member, RejectionReason.UNSAFE_NAME)]
         with pytest.raises(ArchiveRejected) as raised:
-            archive.read(name.replace("\\", "/"))
+            archive.read(member)
         assert raised.value.reason is RejectionReason.NOT_FOUND
         assert archive.read(MAIN) == b"{}"
     assert not (tmp_path.parent / "evil.json").exists()  # nothing was extracted anywhere

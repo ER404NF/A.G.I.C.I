@@ -21,7 +21,7 @@ const SCRIPT = path.resolve(process.cwd(), '..', '..', 'scripts', 'e2e_live_even
 function run(...args: string[]): string {
   return execFileSync('uv', ['run', 'python', SCRIPT, ...args], {
     cwd: API_DIR,
-    env: { ...process.env, POSTGRES_DB: 'trading_platform_e2e' },
+    env: { ...process.env, POSTGRES_DB: process.env.POSTGRES_DB ?? 'trading_platform_e2e' },
     encoding: 'utf8',
     shell: process.platform === 'win32',
   }).trim()
