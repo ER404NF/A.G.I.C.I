@@ -266,9 +266,9 @@ class _ScriptedCoinbaseTransport:
             "product_id": "AAPL",
             "time": "2026-01-01T00:00:01Z",
         }
-        yield {  # sequence jumps 102-104: a gap
+        yield {  # trade_id jumps 2-3: a gap (matches are tracked by trade_id, not sequence)
             "type": "match",
-            "trade_id": 2,
+            "trade_id": 4,
             "sequence": 105,
             "price": "101.00",
             "size": "2",
@@ -396,7 +396,7 @@ async def test_stream_test_against_coinbase_reports_events_gaps_and_connection_s
         cli._cmd_stream_test,
         provider="coinbase_exchange",
         instrument=str(INSTRUMENT),
-        seconds=3,  # real wall-clock wait; 0.2 s was too short for a loaded CI runner
+        seconds=0.2,
     )
     report = await work(factory, tmp_path)
     assert report["mapping"] == f"{INSTRUMENT} -> coinbase_exchange:AAPL"
@@ -405,7 +405,7 @@ async def test_stream_test_against_coinbase_reports_events_gaps_and_connection_s
     assert report["events_by_type"] == {"trade": 2, "quote": 0, "bar": 0}
     assert report["heartbeat_count"] == 1
     assert report["last_sequence"] == 105
-    assert report["last_trade_id"] == "2"
+    assert report["last_trade_id"] == "4"
     assert report["gaps"] == 1
     assert report["parser_errors"] == 0
     assert report["disconnects"] == 0

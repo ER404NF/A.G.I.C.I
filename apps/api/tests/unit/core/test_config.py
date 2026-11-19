@@ -126,7 +126,12 @@ def test_an_absolute_path_is_left_exactly_as_given(tmp_path: Path) -> None:
     assert settings.data.root == REPO_ROOT / "data"
 
 
-def test_default_construction_fails_fast_without_a_real_secret() -> None:
+def test_default_construction_fails_fast_without_a_real_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # CI (and a developer's shell) may point POSTGRES_PASSWORD_FILE at a real secret; this test
+    # is about the code-level default, so the process environment must not leak into it.
+    monkeypatch.delenv("POSTGRES_PASSWORD_FILE", raising=False)
     with pytest.raises(ValidationError, match="POSTGRES_PASSWORD_FILE"):
         Settings(_env_file=None)
 

@@ -31,13 +31,14 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_DB: trading_platform
+          # must end in _e2e: scripts/e2e_live_event.py refuses to write to any other database
+          POSTGRES_DB: trading_platform_e2e
           POSTGRES_USER: trading_platform
           POSTGRES_PASSWORD: ci-only-not-a-real-secret
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U trading_platform -d trading_platform"
+          --health-cmd "pg_isready -U trading_platform -d trading_platform_e2e"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -52,7 +53,7 @@ jobs:
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/secrets/postgres_password.ci
       POSTGRES_PORT: "5432"
-      POSTGRES_DB: trading_platform
+      POSTGRES_DB: trading_platform_e2e
       POSTGRES_USER: trading_platform
       WORKER_POLL_INTERVAL_SECONDS: "0.3"
       # CI-only throwaway owner for the browser suite — never a real secret.
