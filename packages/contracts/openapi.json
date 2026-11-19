@@ -10434,6 +10434,11 @@
             "title": "Bars Written",
             "default": 0
           },
+          "bars_rejected": {
+            "type": "integer",
+            "title": "Bars Rejected",
+            "default": 0
+          },
           "bars_dropped": {
             "type": "integer",
             "title": "Bars Dropped",

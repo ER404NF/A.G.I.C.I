@@ -3203,6 +3203,11 @@ export interface components {
              */
             bars_written: number;
             /**
+             * Bars Rejected
+             * @default 0
+             */
+            bars_rejected: number;
+            /**
              * Bars Dropped
              * @default 0
              */
