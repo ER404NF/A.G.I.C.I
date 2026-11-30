@@ -1,0 +1,25 @@
+[package]
+name = "agici-worker"
+description = "The Rust job worker binary (ADR-0091). Dark by default: nothing starts it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "agici-worker"
+path = "src/main.rs"
+
+[dependencies]
+agici-backfill-job = { path = "../agici-backfill-job" }
+agici-coinbase-http = { path = "../agici-coinbase-http" }
+agici-config = { path = "../agici-config" }
+agici-jobs = { path = "../agici-jobs" }
+agici-runtime = { path = "../agici-runtime" }
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "agici-marketdb"
+description = "Market-data metadata in PostgreSQL: manifest, coverage, gaps, raw artifacts, ingest runs (ADR-0096)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+agici-store = { path = "../agici-store" }
+chrono.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+sqlx.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+agici-config = { path = "../agici-config" }
+agici-jobs = { path = "../agici-jobs" }
+tokio.workspace = true
+
+[lints]
+workspace = true

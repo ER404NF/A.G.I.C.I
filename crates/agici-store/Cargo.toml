@@ -1,0 +1,18 @@
+[package]
+name = "agici-store"
+description = "The Parquet bar store: atomic content-addressed writes, hive-tree reads (ADR-0095)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+arrow-array = "60"
+arrow-schema = "60"
+arrow-select = "60"
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
+sha2 = "0.10"
+uuid.workspace = true
+
+[lints]
+workspace = true

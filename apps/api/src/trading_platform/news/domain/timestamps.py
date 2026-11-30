@@ -18,10 +18,15 @@ the observation time, when given, is only used to flag a timestamp from the futu
 
 from __future__ import annotations
 
+import importlib
+import os
+import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_tz
 from enum import StrEnum
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 PARSER_VERSION = "news-time-1"
@@ -29,6 +34,37 @@ PARSER_VERSION = "news-time-1"
 EARLIEST_PLAUSIBLE = datetime(1990, 1, 1, tzinfo=UTC)
 # A publisher's clock may run a little ahead of ours; more than this is flagged, not trusted.
 FUTURE_TOLERANCE = timedelta(minutes=5)
+
+# The zone names RFC 822 section 5.1 defines, plus the military "Z" that feeds use for UTC. Any
+# other alphabetic zone ("TRT", "CEST") has no agreed meaning, so it is not read.
+_RFC822_ZONE_NAMES = frozenset(
+    {"UT", "UTC", "GMT", "Z", "AST", "ADT", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT"}
+)
+# The text's last token, when it is a zone: a signed four-digit offset (also glued to the seconds)
+# or a word. A time of day ends in digits and never matches.
+_TRAILING_ZONE = re.compile(r"(?:(?<=\d)|\s)([+-]\d{4}|[A-Za-z]+)\s*$")
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_ONE_MICROSECOND = timedelta(microseconds=1)
+
+# ADR-0090 (a pilot): a Rust port answers the shapes it handles and steps aside for the rest. It is
+# chosen only by AGICI_TIMESTAMPS_IMPL=rust; the pure-Python code in this module is the default and
+# remains the reference the port is held to.
+_IMPL_VARIABLE = "AGICI_TIMESTAMPS_IMPL"
+
+
+def _load_native() -> Callable[..., Any] | None:
+    choice = os.environ.get(_IMPL_VARIABLE, "python").strip().lower()
+    if choice == "python":
+        return None
+    if choice != "rust":
+        raise ValueError(f"{_IMPL_VARIABLE} must be 'python' or 'rust', not {choice!r}")
+    # An explicit opt-in: a missing extension is an error here, never a silent fall back to Python.
+    native: Callable[..., Any] = importlib.import_module("agici_native").normalize_timestamp
+    return native
+
+
+_native_normalize = _load_native()
 
 
 class TimeConfidence(StrEnum):
@@ -67,7 +103,11 @@ def _parse_iso(text: str) -> datetime | None:
 
 def _parse_rfc822(text: str) -> tuple[datetime | None, bool]:
     """(naive-or-aware datetime, whether the text gave a zone). ``-0000`` means the time is UTC and
-    the writer's own zone is unknown, which is still a statement of UTC."""
+    the writer's own zone is unknown, which is still a statement of UTC.
+
+    Whether the text GAVE a zone is read from the text: ``parsedate_tz`` reports offset 0, not None,
+    for a text with no zone and for a zone name it does not know, which would make both look like an
+    explicit UTC. A zone word that is not an RFC 822 name is not read at all (None: unparseable)."""
 
     parsed = parsedate_tz(text)
     if parsed is None:
@@ -77,8 +117,13 @@ def _parse_rfc822(text: str) -> tuple[datetime | None, bool]:
         naive = datetime(*fields[:6])  # type: ignore[arg-type,misc]
     except ValueError:
         return None, False
-    if offset is None:
+    zone = _TRAILING_ZONE.search(text.strip())
+    if zone is None:
         return naive, False
+    token = zone.group(1)
+    if token[0] not in "+-" and token.upper() not in _RFC822_ZONE_NAMES:
+        return None, False
+    offset = offset or 0
     return naive.replace(tzinfo=UTC) - timedelta(seconds=offset), True
 
 
@@ -102,8 +147,77 @@ def normalize_timestamp(
     observed_at: datetime | None = None,
 ) -> NormalizedTimestamp:
     """Normalize one publisher timestamp. ``declared_timezone`` is the SOURCE's configured zone
-    (an IANA name), applied only when the text itself has none."""
+    (an IANA name), applied only when the text itself has none.
 
+    A text whose UTC instant falls outside the years 1-9999 a datetime can hold (a sentinel such as
+    ``9999-12-31T23:59:59`` does, once a zone is applied) is UNPARSEABLE with an ``OUT_OF_RANGE``
+    flag, never an ``OverflowError`` that would take the whole feed item down with it.
+
+    With ``AGICI_TIMESTAMPS_IMPL=rust`` the Rust port (ADR-0090) answers the shapes it handles and
+    the reference implementation below answers all the others; the result is the same either way."""
+
+    if _native_normalize is not None:
+        hit = native_answer(_native_normalize, text, declared_timezone, observed_at)
+        if hit is not None:
+            return hit
+    return normalize_timestamp_reference(
+        text, declared_timezone=declared_timezone, observed_at=observed_at
+    )
+
+
+def native_answer(
+    native: Callable[..., Any],
+    text: str | None,
+    declared_timezone: str | None,
+    observed_at: datetime | None,
+) -> NormalizedTimestamp | None:
+    """The Rust port's answer for one call, or None when it steps aside and the reference decides.
+    Public so the differential tests can drive the extension without the environment switch."""
+
+    if text is None or (observed_at is not None and observed_at.tzinfo is None):
+        return None
+    cleaned = text.strip()
+    if not cleaned:
+        return None
+    _zone(declared_timezone)  # an unknown configured zone raises here, exactly as in the reference
+    observed_micros = None if observed_at is None else (observed_at - _EPOCH) // _ONE_MICROSECOND
+    hit = native(cleaned, declared_timezone, observed_micros)
+    if hit is None:
+        return None
+    utc_micros, confidence, flags = hit
+    utc = None if utc_micros is None else _EPOCH + timedelta(microseconds=utc_micros)
+    return NormalizedTimestamp(
+        utc, text, declared_timezone, TimeConfidence(confidence), flags=tuple(flags)
+    )
+
+
+def normalize_timestamp_reference(
+    text: str | None,
+    *,
+    declared_timezone: str | None = None,
+    observed_at: datetime | None = None,
+) -> NormalizedTimestamp:
+    """The pure-Python implementation: the default, and the reference the Rust port is held to."""
+
+    try:
+        return _normalize(text, declared_timezone=declared_timezone, observed_at=observed_at)
+    except OverflowError:
+        original = "" if text is None else text
+        return NormalizedTimestamp(
+            None,
+            original,
+            declared_timezone,
+            TimeConfidence.UNPARSEABLE,
+            flags=("UNPARSEABLE", "OUT_OF_RANGE"),
+        )
+
+
+def _normalize(
+    text: str | None,
+    *,
+    declared_timezone: str | None,
+    observed_at: datetime | None,
+) -> NormalizedTimestamp:
     zone = _zone(declared_timezone)
     original = "" if text is None else text
     cleaned = original.strip()

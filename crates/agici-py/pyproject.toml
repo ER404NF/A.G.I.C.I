@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "agici-native"
+version = "0.1.0"
+description = "Rust-backed pieces of the platform, built with PyO3 (ADR-0090)"
+requires-python = ">=3.13"
+
+[tool.maturin]
+module-name = "agici_native"

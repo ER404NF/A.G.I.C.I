@@ -14,7 +14,7 @@ from collections.abc import Collection
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select, text, update
+from sqlalchemy import ColumnElement, Numeric, and_, case, cast, func, not_, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,6 +23,93 @@ from trading_platform.jobs.schemas import JobStatus
 
 LEASE_EXPIRED_CODE = "LEASE_EXPIRED"
 LEASE_EXPIRED_UNSAFE_CODE = "LEASE_EXPIRED_UNSAFE"
+
+#: Jobs the Rust worker may own (ADR-0097, slice 2.7c). The provider rule is necessary but
+#: ``_rust_owned`` also requires the typed, bounded M4.83 payload emitted by
+#: ``BackfillRequest.payload()``. Odd/manual payloads stay with Python, preserving ADR-0094's
+#: "Rust steps aside" rule. The provider list is ``PAYLOAD_RULES`` in
+#: ``crates/agici-jobs/src/model.rs``; the two change in the same commit, never separately
+#: (ADR-0091, rule 4), and a test holds them equal. A constant, not a setting: a flag per process
+#: could leave a job with no owner.
+RUST_OWNED_JOBS: tuple[tuple[str, str, str], ...] = (
+    ("market_data.backfill", "provider_id", "coinbase_exchange"),
+)
+
+
+_JSON_INTEGER = r"^-?(0|[1-9][0-9]*)$"
+_CANONICAL_UUID = (
+    r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
+    r"[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+)
+_I64_MIN = -(2**63)
+_I64_MAX = 2**63 - 1
+
+
+def _canonical_json_integer(key: str) -> ColumnElement[Any]:
+    """A safe NUMERIC expression for a JSON integer, else SQL NULL.
+
+    The cast is guarded by ``CASE`` so a hostile string/object cannot turn a worker claim into a
+    database error. PostgreSQL NUMERIC is used for the bounds check before Rust reads the value as
+    i64.
+    """
+
+    value = Job.payload[key]
+    rendered = value.astext
+    return case(
+        (
+            and_(
+                func.jsonb_typeof(value) == "number",
+                rendered.op("~")(_JSON_INTEGER),
+            ),
+            cast(rendered, Numeric),
+        ),
+        else_=None,
+    )
+
+
+def _rust_owned() -> ColumnElement[bool]:
+    """True only for a canonical job payload the Rust handler can execute.
+
+    This predicate is mirrored by ``RUST_CLAIM_FILTER_SQL`` in ``agici-jobs`` and covered on both
+    claim and expired-lease recovery paths. Payloads outside the verified grammar remain visible
+    to Python instead of being claimed and failed by Rust.
+    """
+
+    timeframe = _canonical_json_integer("timeframe_seconds")
+    start = _canonical_json_integer("start_ns")
+    end = _canonical_json_integer("end_ns")
+    backfill = and_(
+        Job.job_type == "market_data.backfill",
+        func.jsonb_typeof(Job.payload) == "object",
+        func.jsonb_typeof(Job.payload["instrument_id"]) == "string",
+        Job.payload["instrument_id"].astext.op("~")(_CANONICAL_UUID),
+        func.jsonb_typeof(Job.payload["provider_id"]) == "string",
+        Job.payload["provider_id"].astext == "coinbase_exchange",
+        func.jsonb_typeof(Job.payload["feed_id"]) == "string",
+        func.jsonb_typeof(Job.payload["data_kind"]) == "string",
+        Job.payload["data_kind"].astext == "BAR",
+        func.jsonb_typeof(Job.payload["adjustment_mode"]) == "string",
+        Job.payload["adjustment_mode"].astext.in_(
+            (
+                "RAW",
+                "SPLIT_ADJUSTED",
+                "DIVIDEND_ADJUSTED",
+                "SPINOFF_ADJUSTED",
+                "ALL_PROVIDER_ADJUSTED",
+                "DERIVED_CUSTOM",
+            )
+        ),
+        func.jsonb_typeof(Job.payload["session_policy"]) == "string",
+        Job.payload["session_policy"].astext.in_(
+            ("REGULAR_ONLY", "EXTENDED", "ALL_PROVIDER", "CONTINUOUS", "REFERENCE_DAILY")
+        ),
+        timeframe.between(1, _I64_MAX),
+        start.between(_I64_MIN, _I64_MAX),
+        end.between(_I64_MIN, _I64_MAX),
+        start < end,
+    )
+    # Missing JSON keys yield SQL NULL; ownership is fail-closed to Python, never UNKNOWN.
+    return func.coalesce(backfill, False)
 
 
 class JobRepository:
@@ -113,7 +200,11 @@ class JobRepository:
         job = (
             await self._session.execute(
                 select(Job)
-                .where(Job.status == JobStatus.QUEUED.value, Job.available_at <= now)
+                .where(
+                    Job.status == JobStatus.QUEUED.value,
+                    Job.available_at <= now,
+                    not_(_rust_owned()),  # a Coinbase backfill belongs to the Rust worker
+                )
                 .order_by(Job.priority.asc(), Job.created_at.asc())
                 .with_for_update(skip_locked=True)
                 .limit(1)
@@ -218,6 +309,7 @@ class JobRepository:
                     .where(
                         Job.status == JobStatus.RUNNING.value,
                         Job.lease_expires_at < now,
+                        not_(_rust_owned()),  # the Rust worker recovers its own
                     )
                     .with_for_update(skip_locked=True)
                 )

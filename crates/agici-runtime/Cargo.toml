@@ -1,0 +1,19 @@
+[package]
+name = "agici-runtime"
+description = "What the backfill handler runs on: the shared rate budget, the disk guard, retry, raw artifacts (ADR-0097)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+flate2 = "1"
+sha2 = "0.10"
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

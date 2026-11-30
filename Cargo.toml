@@ -1,0 +1,43 @@
+# The Rust workspace (ADR-0090, ADR-0091). Phase 1: a pure-Rust port of the news timestamp normalizer and
+# its PyO3 binding. Phase 2, slice 1: a job worker. Nothing here runs unless an operator starts it
+# (the worker) or sets AGICI_TIMESTAMPS_IMPL=rust (the timestamp port).
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/agici-timestamps",
+    "crates/agici-py",
+    "crates/agici-backfill",
+    "crates/agici-backfill-job",
+    "crates/agici-coinbase",
+    "crates/agici-coinbase-http",
+    "crates/agici-config",
+    "crates/agici-jobs",
+    "crates/agici-marketdb",
+    "crates/agici-runtime",
+    "crates/agici-store",
+    "crates/agici-worker",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94" # sqlx 0.9 requires it
+publish = false
+
+[workspace.dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+serde_json = "1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "uuid", "json", "derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal", "sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
