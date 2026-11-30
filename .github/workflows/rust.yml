@@ -1,0 +1,175 @@
+name: Rust
+
+# ADR-0090 (a pilot). Builds and lints the Rust workspace and runs the differential tests that hold the
+# Rust port of normalize_timestamp to the Python reference. Not a required check yet: nothing in the
+# application uses the port unless AGICI_TIMESTAMPS_IMPL=rust is set.
+
+"on":
+  push:
+    branches: [main]
+    paths: &paths
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "apps/api/src/trading_platform/news/domain/timestamps.py"
+      - "apps/api/tests/differential/**"
+      - "apps/api/tests/integration/test_rust_worker_process_postgres.py"
+      - "apps/api/tests/integration/test_rust_owned_jobs_postgres.py"
+      - "apps/api/src/trading_platform/jobs/**"
+      - "apps/api/src/trading_platform/marketdata/**"
+      - "apps/api/alembic/**"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      # rust-toolchain.toml pins the compiler; rustup (preinstalled on the runners) fetches it.
+      - name: Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --workspace --locked
+
+  differential:
+    name: Rust vs Python (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "apps/api/uv.lock"
+
+      - name: Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Backend dependencies (locked)
+        working-directory: apps/api
+        run: uv sync --locked --extra analytics-foundation
+
+      # The extension is built and installed into the project environment on top of the locked
+      # dependencies; it is not a dependency of apps/api/pyproject.toml (ADR-0090).
+      - name: Build the extension
+        working-directory: crates/agici-py
+        env:
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/api/.venv
+        run: uvx maturin@1.16.0 develop --uv --release
+
+      - name: Differential tests
+        working-directory: apps/api
+        run: uv run --no-sync pytest tests/differential -q
+
+      - name: News tests through the Rust path
+        working-directory: apps/api
+        env:
+          AGICI_TIMESTAMPS_IMPL: rust
+        run: uv run --no-sync pytest tests/unit/news -q
+
+  # The tests that need a real, migrated PostgreSQL: the Rust job queue and worker (ADR-0091) and the
+  # black-box tests that run the compiled worker against the Python queue's own table. AGICI_REQUIRE_DB=1
+  # turns "no database" from a skip into a failure, so a broken service cannot make these pass silently.
+  database:
+    name: Rust with PostgreSQL
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: trading_platform_e2e
+          POSTGRES_USER: trading_platform
+          POSTGRES_PASSWORD: ci-only-not-a-real-secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trading_platform -d trading_platform_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: development
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: trading_platform_e2e
+      POSTGRES_USER: trading_platform
+      POSTGRES_PASSWORD_FILE: secrets/postgres_password.ci
+      AGICI_REQUIRE_DB: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "apps/api/uv.lock"
+
+      - name: Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Write CI-only secret file
+        run: |
+          mkdir -p secrets
+          printf '%s' "ci-only-not-a-real-secret" > secrets/postgres_password.ci
+
+      - name: Backend dependencies (locked)
+        working-directory: apps/api
+        run: uv sync --locked --extra analytics-foundation
+
+      - name: Run migrations
+        working-directory: apps/api
+        run: uv run --no-sync alembic upgrade head
+
+      - name: Rust tests against PostgreSQL
+        run: cargo test --workspace --locked
+
+      - name: Build the worker binary and the extension
+        env:
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/api/.venv
+        run: |
+          cargo build --release --locked -p agici-worker
+          (cd crates/agici-py && uvx maturin@1.16.0 develop --uv --release)
+
+      - name: Differential and black-box tests (no skips allowed)
+        working-directory: apps/api
+        env:
+          AGICI_RUST_WORKER: ${{ github.workspace }}/target/release/agici-worker
+        run: |
+          uv run --no-sync pytest tests/differential tests/integration/test_rust_worker_process_postgres.py tests/integration/test_rust_owned_jobs_postgres.py tests/integration/test_jobs_postgres.py -q -rs | tee "$RUNNER_TEMP/pytest.log"
+          if grep -qi "skipped" "$RUNNER_TEMP/pytest.log"; then
+            echo "A test that must run was skipped"; exit 1
+          fi

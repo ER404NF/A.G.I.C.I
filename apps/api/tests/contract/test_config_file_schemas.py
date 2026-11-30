@@ -45,7 +45,12 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 def test_there_are_workflows_to_check() -> None:
-    assert [w.name for w in WORKFLOWS] == ["backend.yml", "frontend.yml", "integration.yml"]
+    assert [w.name for w in WORKFLOWS] == [
+        "backend.yml",
+        "frontend.yml",
+        "integration.yml",
+        "rust.yml",  # ADR-0090: the Rust pilot's build, lint and differential tests
+    ]
 
 
 def test_the_compose_file_matches_the_compose_specification() -> None:

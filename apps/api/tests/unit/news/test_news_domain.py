@@ -64,6 +64,52 @@ class TestTimestamps:
         assert result.confidence is TimeConfidence.UNKNOWN_ZONE
         assert "NO_TIME_ZONE" in result.flags and result.original == "2026-09-18 15:30:00"
 
+    def test_a_bare_rfc822_time_is_never_silently_taken_for_utc(self) -> None:
+        # the standard library reports offset 0 (not None) for an RFC 822 text with no zone at all
+        result = normalize_timestamp("Fri, 18 Sep 2026 15:30:00")
+        assert result.utc is None
+        assert result.confidence is TimeConfidence.UNKNOWN_ZONE
+        assert "NO_TIME_ZONE" in result.flags
+
+    def test_a_declared_source_zone_converts_a_bare_rfc822_time(self) -> None:
+        result = normalize_timestamp(
+            "Fri, 18 Sep 2026 15:30:00", declared_timezone="Europe/Istanbul"
+        )
+        assert result.utc == datetime(2026, 9, 18, 12, 30, tzinfo=UTC)
+        assert result.confidence is TimeConfidence.DECLARED_ZONE
+
+    @pytest.mark.parametrize("zone", ["TRT", "CEST", "XYZ", "PM"])
+    def test_a_zone_word_that_is_not_an_rfc822_name_is_not_read_as_utc(self, zone: str) -> None:
+        text = f"Fri, 18 Sep 2026 15:30:00 {zone}"
+        for declared in (None, "Europe/Istanbul"):
+            result = normalize_timestamp(text, declared_timezone=declared)
+            assert result.utc is None, (text, declared)
+            assert result.confidence is TimeConfidence.UNPARSEABLE
+            assert result.original == text
+
+    @pytest.mark.parametrize(
+        ("text", "zone"),
+        [
+            ("9999-12-31T23:59:59-05:00", None),  # the UTC instant is past year 9999
+            ("0001-01-01T00:00:00+05:00", None),  # ... and before year 1
+            ("9999-12-31T23:59:59", "America/New_York"),
+            ("0001-01-01T00:00:00", "Asia/Tokyo"),
+            ("Fri, 31 Dec 9999 23:59:59 -0500", None),
+        ],
+    )
+    def test_a_time_outside_the_years_a_datetime_holds_is_unparseable_not_a_crash(
+        self, text: str, zone: str | None
+    ) -> None:
+        result = normalize_timestamp(text, declared_timezone=zone)
+        assert result.utc is None and result.confidence is TimeConfidence.UNPARSEABLE
+        assert result.flags == ("UNPARSEABLE", "OUT_OF_RANGE")
+        assert result.original == text
+
+    def test_an_offset_glued_to_the_seconds_is_still_read(self) -> None:
+        result = normalize_timestamp("Fri, 18 Sep 2026 15:30:00+0300")
+        assert result.utc == datetime(2026, 9, 18, 12, 30, tzinfo=UTC)
+        assert result.confidence is TimeConfidence.EXPLICIT_OFFSET
+
     def test_a_declared_source_zone_converts_a_bare_time_and_says_so(self) -> None:
         result = normalize_timestamp("2026-09-18T15:30:00", declared_timezone="Europe/Istanbul")
         assert result.utc == datetime(2026, 9, 18, 12, 30, tzinfo=UTC)

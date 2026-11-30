@@ -1,0 +1,12 @@
+[package]
+name = "agici-config"
+description = "Settings for the Rust services: the same sources and defaults as core/config.py (ADR-0091)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

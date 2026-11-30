@@ -1,0 +1,32 @@
+[package]
+name = "agici-py"
+description = "PyO3 binding exposing the Rust crates to Python as `agici_native` (ADR-0090)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "agici_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+agici-backfill = { path = "../agici-backfill" }
+agici-backfill-job = { path = "../agici-backfill-job" }
+agici-coinbase = { path = "../agici-coinbase" }
+agici-coinbase-http = { path = "../agici-coinbase-http" }
+agici-config = { path = "../agici-config" }
+agici-jobs = { path = "../agici-jobs" }
+agici-marketdb = { path = "../agici-marketdb" }
+agici-runtime = { path = "../agici-runtime" }
+agici-store = { path = "../agici-store" }
+agici-timestamps = { path = "../agici-timestamps" }
+pyo3 = { version = "0.30", features = ["abi3-py313"] }
+chrono.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

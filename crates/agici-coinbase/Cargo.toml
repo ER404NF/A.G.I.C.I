@@ -1,0 +1,12 @@
+[package]
+name = "agici-coinbase"
+description = "The Coinbase candles core: window planning, row parsing and bar mapping (ADR-0092)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
