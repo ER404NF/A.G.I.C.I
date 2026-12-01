@@ -5,15 +5,47 @@ US markets, built to a fixed $0/month operating budget. Implementation
 proceeds through milestones M00-M17 defined in `spec/milestones/`, each
 gated by an acceptance checklist before the next begins.
 
-## 1. Purpose
+# A.G.I.C.I.™
 
-The platform ingests market/fundamental/macro/news data through a
-provider-adapter layer, normalizes it into point-in-time-correct
-canonical contracts, and (in later milestones) exposes it to a
-FastAPI backend, a background job worker, and a React/Vite frontend,
-with AI-assisted analysis always operating in a clearly labeled
-paper-trading context. See `spec/milestones/` for the full scope and
-`docs/PROGRESS.md` for exactly what is built today.
+**Open-source AI-assisted financial research and trading platform.**
+
+![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-blue)
+![Status](https://img.shields.io/badge/Status-In_Development-orange)
+
+## 1. Mission
+
+A.G.I.C.I. aims to make financial research, investment analysis, and algorithmic trading tools more accessible through open-source software and artificial intelligence.
+
+The project is designed around a zero-dollar monthly operating budget, reducing dependence on expensive financial data subscriptions and proprietary infrastructure.
+
+## Project Vision
+
+- AI-assisted financial research and investment analysis.
+- Turkish and US financial market coverage.
+- Self-hosted financial research infrastructure.
+- Intelligent market monitoring.
+- Portfolio and risk analysis.
+- Algorithmic strategy development and backtesting.
+- Paper trading and strategy validation.
+- Transparent and source-backed AI analysis.
+
+## Development Status
+
+A.G.I.C.I. is under active development through 18 structured engineering milestones, supported by detailed technical specifications, automated testing, and architectural documentation.
+
+Some features are planned or partially implemented. Refer to `docs/PROGRESS.md` for the current implementation status.
+
+## Open Source
+
+A.G.I.C.I. is released under the Apache License 2.0.
+
+Community contributions, bug reports, technical discussions, and feature suggestions are welcome.
+
+The A.G.I.C.I.™ name and branding are governed separately by the project's trademark policy.
+
+---
 
 ## 2. Architecture diagram
 
