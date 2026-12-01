@@ -1,9 +1,19 @@
-# A.G.I.C.I. Trademark Policy
+# A.G.I.C.I.™ Trademark Policy
 
-The A.G.I.C.I. name, logo, and associated branding are reserved by the project's owner.
+## Ownership
 
-The Apache License 2.0 governing the project's source code does not grant permission to use its trademarks or branding, except as expressly permitted under Section 6 of that license or applicable law.
+The A.G.I.C.I.™ name, logo, visual identity, and associated branding are reserved by the project owner.
 
-Modified versions must not be presented as official A.G.I.C.I. products or imply endorsement by the project owner without prior written permission.
+## Software Licensing
+
+The source code is licensed under the Apache License 2.0. This license does not grant trademark rights beyond those expressly permitted under Section 6.
+
+## Branding Restrictions
+
+Third parties may not use the A.G.I.C.I.™ branding in a manner that falsely implies official affiliation, sponsorship, or endorsement.
+
+Modified versions may be distributed under the terms of the Apache License 2.0, subject to applicable trademark law.
+
+## Reservation of Rights
 
 All trademark rights are reserved to the extent permitted by applicable law.
