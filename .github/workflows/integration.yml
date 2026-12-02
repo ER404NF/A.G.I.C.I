@@ -146,3 +146,16 @@ jobs:
         run: |
           echo "--- api.log"; cat "$RUNNER_TEMP/api.log" || true
           echo "--- worker.log"; cat "$RUNNER_TEMP/worker.log" || true
+
+      - name: Stop API and worker
+        # The API and worker were started above as background `uv run` processes. If they are still
+        # alive when setup-uv's post step runs `uv cache prune`, that step waits out uv's 5-minute
+        # cache-lock timeout and fails the whole job (exit 2) even though every test passed.
+        if: always()
+        run: |
+          pkill -TERM -f 'trading-platform (api|worker)' || true
+          for i in $(seq 1 15); do
+            pgrep -f 'trading-platform (api|worker)' > /dev/null || exit 0
+            sleep 1
+          done
+          pkill -KILL -f 'trading-platform (api|worker)' || true
