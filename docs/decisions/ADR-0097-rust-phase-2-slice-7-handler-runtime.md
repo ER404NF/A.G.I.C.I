@@ -1,6 +1,6 @@
 # ADR-0097 --- Rust migration, phase 2, slice 7: the backfill handler's runtime, assembly and promotion
 
-Status: Proposed. The owner asked on 2026-11-21 to start slice 2.7 (ADR-0094, decision 1).
+Status: Accepted and implemented. The owner asked on 2026-11-21 to start slice 2.7 (ADR-0094, decision 1); stabilization completed on 2026-11-30 and GitHub CI verification completed on 2026-12-02.
 
 Date: 2026-11-21
 
@@ -143,9 +143,11 @@ passed, 10 skipped), as did Ruff, mypy over 432 source files, all 1,843 Vitest t
 bundle secret scan, and OpenAPI drift. The lease-renewal tests were also made scheduler-safe by waiting for an
 observed lease extension instead of sleeping for a fixed interval; repeated runs passed.
 
-The operational gap above is also closed locally: `scripts/dev.ps1` and `scripts/dev.sh` start the Rust worker (and
-build it on first use when available). GitHub CI still has never run, so cross-platform CI remains an external
-verification item. A fully seeded browser E2E rerun was attempted against a newly created throwaway
+The operational gap above is also closed: `scripts/dev.ps1` and `scripts/dev.sh` start the Rust worker (and build it
+on first use when available). GitHub CI verification completed on 2026-12-02 in PR #27 at head `cb8f9617`: Backend,
+Frontend, Integration, Rust unit tests on Ubuntu and Windows, Rust-vs-Python differential tests on Ubuntu and
+Windows, and Rust with PostgreSQL all passed. Integration also verified the explicit API/worker shutdown before
+`setup-uv` cache cleanup. A fully seeded browser E2E rerun was attempted against a newly created throwaway
 `trading_platform_e2e` database and scratch data root, but the host exhausted its Windows paging file while loading
 Python's socket module before the bounded public Coinbase import. That optional run is not counted as a pass; the
 development database was not touched and LIVE was not enabled.
