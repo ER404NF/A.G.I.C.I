@@ -1,4 +1,5 @@
 import { useId, useState, type JSX } from 'react'
+import { useSearchParams } from 'react-router'
 import { Tabs } from 'radix-ui'
 import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
@@ -25,7 +26,18 @@ const PERIODS: { value: FundamentalsPeriod; label: string }[] = [
 
 function Overview({ issuerId }: { issuerId: string }): JSX.Element {
   const [period, setPeriod] = useState<FundamentalsPeriod>('quarterly')
-  const query = useIssuerFundamentals(issuerId, period)
+  const [search, setSearch] = useSearchParams()
+  const date = search.get('as_of') ?? ''
+  const validDate =
+    /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  function selectDate(value: string) {
+    const next = new URLSearchParams(search)
+    if (value) next.set('as_of', value)
+    else next.delete('as_of')
+    setSearch(next, { replace: true, preventScrollReset: true })
+  }
   const label = PERIODS.find((p) => p.value === period)?.label ?? period
 
   return (
@@ -49,6 +61,55 @@ function Overview({ issuerId }: { issuerId: string }): JSX.Element {
           </label>
         ))}
       </fieldset>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <label className="flex flex-wrap items-center gap-2">
+          As of (end of day UTC)
+          <input
+            type="date"
+            value={validDate ? date : ''}
+            onChange={(event) => selectDate(event.target.value)}
+            className="tp-target rounded-tp-md border border-tp-line-strong bg-tp-surface px-2 text-tp-text"
+          />
+        </label>
+        {date && (
+          <button
+            type="button"
+            onClick={() => selectDate('')}
+            className="tp-target px-2 text-tp-accent"
+          >
+            Clear date
+          </button>
+        )}
+      </div>
+      {date && !validDate ? (
+        <p role="alert">
+          Invalid as-of date. Choose a date or clear it to view the latest fundamentals.
+        </p>
+      ) : (
+        <OverviewResults issuerId={issuerId} period={period} label={label} date={date} />
+      )}
+    </div>
+  )
+}
+
+function OverviewResults({
+  issuerId,
+  period,
+  label,
+  date,
+}: {
+  issuerId: string
+  period: FundamentalsPeriod
+  label: string
+  date: string
+}): JSX.Element {
+  const query = useIssuerFundamentals(
+    issuerId,
+    period,
+    date ? date + 'T23:59:59.999999Z' : undefined,
+  )
+  return (
+    <div className="flex flex-col gap-3">
       {period === 'ttm' && (
         <p className="text-xs text-tp-muted">
           TTM adds the latest four quarters. It is computed here, not filed, and shows why when a
@@ -71,7 +132,7 @@ function Overview({ issuerId }: { issuerId: string }): JSX.Element {
           }
         />
       )}
-      {query.data && <OverviewTable view={query.data} periodLabel={label} />}
+      {query.data && <OverviewTable view={query.data} periodLabel={label} asOfDate={date} />}
     </div>
   )
 }

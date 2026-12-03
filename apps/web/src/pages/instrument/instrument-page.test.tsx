@@ -389,13 +389,15 @@ describe('chart route state (05-B3, 05-B17)', () => {
 
   it('writes a chart change into the address without adding a history entry', async () => {
     mockApi({ ...BASE, [`GET /api/v1/instruments/${ID}`]: { status: 200, body: detail() } })
-    const { router } = renderApp(`/app/instrument/${ID}`)
+    const { router } = renderApp(`/app/instrument/${ID}?as_of=2026-05-05`)
     await screen.findByTestId('price-chart')
     const entries = router.state.historyAction
     await userEvent.click(screen.getByRole('button', { name: 'route-5m' }))
-    await waitFor(() => expect(router.state.location.search).toBe('?tf=5m'))
+    await waitFor(() => expect(router.state.location.search).toBe('?tf=5m&as_of=2026-05-05'))
     await userEvent.click(screen.getByRole('button', { name: 'route-log' }))
-    await waitFor(() => expect(router.state.location.search).toBe('?tf=5m&scale=log'))
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?tf=5m&scale=log&as_of=2026-05-05'),
+    )
     expect(router.state.historyAction).toBe('REPLACE')
     expect(entries).not.toBe('REPLACE') // the first navigation was a push; the chart only replaced
   })
