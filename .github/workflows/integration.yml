@@ -127,7 +127,25 @@ jobs:
         # playwright.config.ts starts the Vite dev server itself; Vite
         # proxies /api/v1 to the API started above.
         working-directory: apps/web
-        run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ runner.temp }}/e2e-results.xml
+        run: pnpm test:e2e --reporter=list,html,junit
+
+      - name: Require a passing seeded knowledge cutoff journey
+        env:
+          RESULTS: ${{ runner.temp }}/e2e-results.xml
+        run: |
+          python - <<'PYTHON'
+          import os
+          import xml.etree.ElementTree as ET
+
+          title = "fundamentals: the seeded knowledge cutoff survives reload and chart navigation"
+          cases = [case for case in ET.parse(os.environ["RESULTS"]).iter("testcase")
+                   if case.get("name") == title]
+          if len(cases) != 1 or any(cases[0].find(tag) is not None for tag in ("skipped", "failure", "error")):
+              raise SystemExit(f"Expected exactly one passing Chromium test: {title}")
+          print(f"PASSED: {title}")
+          PYTHON
 
       - name: OpenAPI drift check
         run: node scripts/check-api-contract-drift.mjs
