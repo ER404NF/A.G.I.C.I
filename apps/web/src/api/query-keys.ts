@@ -17,7 +17,8 @@ export const queryKeys = {
   // M7: a drawing belongs to one instrument; the list is fetched per instrument
   drawings: (instrumentId: string) => ['drawings', instrumentId] as const,
   // M8: filings and fundamentals belong to one issuer
-  fundamentals: (issuerId: string, period: string) => ['fundamentals', issuerId, period] as const,
+  fundamentals: (issuerId: string, period: string, asOf?: string) =>
+    ['fundamentals', issuerId, period, asOf] as const,
   filing: (filingId: string) => ['fundamentals', 'filing', filingId] as const,
   filings: (issuerId: string, form: string, amendments: string, limit: number) =>
     ['fundamentals', issuerId, 'filings', form, amendments, limit] as const,

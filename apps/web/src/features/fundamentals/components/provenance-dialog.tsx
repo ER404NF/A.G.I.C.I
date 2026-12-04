@@ -42,7 +42,13 @@ function period(cell: Extract<Cell, { mode: 'value' }>): string {
   return `${formatDate(p.period_start)} to ${formatDate(p.period_end)}`
 }
 
-function ValueBody({ cell }: { cell: Extract<Cell, { mode: 'value' }> }): JSX.Element {
+function ValueBody({
+  cell,
+  historical,
+}: {
+  cell: Extract<Cell, { mode: 'value' }>
+  historical: boolean
+}): JSX.Element {
   const p = cell.point
   const filing = useFilingDetail(p.source.filing_id)
   const derived = p.origin === 'DERIVED'
@@ -90,7 +96,7 @@ function ValueBody({ cell }: { cell: Extract<Cell, { mode: 'value' }> }): JSX.El
       <Row label="Normalization">
         {p.status.toLowerCase()}
         {p.flags.length > 0 ? ` · ${p.flags.join(', ')}` : ''}
-        {p.confirmed_by.length > 0
+        {!historical && p.confirmed_by.length > 0
           ? ` · repeated unchanged in ${p.confirmed_by.length} later filing${
               p.confirmed_by.length === 1 ? '' : 's'
             }`
@@ -132,7 +138,15 @@ function TtmBody({ cell }: { cell: Extract<Cell, { mode: 'ttm' }> }): JSX.Elemen
   )
 }
 
-export function ProvenanceCell({ cell, label }: { cell: Cell; label: string }): JSX.Element {
+export function ProvenanceCell({
+  cell,
+  label,
+  historical = false,
+}: {
+  cell: Cell
+  label: string
+  historical?: boolean
+}): JSX.Element {
   const text =
     cell.mode === 'value'
       ? formatValue(cell.point.value, cell.point.unit)
@@ -163,7 +177,11 @@ export function ProvenanceCell({ cell, label }: { cell: Cell; label: string }): 
           <Dialog.Title className="text-base font-semibold text-tp-text">
             {label} — where this came from
           </Dialog.Title>
-          {cell.mode === 'value' ? <ValueBody cell={cell} /> : <TtmBody cell={cell} />}
+          {cell.mode === 'value' ? (
+            <ValueBody cell={cell} historical={historical} />
+          ) : (
+            <TtmBody cell={cell} />
+          )}
           <Dialog.Close className="tp-target self-end rounded-tp-md border border-tp-line-strong bg-tp-surface px-4 font-semibold text-tp-text">
             Close
           </Dialog.Close>

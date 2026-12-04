@@ -113,7 +113,8 @@ async def main() -> int:
     store_root = root / "raw" / "sec"
     store_root.mkdir(parents=True, exist_ok=True)
     store = RawArtifactStore(store_root)
-    now = datetime.now(UTC)
+    # Fixed synthetic observation time for repeatable point-in-time browser assertions.
+    now = datetime(2026, 6, 11, 12, tzinfo=UTC)
     engine = create_database_engine(settings)
     try:
         factory = create_session_factory(engine)
