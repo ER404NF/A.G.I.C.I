@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from trading_platform.fundamentals.domain.facts import RawFinancialFact
-from trading_platform.fundamentals.domain.filings import FilingRecord
+from trading_platform.fundamentals.domain.filings import FilingIdentityError, FilingRecord
 from trading_platform.fundamentals.ingestion.raw_store import ParserStatus, RawArtifact
 from trading_platform.fundamentals.models import (
     RawArtifactRow,
@@ -136,13 +136,20 @@ async def mark_artifact(
 
 
 def _filing_values(record: FilingRecord) -> dict[str, object]:
+    try:
+        document_url = record.primary_document_url()
+    except FilingIdentityError:
+        if record.in_v1_scope:
+            raise
+        # Some ownership forms use a nested stylesheet path. Keep the raw document name.
+        document_url = None
     return {
         "form_type": record.form_type,
         "filed_date": record.filed_date,
         "accepted_at": record.accepted_at,
         "report_period_end": record.report_period_end,
         "primary_document": record.primary_document,
-        "primary_document_url": record.primary_document_url(),
+        "primary_document_url": document_url,
         "items": record.items,
         "is_xbrl": record.is_xbrl,
         "is_inline_xbrl": record.is_inline_xbrl,
