@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     # M1.5.1 runtime dependency group (spec/milestones/M01.md)
     "fastapi>=0.141,<0.142",
-    "uvicorn[standard]>=0.30",
+    "uvicorn[standard]>=0.54.0",
     "pydantic>=2.9",
     "pydantic-settings>=2.5",
     "sqlalchemy[asyncio]>=2.0,<2.1",
