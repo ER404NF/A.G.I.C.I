@@ -29,7 +29,7 @@ dependencies = [
 # M1.5.1 "analytics-foundation" group — DuckDB/Parquet for M0.32's storage
 # format, not installed by default until a task actually reads/writes them.
 analytics-foundation = [
-    "duckdb>=1.1",
+    "duckdb>=2.0.0",
     "pyarrow>=17.0",
     # DuckDB's Python binding lazily imports pytz whenever a query
     # touches a tz-aware TIMESTAMPTZ value (parameter or result column)
