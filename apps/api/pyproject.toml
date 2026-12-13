@@ -47,7 +47,7 @@ trading-platform = "trading_platform.cli:main"
 [dependency-groups]
 dev = [
     "pytest>=8.3",
-    "pytest-asyncio>=0.24",
+    "pytest-asyncio>=1.4.1.post1",
     "pytest-cov>=5.0",
     "ruff>=0.7",
     "mypy>=1.11",
