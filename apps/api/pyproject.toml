@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "PAPER-first trading/research platform backend (FastAPI + SQLAlchemy 2.0 + Alembic)"
 readme = "README.md"
 authors = [
-    { name = "violettflynn", email = "violettflynn@gmail.com" }
+    { name = "ER404NF" }
 ]
 requires-python = ">=3.13"
 dependencies = [
