@@ -17,7 +17,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.13",
     "argon2-cffi>=23.1",
-    "httpx>=0.27",
+    "httpx>=0.28.1",
     "websockets>=13.0",
     # M0 data-source registry (kept from the M00 bootstrap)
     "pyyaml>=6.0",
