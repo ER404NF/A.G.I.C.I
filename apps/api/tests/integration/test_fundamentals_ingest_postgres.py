@@ -120,6 +120,35 @@ async def test_submissions_are_stored_raw_then_parsed_and_rerunning_changes_noth
     assert filing.parse_status == "PARSED" and filing.parser_version == "sec-submissions-1"
 
 
+async def test_nested_form4_document_preserves_batch_and_first_observation(
+    factory,
+    store,  # type: ignore[no-untyped-def]
+) -> None:
+    payload = json.loads(submissions_bytes())
+    recent = payload["filings"]["recent"]
+    recent["form"] = ["4", "10-Q"]
+    recent["primaryDocument"] = ["xslF345X06/form4.xml", "quarter.htm"]
+    content = json.dumps(payload).encode()
+    for observed in (T0, T0 + timedelta(days=1)):
+        async with factory() as session:
+            result = await ingest_submissions(
+                session, store, content=content, source_url=URL, retrieved_at=observed
+            )
+            await session.commit()
+            if observed == T0:
+                assert result.inserted == 2
+            else:
+                assert result.unchanged == 2
+    async with factory() as session:
+        rows = {r.form_type: r for r in await session.scalars(select(RegulatoryFiling))}
+        assert rows["4"].primary_document == "xslF345X06/form4.xml"
+        assert rows["4"].primary_document_url is None
+        assert rows["10-Q"].primary_document_url == (
+            "https://www.sec.gov/Archives/edgar/data/320193/000032019325000106/quarter.htm"
+        )
+        assert rows["4"].first_observed_at == rows["10-Q"].first_observed_at == T0
+
+
 async def test_a_corrected_filing_is_updated_but_first_observed_at_stays(
     factory,
     store,  # type: ignore[no-untyped-def]

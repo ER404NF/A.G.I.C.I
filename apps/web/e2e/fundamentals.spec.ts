@@ -4,18 +4,16 @@ import { expect, test, type Page } from '@playwright/test'
 // M8 browser journey against the REAL API and the database seeded by `scripts/e2e_seed.py` and
 // `scripts/e2e_seed_fundamentals.py`: invented company Initech (instrument INIT), invented numbers,
 // pushed through the product's own ingestion, normalization and event code. Read-only, so it does
-// not race the other specs. Self-skips when the owner env vars or the fundamentals seed are missing.
+// not race the other specs.
 const email = process.env.E2E_OWNER_EMAIL
 const password = process.env.E2E_OWNER_PASSWORD
 
-test.skip(!email || !password, 'needs a running backend and E2E_OWNER_EMAIL/E2E_OWNER_PASSWORD')
-
 test.use({ viewport: { width: 1440, height: 900 } })
 
-async function signIn(page: Page): Promise<void> {
+async function signIn(page: Page, username: string, secret: string): Promise<void> {
   await page.goto('/login')
-  await page.getByLabel('Username').fill(email!)
-  await page.getByLabel('Password', { exact: true }).fill(password!)
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/app/)
   await expect(page.getByRole('main')).toBeVisible()
@@ -45,8 +43,13 @@ function section(page: Page) {
 }
 
 test('fundamentals: values open their provenance, in every period view', async ({ page }) => {
-  await signIn(page)
-  await openInit(page)
+  // Match the throwaway owner defaults in e2e_seed.py for local runs.
+  await signIn(page, email ?? 'owner@example.com', password ?? 'devpassword123')
+  await page.getByRole('combobox', { name: 'Global search' }).fill('INIT')
+  const result = page.getByRole('option', { name: /\bINIT\b/ })
+  await expect(result).toContainText('Initech Software Inc.')
+  await result.click()
+  await expect(page.getByRole('heading', { name: 'INIT', level: 1 })).toBeVisible()
   const fundamentals = section(page)
   await expect(fundamentals.getByRole('heading', { name: 'Fundamentals' })).toBeVisible()
   await expect(fundamentals).toContainText('Initech Software Inc.')
@@ -74,7 +77,7 @@ test('fundamentals: values open their provenance, in every period view', async (
   await expect(dialog).toContainText('2026-05-05 20:00:00 UTC') // the regulator's acceptance time
   await expect(dialog.getByRole('link', { name: 'Open the filing' })).toHaveAttribute(
     'href',
-    /^https:\/\/www\.sec\.gov\//,
+    'https://www.sec.gov/Archives/edgar/data/9990001/000999000126000005/0009990001-26-000005.htm',
   )
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -109,7 +112,8 @@ test('fundamentals: values open their provenance, in every period view', async (
 })
 
 test('fundamentals: filings and events come from the same real filings', async ({ page }) => {
-  await signIn(page)
+  test.skip(!email || !password, 'needs E2E_OWNER_EMAIL/E2E_OWNER_PASSWORD')
+  await signIn(page, email!, password!)
   await openInit(page)
   const fundamentals = section(page)
 
@@ -142,7 +146,8 @@ test('fundamentals: filings and events come from the same real filings', async (
 test('fundamentals: two filings are compared with the context a bare delta would lack', async ({
   page,
 }) => {
-  await signIn(page)
+  test.skip(!email || !password, 'needs E2E_OWNER_EMAIL/E2E_OWNER_PASSWORD')
+  await signIn(page, email!, password!)
   await openInit(page)
   const fundamentals = section(page)
   await fundamentals.getByRole('tab', { name: 'Compare' }).click()
@@ -177,7 +182,8 @@ test('fundamentals: two filings are compared with the context a bare delta would
 })
 
 test('fundamentals: no serious accessibility violations, light and dark', async ({ page }) => {
-  await signIn(page)
+  test.skip(!email || !password, 'needs E2E_OWNER_EMAIL/E2E_OWNER_PASSWORD')
+  await signIn(page, email!, password!)
   await openInit(page)
   const fundamentals = section(page)
   await expect(fundamentals.getByRole('button', { name: /^Revenue, 2026-03-31/ })).toBeVisible()
@@ -200,4 +206,55 @@ test('fundamentals: no serious accessibility violations, light and dark', async 
       expect(blocking, `${scheme} / ${tab}: serious/critical axe violations`).toEqual([])
     }
   }
+})
+
+test('fundamentals: the seeded knowledge cutoff survives reload and chart navigation', async ({ page }) => {
+  await signIn(page, email ?? 'owner@example.com', password ?? 'devpassword123')
+  await page.getByRole('combobox', { name: 'Global search' }).fill('INIT')
+  await page.getByRole('option', { name: /\bINIT\b/ }).click()
+  const panel = section(page)
+  const date = panel.getByLabel('As of (end of day UTC)')
+  const cutoff = '2026-06-11'
+  const previous = '2026-06-10'
+  const revenue = panel.getByRole('button', { name: /^Revenue, 2026-03-31: \$140M\./ })
+  const atDate = async (day: string) => {
+    const response = page.waitForResponse(r => {
+      const url = new URL(r.url())
+      return url.pathname.endsWith('/fundamentals') && url.searchParams.get('as_of') === day + 'T23:59:59.999999Z'
+    })
+    await date.fill(day)
+    expect((await response).status()).toBe(200)
+    await expect(page).toHaveURL(new RegExp('as_of=' + day))
+  }
+  await expect(revenue).toBeVisible()
+  await atDate(previous)
+  await expect(panel.getByText('No fundamentals in this dataset are available for this view by the end of ' + previous + ' UTC.')).toBeVisible()
+  await expect(panel.getByRole('button', { name: /^Revenue,/ })).toHaveCount(0)
+  await atDate(cutoff)
+  await expect(revenue).toBeVisible()
+  await revenue.click()
+  const dialog = page.getByRole('dialog')
+  for (const field of ['140000000', 'us-gaap:Revenues', '0009990001-26-000005', '2026-05-05 20:00:00 UTC']) await expect(dialog).toContainText(field)
+  await expect(dialog.getByRole('link', { name: 'Open the filing' })).toHaveAttribute('href', 'https://www.sec.gov/Archives/edgar/data/9990001/000999000126000005/0009990001-26-000005.htm')
+  await page.keyboard.press('Escape')
+  await expect(revenue).toBeFocused()
+  await page.getByRole('button', { name: '15m', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp('as_of=' + cutoff))
+  await page.reload()
+  await expect(date).toHaveValue(cutoff)
+  await expect(revenue).toBeVisible()
+  await expect(page.getByRole('button', { name: '15m', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const historical = page.url()
+  await page.getByRole('combobox', { name: 'Global search' }).fill('ACME')
+  await page.getByRole('option', { name: /\bACME\b/ }).click()
+  await expect(page.getByRole('heading', { name: 'ACME', level: 1 })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(historical)
+  await expect(date).toHaveValue(cutoff)
+  await panel.getByRole('button', { name: 'Clear date' }).click()
+  await expect(page).not.toHaveURL(/as_of=/)
+  await page.reload()
+  await expect(date).toHaveValue('')
+  await expect(revenue).toBeVisible()
+  await expect(page.getByRole('button', { name: '15m', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })

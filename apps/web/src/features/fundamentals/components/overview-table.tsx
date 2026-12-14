@@ -9,16 +9,24 @@ import { ProvenanceCell } from './provenance-dialog'
 export function OverviewTable({
   view,
   periodLabel,
+  asOfDate,
 }: {
   view: FundamentalsView
+  asOfDate?: string
   periodLabel: string
 }): JSX.Element {
   const model = buildOverview(view)
   if (isEmpty(model)) {
     return (
       <p className="text-sm text-tp-text-2">
-        Nothing is available for this view. Filed numbers appear here once this company&apos;s SEC
-        filings have been loaded and normalized.
+        {asOfDate ? (
+          `No fundamentals in this dataset are available for this view by the end of ${asOfDate} UTC.`
+        ) : (
+          <>
+            Nothing is available for this view. Filed numbers appear here once this company&apos;s
+            SEC filings have been loaded and normalized.
+          </>
+        )}
       </p>
     )
   }
@@ -65,6 +73,7 @@ export function OverviewTable({
                     {cell ? (
                       <ProvenanceCell
                         cell={cell}
+                        historical={Boolean(asOfDate)}
                         label={`${row.label}, ${model.columns[index] ?? ''}`}
                       />
                     ) : (

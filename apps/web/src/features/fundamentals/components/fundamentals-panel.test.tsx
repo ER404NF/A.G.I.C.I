@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createAppQueryClient } from '../../../app/create-app'
@@ -12,10 +13,12 @@ const ISSUER: PanelIssuer = {
   identifiers: [{ id_type: 'SEC_CIK', value: '0000789019' }],
 }
 
-function renderPanel(issuers: PanelIssuer[] = [ISSUER]) {
+function renderPanel(issuers: PanelIssuer[] = [ISSUER], entry = '/') {
   return render(
     <QueryClientProvider client={createAppQueryClient()}>
-      <FundamentalsPanel issuers={issuers} />
+      <MemoryRouter initialEntries={[entry]}>
+        <FundamentalsPanel issuers={issuers} />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -96,6 +99,49 @@ function queryOf(calls: ApiCall[], path: string): URLSearchParams[] {
 }
 
 describe('overview', () => {
+  it('opens a dated link, changes snapshots, and clears to latest', async () => {
+    const path = '/api/v1/issuers/iss-1/fundamentals'
+    const calls = mockApi({
+      ['GET ' + path]: (request) =>
+        new URL(request.url).searchParams.get('as_of')?.startsWith('2026-05-04')
+          ? fundamentals({})
+          : fundamentals({ revenue: [point()] }),
+    })
+    renderPanel([ISSUER], '/?as_of=2026-05-05')
+    await screen.findByRole('button', { name: /^Revenue,/ })
+    const field = screen.getByLabelText('As of (end of day UTC)')
+    fireEvent.change(field, { target: { value: '2026-05-04' } })
+    expect(screen.queryByRole('button', { name: /^Revenue,/ })).toBeNull()
+    await screen.findByText(/No fundamentals.*2026-05-04 UTC/)
+    await userEvent.click(screen.getByRole('button', { name: 'Clear date' }))
+    await screen.findByRole('button', { name: /^Revenue,/ })
+    expect(queryOf(calls, path).map((q) => q.get('as_of'))).toEqual([
+      '2026-05-05T23:59:59.999999Z',
+      '2026-05-04T23:59:59.999999Z',
+      null,
+    ])
+  })
+
+  it('keeps later confirmations out of historical provenance', async () => {
+    mockApi({
+      'GET /api/v1/issuers/iss-1/fundamentals': fundamentals({
+        revenue: [point({ confirmed_by: ['later-filing'] })],
+      }),
+      'GET /api/v1/filings/fil-1': { status: 200, body: FILING },
+    })
+    renderPanel([ISSUER], '/?as_of=2026-05-05')
+    await userEvent.click(await screen.findByRole('button', { name: /^Revenue,/ }))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(screen.queryByText(/repeated unchanged/)).toBeNull()
+  })
+
+  it('keeps an invalid shared date from silently loading latest', () => {
+    const calls = mockApi({})
+    renderPanel([ISSUER], '/?as_of=2025-02-29')
+    expect(screen.getByRole('alert').textContent).toContain('Invalid as-of date')
+    expect(calls).toHaveLength(0)
+  })
+
   it('asks for the quarterly view and shows each value as a button into its provenance', async () => {
     const calls = mockApi({
       'GET /api/v1/issuers/iss-1/fundamentals': fundamentals({

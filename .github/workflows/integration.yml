@@ -50,6 +50,7 @@ jobs:
       APP_FRONTEND_ORIGIN: http://127.0.0.1:5173
       SESSION_COOKIE_NAME: trading_session_dev
       SESSION_COOKIE_SECURE: "false"
+      DATA_ROOT: ${{ github.workspace }}/.e2e-data
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PASSWORD_FILE: ${{ github.workspace }}/secrets/postgres_password.ci
       POSTGRES_PORT: "5432"
@@ -85,7 +86,7 @@ jobs:
 
       - name: Write CI-only secret file
         run: |
-          mkdir -p secrets
+          mkdir -p secrets "$DATA_ROOT"
           printf '%s' "ci-only-not-a-real-secret" > secrets/postgres_password.ci
 
       - name: Install backend dependencies (locked)
@@ -96,13 +97,11 @@ jobs:
         working-directory: apps/api
         run: uv run alembic upgrade head
 
-      - name: Create the E2E owner
-        # `create-owner` prompts with getpass; with no TTY it reads the
-        # password (and its confirmation) from stdin.
+      - name: Seed the E2E owner, instruments, and synthetic filings
         working-directory: apps/api
         run: |
-          printf '%s\n%s\n' "$E2E_OWNER_PASSWORD" "$E2E_OWNER_PASSWORD" \
-            | uv run trading-platform create-owner --email "$E2E_OWNER_EMAIL"
+          uv run python ../../scripts/e2e_seed.py
+          uv run python ../../scripts/e2e_seed_fundamentals.py
 
       - name: Start API and worker
         working-directory: apps/api
@@ -128,7 +127,25 @@ jobs:
         # playwright.config.ts starts the Vite dev server itself; Vite
         # proxies /api/v1 to the API started above.
         working-directory: apps/web
-        run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ runner.temp }}/e2e-results.xml
+        run: pnpm test:e2e --reporter=list,html,junit
+
+      - name: Require a passing seeded knowledge cutoff journey
+        env:
+          RESULTS: ${{ runner.temp }}/e2e-results.xml
+        run: |
+          python - <<'PYTHON'
+          import os
+          import xml.etree.ElementTree as ET
+
+          title = "fundamentals: the seeded knowledge cutoff survives reload and chart navigation"
+          cases = [case for case in ET.parse(os.environ["RESULTS"]).iter("testcase")
+                   if case.get("name") == title]
+          if len(cases) != 1 or any(cases[0].find(tag) is not None for tag in ("skipped", "failure", "error")):
+              raise SystemExit(f"Expected exactly one passing Chromium test: {title}")
+          print(f"PASSED: {title}")
+          PYTHON
 
       - name: OpenAPI drift check
         run: node scripts/check-api-contract-drift.mjs
