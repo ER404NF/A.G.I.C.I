@@ -127,4 +127,7 @@ test('filters, a narrow screen and accessibility', async ({ page }) => {
   )
   expect(wide).toBe(false)
   await noViolations(page, 'narrow')
+  // the header has one more link now: nothing may cover the search button
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Search markets' })).toBeVisible()
 })
