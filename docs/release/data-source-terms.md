@@ -28,6 +28,28 @@ Rule used: a source whose terms do not clearly allow this app is off.
 - **Not yet tried with a real token.** The forex price service is marked beta by Tiingo, and its
   price page does not list currencies plan by plan.
 
+## Physical exposure (prototype, not in 0.1.0)
+
+Off until the user turns it on. See [ADR-0105](../decisions/ADR-0105-owner-directed-physical-exposure-prototype.md).
+
+| Source | Needs | What the terms say, in short | What the app does |
+|---|---|---|---|
+| EPA facility list, Envirofacts ([data licence](https://edg.epa.gov/epa_data_license.html)) | Nothing | EPA data is in the public domain by default, with no warranty. See below | Stores whole years, names EPA |
+| USGS earthquakes and ShakeMap ([terms](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)) | Nothing | Public domain; asks for the credit "U.S. Geological Survey" | Stores each map version, names USGS |
+| National Weather Service alerts ([API page](https://www.weather.gov/documentation/services-web-api), [disclaimer](https://www.weather.gov/disclaimer)) | A program name with each request; contact details are optional and not sent | Open data, free for any purpose. Do not claim it as your own, suggest endorsement, or show changed content as official | Stores the alert area and headline, names NWS, uses no logo |
+| National Hurricane Center storms ([GIS page](https://www.nhc.noaa.gov/gis/)) | Nothing | Offered as a convenience and may be late. No separate reuse terms were found; the National Weather Service disclaimer applies to it as part of NWS | Stores the current wind extent. The forecast cone is not read |
+| Natural Earth map outlines ([terms](https://www.naturalearthdata.com/about/terms-of-use/)) | Nothing | Public domain | A small cut-out is part of the app |
+
+### EPA in detail
+
+- EPA's data licence page says that all data EPA produces is by default in the public domain, unless
+  something else is stated.
+- EPA's general disclaimer is narrower for *documents* on its site: free to share for
+  "non-commercial, scientific and educational purposes".
+- The Envirofacts page states no licence, and the check for one on data.gov gave no clear answer.
+- Decision: the facility list is data, so the data licence applies and the use is allowed. Read both
+  pages again before this feature is released.
+
 ## Off in the installed app
 
 | Source | Why |

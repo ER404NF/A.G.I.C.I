@@ -41,3 +41,9 @@ Copyright (c) 2001 Python Software Foundation. All rights reserved.
 The Windows app includes CPython in the python-build-standalone build published by Astral, and the
 packages psycopg and psycopg-binary (GNU LGPL, version 3) and certifi (Mozilla Public License 2.0),
 unmodified, as separate files.
+
+------------------------------------------------------------------------
+
+Natural Earth
+The outlines on the Exposure page's map are cut from Natural Earth 5.1.2 (public domain).
+https://www.naturalearthdata.com/
