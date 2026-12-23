@@ -16,7 +16,10 @@ export type DiffLine = components['schemas']['DiffLineOut']
 
 export type FundamentalsPeriod = 'quarterly' | 'annual' | 'ttm'
 export type DiffMode =
-  'period_over_period' | 'year_over_year' | 'filing_vs_previous_version' | 'amendment_diff'
+  | 'period_over_period'
+  | 'year_over_year'
+  | 'filing_vs_previous_version'
+  | 'amendment_diff'
 export type AmendmentFilter = 'include' | 'exclude' | 'only'
 
 // `ttm` values are computed on the server from quarters and arrive in a different shape
@@ -29,14 +32,14 @@ export type FundamentalsView =
 // view; the table shows only the newest few columns.
 const PERIODS_REQUESTED = 20
 
-export function useIssuerFundamentals(issuerId: string, period: FundamentalsPeriod) {
+export function useIssuerFundamentals(issuerId: string, period: FundamentalsPeriod, asOf?: string) {
   return useQuery({
-    queryKey: queryKeys.fundamentals(issuerId, period),
+    queryKey: queryKeys.fundamentals(issuerId, period, asOf),
     queryFn: async (): Promise<FundamentalsView> => {
       const { data, error } = await api.GET('/api/v1/issuers/{issuer_id}/fundamentals', {
         params: {
           path: { issuer_id: issuerId },
-          query: { period, periods: PERIODS_REQUESTED },
+          query: { period, periods: PERIODS_REQUESTED, ...(asOf ? { as_of: asOf } : {}) },
         },
       })
       if (!data) throw new ApiRequestError(normalizeApiError(error))

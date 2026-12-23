@@ -107,7 +107,10 @@ function MarketChartWithRoute({ detail }: { detail: InstrumentDetail }): JSX.Ele
   const onRouteChange = useCallback(
     (change: Partial<ChartRouteState>) => {
       const next = buildChartQuery({ ...parseChartQuery(search), ...change })
-      setSearch(new URLSearchParams(next), { replace: true })
+      const params = new URLSearchParams(next)
+      const date = search.get('as_of')
+      if (date) params.set('as_of', date)
+      setSearch(params, { replace: true })
     },
     [search, setSearch],
   )
