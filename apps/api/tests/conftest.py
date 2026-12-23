@@ -62,6 +62,7 @@ def settings_factory(tmp_path: Path) -> Callable[..., Settings]:
             "news_live_event_poll_seconds": 0,
             # nor a live provider runtime (and its database lease) unless a test builds one itself
             "market_data_live_enabled": False,
+            "exposure_collector_enabled": False,
         }
         kwargs.update(overrides)
         return Settings(**kwargs)

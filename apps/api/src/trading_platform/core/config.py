@@ -292,6 +292,9 @@ class Settings(BaseSettings):
     # M9.27: how often the API looks for newly written market events to push over the system
     # WebSocket. 0 turns live delivery off (the page then only polls the REST API).
     news_live_event_poll_seconds: float = Field(default=0.25, ge=0)
+    # ADR-0105: the physical-exposure collector inside the API process. It contacts nothing until
+    # the user turns the feature on; this setting keeps it from starting at all.
+    exposure_collector_enabled: bool = True
     # M1.15: worker polling / lease / shutdown timings.
     worker_poll_interval_seconds: float = Field(default=1.0, gt=0)
     job_lease_seconds: float = Field(default=60.0, gt=0)
