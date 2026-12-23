@@ -37,7 +37,9 @@ FIB_RATIO_BOUND = Decimal(1000)
 _DECIMAL = re.compile(r"^-?\d+(\.\d+)?$")
 _NS = re.compile(r"^\d{1,19}$")
 _PRICE_BASIS = re.compile(r"^(RAW|ADJUSTED:[A-Z0-9_]{1,40})$")
-_TOKEN = re.compile(r"^[A-Za-z0-9_.#:-]{1,40}$")
+MAX_COLOR_TOKEN_CHARS = 40
+MAX_LEVEL_LABEL_CHARS = 40
+_TOKEN = re.compile(rf"^[A-Za-z0-9_.#:-]{{1,{MAX_COLOR_TOKEN_CHARS}}}$")
 _LINE_STYLES = ("solid", "dashed", "dotted")
 _PANE_ROLE = "PRICE"  # M7.56: v1 is the price pane only, but the column exists for later panes
 
@@ -290,8 +292,8 @@ def _fib_level(raw: object) -> dict[str, Any]:
     if not isinstance(token, str) or not _TOKEN.match(token):
         raise InvalidDrawingError("level color_token must be a short token")
     label = raw.get("label")
-    if label is not None and (not isinstance(label, str) or len(label) > 40):
-        raise InvalidDrawingError("a level label is limited to 40 characters")
+    if label is not None and (not isinstance(label, str) or len(label) > MAX_LEVEL_LABEL_CHARS):
+        raise InvalidDrawingError(f"a level label is limited to {MAX_LEVEL_LABEL_CHARS} characters")
     return {
         "ratio": ratio,
         "visible": visible,
@@ -313,7 +315,11 @@ def validate_geometry_options(drawing_type: DrawingType, raw: object) -> dict[st
     if rule.line_extension:
         allowed |= {"extend_left", "extend_right"}
     if drawing_type in (DrawingType.FIB_RETRACEMENT, DrawingType.FIB_EXTENSION):
-        allowed |= {"reverse", "calculation_mode", "extend_left", "extend_right", "levels"}
+        allowed |= {"calculation_mode", "extend_left", "extend_right", "levels"}
+    if drawing_type is DrawingType.FIB_RETRACEMENT:
+        allowed |= {"reverse"}
+    elif drawing_type is DrawingType.FIB_EXTENSION and options.get("reverse") is False:
+        del options["reverse"]  # stored by earlier builds; the extension has no reverse (ADR-0098)
     unknown = set(options) - allowed
     if unknown:
         raise InvalidDrawingError(
@@ -341,6 +347,7 @@ def validate_geometry_options(drawing_type: DrawingType, raw: object) -> dict[st
         clean.setdefault(
             "calculation_mode", "AUTO" if drawing_type is DrawingType.FIB_RETRACEMENT else "LINEAR"
         )
+    if drawing_type is DrawingType.FIB_RETRACEMENT:
         clean.setdefault("reverse", False)
     return clean
 

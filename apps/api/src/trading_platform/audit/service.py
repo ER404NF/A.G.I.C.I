@@ -65,6 +65,13 @@ class AuditEventName(StrEnum):
     # M9.23: a person recording a macro value (an official number or a consensus) is an auditable
     # decision, and the one that says who wrote a consensus
     NEWS_MACRO_VALUE_RECORDED = "news.macro_value_recorded"
+    # First-run setup in the desktop app: a refused owner creation, keys saved or removed (names
+    # only, never values) and a restart asked for by the owner
+    OWNER_CREATE_REJECTED = "owner.create_rejected"
+    OWNER_RECOVERY_REJECTED = "owner.recovery_rejected"
+    SETUP_KEYS_SAVED = "setup.keys_saved"
+    SETUP_KEYS_REMOVED = "setup.keys_removed"
+    APP_RESTART_REQUESTED = "app.restart_requested"
     CONFIGURATION_SECURITY_VIOLATION = "configuration.security_violation"
 
 

@@ -188,6 +188,46 @@ sources:
       - 'The account''s real limits are whatever /api_usage returns (plan_limit per minute,
         plan_daily_limit per day); 8 and 800 are the project''s Basic-plan assumption (M0.17).'
 
+  - id: tiingo
+    name: Tiingo forex (your own free token)
+    asset_classes: [fx]
+    data_types: [quote, bar]
+    cost_tier: free
+    trust_class: TIER_B_LICENSED_VENDOR
+    auth_type: api_key
+    env_vars: [TIINGO_API_KEY]
+    base_urls:
+      websocket: wss://api.tiingo.com/fx
+      rest: https://api.tiingo.com
+    limits: { requests_per_hour: 50, requests_per_day: 1000 }  # free plan, read 2026-12-23
+    freshness: { realtime_feed: PUBLIC_WEBSOCKET }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: false
+    notes:
+      - For the chart only and held in memory only (marketdata/session_memory.py); shown with
+        "Data sourced by Tiingo" and a link. Terms are in docs/release/data-source-terms.md.
+    docs:
+      - https://app.tiingo.com/tos/
+      - https://www.tiingo.com/documentation/forex
+      - https://www.tiingo.com/about/pricing
+
+  - id: ecb_press
+    name: European Central Bank press releases (RSS)
+    asset_classes: [news, macro]
+    data_types: [news_event]
+    cost_tier: free
+    trust_class: TIER_A_PRIMARY_OFFICIAL
+    auth_type: none
+    env_vars: []
+    base_urls:
+      rss: https://www.ecb.europa.eu
+    limits: {}
+    freshness: { publication: AS_RELEASED }
+    production_allowed_for_this_project: true
+    external_redistribution_allowed: true
+    notes:
+      - The feed config/news_sources.yaml polls; the ``ecb`` entry is the exchange-rate portal.
+
   - id: coinbase
     name: Coinbase Exchange public market data
     asset_classes: [crypto]

@@ -14,8 +14,9 @@ export const queryKeys = {
   watchlists: ['watchlists'] as const,
   archivedWatchlists: ['watchlists', 'archived'] as const,
   watchlist: (id: string) => ['watchlists', id] as const,
-  // M7: a drawing belongs to one instrument; the list is fetched per instrument
-  drawings: (instrumentId: string) => ['drawings', instrumentId] as const,
+  // M7.53-M7.54: every view is instrument-bound; layout/chart identity narrows non-global scopes.
+  drawings: (instrumentId: string, layoutId: string | null, chartSlotId: string | null) =>
+    ['drawings', instrumentId, layoutId, chartSlotId] as const,
   // M8: filings and fundamentals belong to one issuer
   fundamentals: (issuerId: string, period: string) => ['fundamentals', issuerId, period] as const,
   filing: (filingId: string) => ['fundamentals', 'filing', filingId] as const,
@@ -44,6 +45,11 @@ export const queryKeys = {
   macroSeries: ['macro', 'series'] as const,
   macroReleases: (seriesKey: string) => ['macro', 'releases', seriesKey] as const,
   systemInfo: ['system-info'] as const,
+  firstRun: ['first-run'] as const,
+  setupCheck: ['meta', 'setup'] as const,
+  setupKeys: ['meta', 'setup-keys'] as const,
+  restartNeeded: ['meta', 'restart-needed'] as const,
+  welcomePair: ['instruments', 'welcome-pair'] as const,
   job: (jobId: string | null) => ['job', jobId] as const,
   // M5.119 (05-B9): dated reference values (ECB), apart from prices
   referenceSeries: ['market-data', 'reference', 'series'] as const,
@@ -71,6 +77,12 @@ export const PRIVATE_QUERY_ROOTS = [
   'job',
   'instruments',
   'watchlists',
+  'demo',
+  'traders',
+  'agent',
+  'indicators',
+  'sections',
+  'market-notes',
   'market-data',
   'drawings',
   'fundamentals',

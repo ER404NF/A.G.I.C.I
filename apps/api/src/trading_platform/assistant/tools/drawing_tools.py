@@ -29,6 +29,9 @@ from trading_platform.assistant.tools.common import decision_time, json_size, un
 from trading_platform.assistant.tools.registry import ToolContext, ToolRegistry, ToolSpec
 from trading_platform.assistant.tools.shared import instrument_exists
 from trading_platform.drawings.models import ChartDrawing
+from trading_platform.instruments.enums import InstrumentType
+from trading_platform.instruments.models import Instrument
+from trading_platform.marketdata.session_memory import CHART_ONLY
 
 SessionFactory = async_sessionmaker[AsyncSession]
 
@@ -106,6 +109,12 @@ def _drawing_objects(sessions: SessionFactory) -> ToolSpec:
                 .scalars()
                 .all()
             )
+            instrument = await session.get(Instrument, instrument_id)
+            # the anchors are prices read off a chart whose source may not reach a model
+            chart_only = (
+                instrument is not None
+                and instrument.instrument_type == InstrumentType.FX_SPOT_PAIR.value
+            )
             withheld = 0
             if moment is not None:
                 withheld = (
@@ -120,6 +129,17 @@ def _drawing_objects(sessions: SessionFactory) -> ToolSpec:
                         )
                     )
                 ).scalar_one()
+
+        if chart_only:
+            return {
+                "instrument_id": arguments["instrument_id"],
+                "as_of": utc(when),
+                "drawings": [],
+                "drawings_returned": 0,
+                "drawings_omitted": len(rows),
+                "withheld_changed_since": withheld,
+                "note": f"Drawings on this instrument are withheld: {CHART_ONLY}.",
+            }
 
         def result_for(count: int) -> dict[str, Any]:
             shown = rows[:count]

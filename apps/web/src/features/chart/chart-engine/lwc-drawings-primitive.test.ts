@@ -171,6 +171,17 @@ describe('DrawingsPrimitive (M7.91-M7.99)', () => {
     expect(primitive.drawingAt({ x: 300, y: 200 })).toBeNull()
   })
 
+  it('reuses the painted hit index and invalidates it when drawing geometry changes', () => {
+    const { primitive } = setup()
+    primitive.setItems([item('a', 'HORIZONTAL_LINE', [anchor(null, '100')])])
+    paintCalls(primitive) // materializes the screen-space index for y=200
+    expect(primitive.drawingAt({ x: 300, y: 200 })?.id).toBe('a')
+
+    primitive.setItems([item('a', 'HORIZONTAL_LINE', [anchor(null, '50')])])
+    expect(primitive.drawingAt({ x: 300, y: 200 })).toBeNull()
+    expect(primitive.drawingAt({ x: 300, y: 300 })?.id).toBe('a')
+  })
+
   it('grabs a handle of the SELECTED drawing before its body, nearest first', () => {
     const { primitive } = setup()
     primitive.setItems([item('t', 'TREND_LINE', [anchor(5, '100'), anchor(15, '110')])])
@@ -256,6 +267,24 @@ describe('DrawingsPrimitive (M7.91-M7.99)', () => {
     const anchor = primitive.anchorAt({ x: 34, y: 100 }, 'TREND_LINE')
     expect(anchor).toMatchObject({ price: '150' })
     expect(anchor).not.toHaveProperty('snapSource') // never sent as an explicit 'FREE' either
+  })
+
+  it('does not move a persisted free-price anchor when source OHLC is revised (M7.123 item 81)', () => {
+    const { primitive } = setup()
+    const stored = primitive.anchorAt({ x: 34, y: 100 }, 'HORIZONTAL_LINE')!
+    primitive.setItems([item('free', 'HORIZONTAL_LINE', [stored])])
+    expect(paintCalls(primitive)).toContain('moveTo(0,100)')
+
+    primitive.setOhlcBars([
+      { startNs: T0 + 3n * DAY, open: '20', high: '30', low: '10', close: '25' },
+    ])
+    expect(paintCalls(primitive)).toContain('moveTo(0,100)')
+    expect(stored).toEqual({
+      timeNs: null,
+      logicalBarKey: null,
+      price: '150',
+      paneRole: 'PRICE',
+    })
   })
 
   it('STRONG snaps the price to the nearest OHLC value of the bar under the pointer, however far away, and records which one (M7.49)', () => {

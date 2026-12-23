@@ -39,6 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from trading_platform.marketdata import repository as repo
 from trading_platform.marketdata.providers.contracts import RawResponse
+from trading_platform.marketdata.session_memory import assert_storable
 
 RAW_SUBPATH = ("raw", "market_data")  # under the data root (M4.54)
 _SAFE = re.compile(r"^[a-z0-9_]{1,40}$")
@@ -73,6 +74,7 @@ class RawArtifactStore:
     def write(
         self, *, kind: RawKind, provider_id: str, feed_id: str, day: datetime, body: bytes
     ) -> WrittenArtifact:
+        assert_storable(provider_id)
         for name, value in (("provider", provider_id), ("feed", feed_id)):
             if not _SAFE.match(value):
                 raise RawArtifactError(f"{name} id is not a plain lower-case name")

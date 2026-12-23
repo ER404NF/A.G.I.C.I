@@ -11,14 +11,19 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from trading_platform.fundamentals.domain.facts import RawFinancialFact
-from trading_platform.fundamentals.domain.filings import FilingRecord
+from trading_platform.fundamentals.domain.filings import (
+    FilingIdentityError,
+    FilingRecord,
+    base_form,
+    is_amendment_form,
+)
 from trading_platform.fundamentals.ingestion.raw_store import ParserStatus, RawArtifact
 from trading_platform.fundamentals.models import (
     RawArtifactRow,
@@ -136,13 +141,21 @@ async def mark_artifact(
 
 
 def _filing_values(record: FilingRecord) -> dict[str, object]:
+    try:
+        document_url = record.primary_document_url()
+    except FilingIdentityError:
+        if record.in_v1_scope:
+            raise
+        # Some ownership forms name a nested stylesheet path. Keep the filing and the raw name:
+        # one of them must not stop the 10-K beside it from being stored.
+        document_url = None
     return {
         "form_type": record.form_type,
         "filed_date": record.filed_date,
         "accepted_at": record.accepted_at,
         "report_period_end": record.report_period_end,
         "primary_document": record.primary_document,
-        "primary_document_url": record.primary_document_url(),
+        "primary_document_url": document_url,
         "items": record.items,
         "is_xbrl": record.is_xbrl,
         "is_inline_xbrl": record.is_inline_xbrl,
@@ -204,6 +217,7 @@ async def upsert_filings(
         else:
             unchanged += 1
     await session.flush()
+    await link_amendments(session, issuer_id)
     return FilingUpsertResult(inserted, updated, unchanged)
 
 
@@ -270,6 +284,7 @@ async def insert_raw_facts(
                 "fiscal_year": fact.fiscal_year,
                 "fiscal_period": fact.fiscal_period,
                 "frame": fact.frame,
+                "taxonomy_version": fact.taxonomy_version,
             }
         )
         if len(batch) >= FACT_BATCH:
@@ -308,3 +323,34 @@ async def link_facts_to_filings(session: AsyncSession, issuer_id: uuid.UUID) -> 
         fact.filing_id = filings[fact.accession]
     await session.flush()
     return len(orphans)
+
+
+async def link_amendments(session: AsyncSession, issuer_id: uuid.UUID) -> int:
+    """Point every amendment at the original it restates (M8.29): the newest earlier filing of the
+    same issuer, source, base form and report period that is not itself an amendment. An amendment
+    whose original is not stored, or is ambiguous by missing period, stays unlinked."""
+
+    rows = (
+        (
+            await session.execute(
+                select(RegulatoryFiling)
+                .where(RegulatoryFiling.issuer_id == issuer_id)
+                .order_by(RegulatoryFiling.filed_date, RegulatoryFiling.accepted_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    linked = 0
+    originals: dict[tuple[str, str, date], uuid.UUID] = {}
+    for row in rows:
+        if row.report_period_end is None:
+            continue
+        key = (row.source, base_form(row.form_type), row.report_period_end)
+        if not is_amendment_form(row.form_type):
+            originals[key] = row.filing_id
+        elif row.amendment_of is None and key in originals:
+            row.amendment_of = originals[key]
+            linked += 1
+    await session.flush()
+    return linked

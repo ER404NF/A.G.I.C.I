@@ -21,6 +21,7 @@ from trading_platform.jobs.handlers import self_test
 from trading_platform.marketdata import backfill_job, gap_repair_job
 from trading_platform.marketdata.backfill import BACKFILL_JOB_TYPE
 from trading_platform.marketdata.gap_repair import GAP_REPAIR_JOB_TYPE
+from trading_platform.meta import instrument_refresh
 
 
 @dataclass(frozen=True)
@@ -47,4 +48,5 @@ HANDLERS: Mapping[str, HandlerSpec] = {
     SELF_TEST_JOB_TYPE: HandlerSpec(handler=self_test.handle, retry_safe=True),
     BACKFILL_JOB_TYPE: HandlerSpec(handler=backfill_job.handle, retry_safe=True),
     GAP_REPAIR_JOB_TYPE: HandlerSpec(handler=gap_repair_job.handle, retry_safe=True),
+    instrument_refresh.JOB_TYPE: HandlerSpec(handler=instrument_refresh.handle, retry_safe=True),
 }

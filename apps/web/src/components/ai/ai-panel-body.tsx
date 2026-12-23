@@ -12,8 +12,10 @@ import {
   useState,
 } from 'react'
 import { Dialog } from 'radix-ui'
+import { Link } from 'react-router'
 import { ApiRequestError } from '../../api/client'
 import { queryKeys } from '../../api/query-keys'
+import { useShell } from '../../app/shell/shell-context'
 import {
   getActiveAiConversation,
   setActiveAiConversation,
@@ -31,6 +33,7 @@ import {
   renameAiConversation,
   useAiConversations,
 } from '../../services/ai-conversations.service'
+import { ROUTES } from '../../router/routes'
 import { useAiStatus } from '../../services/ai.service'
 import { AiTurnView } from './ai-turn-view'
 import { ConversationBar } from './conversation-bar'
@@ -79,6 +82,7 @@ function chartClaim(chart: AiChartContext) {
 export function AiPanelBody(): JSX.Element {
   // asked for as soon as the shell exists, so the answer is there by the time anyone opens the panel
   const status = useAiStatus(true)
+  const { dispatch } = useShell()
   if (status.data?.configured === true) return <Conversation />
   if (status.isPending) {
     return (
@@ -91,8 +95,21 @@ export function AiPanelBody(): JSX.Element {
     <>
       <Description className="mt-3 text-tp-text-2">AI research is not connected yet.</Description>
       <p className="mt-2 text-tp-text-2">
-        The later AI milestone will add chart, filings, news, and strategy-research context.
+        {status.isError
+          ? 'The app could not check the connection. Close this panel and open it again.'
+          : 'With your own NVIDIA key you can ask questions about your charts, news and company figures. It is optional: everything else works without it.'}
       </p>
+      {!status.isError && (
+        <p className="mt-2">
+          <Link
+            to={ROUTES.settingsSetup}
+            onClick={() => dispatch({ type: 'ai/close' })}
+            className="font-semibold text-tp-accent underline"
+          >
+            Open the setup check
+          </Link>
+        </p>
+      )}
     </>
   )
 }
@@ -222,8 +239,8 @@ function Conversation(): JSX.Element {
   return (
     <div className="mt-2 flex min-h-0 flex-1 flex-col gap-3">
       <Description className="text-sm text-tp-text-2">
-        Answers use only your platform&apos;s stored data and cite their sources. This is research,
-        not financial advice.
+        Answers use only your platform&apos;s stored data and cite their sources. The AI can be
+        wrong: check important answers. This is research, not financial advice.
       </Description>
       <ConversationBar
         conversations={(stored.data ?? []).filter(

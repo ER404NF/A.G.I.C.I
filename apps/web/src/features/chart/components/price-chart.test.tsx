@@ -62,6 +62,7 @@ const h = vi.hoisted(() => ({
     status: string
   },
   intradayDays: new Map<string, number | null>(),
+  drawingViews: [] as Record<string, unknown>[],
 }))
 
 vi.mock('../../../services/events.service', () => ({
@@ -139,8 +140,13 @@ vi.mock('../../../services/indicator-layouts.service', () => ({
   },
 }))
 
-// the drawing tools have their own tests; here they would need a QueryClient and the drawings API
-vi.mock('../../drawings/components/drawing-layer', () => ({ DrawingLayer: () => null }))
+// the drawing tools have their own tests; this records only the view identity the chart gives them.
+vi.mock('../../drawings/components/drawing-layer', () => ({
+  DrawingLayer: (props: Record<string, unknown>) => {
+    h.drawingViews.push(props)
+    return null
+  },
+}))
 
 vi.mock('../../../api/use-market-socket', async () => {
   const { useEffect, useRef } = await import('react')
@@ -221,7 +227,18 @@ vi.mock('lightweight-charts', () => ({
       setCrosshairPosition: (...args: unknown[]) => h.crosshairPositions.push(args),
       takeScreenshot: () => {
         h.shots += 1
-        return document.createElement('canvas')
+        const canvas = document.createElement('canvas')
+        canvas.getContext = (() => ({
+          save: () => undefined,
+          restore: () => undefined,
+          measureText: (text: string) => ({ width: text.length * 8 }),
+          fillRect: () => undefined,
+          fillText: () => undefined,
+          set font(_value: string) {},
+          set textBaseline(_value: CanvasTextBaseline) {},
+          set fillStyle(_value: string | CanvasGradient | CanvasPattern) {},
+        })) as unknown as HTMLCanvasElement['getContext']
+        return canvas
       },
       clearCrosshairPosition: () => (h.crosshairCleared += 1),
       priceScale: () => ({
@@ -398,6 +415,7 @@ beforeEach(() => {
   h.released = []
   h.socketState = { outcome: undefined, status: 'open' }
   h.intradayDays = new Map()
+  h.drawingViews = []
   setAiChartContext(null)
 })
 
@@ -405,7 +423,7 @@ describe('PriceChart', () => {
   it('loads the daily chart, shows the bar count and names the server-chosen source', async () => {
     h.fetchMarketBars.mockResolvedValue(answer())
     render(<PriceChart instrumentId="i1" symbol="AAPL" />)
-    expect(await screen.findByText(/1 bars · source alpaca \(real_time\)/)).toBeTruthy()
+    expect(await screen.findByText(/1 bars · source IEX via Alpaca \(real time\)/)).toBeTruthy()
     expect(h.fetchMarketBars.mock.calls[0]?.[0]).toMatchObject({
       instrumentId: 'i1',
       timeframeSeconds: 86_400,
@@ -415,16 +433,60 @@ describe('PriceChart', () => {
     expect(h.setData.length).toBeGreaterThan(0)
   })
 
+  it('gives drawings the persisted layout identity used for scope filtering', async () => {
+    h.fetchMarketBars.mockResolvedValue(answer())
+    render(<PriceChart instrumentId="i1" symbol="AAPL" />)
+    await screen.findByText(/1 bars/)
+    expect(h.drawingViews.at(-1)).toMatchObject({
+      instrumentId: 'i1',
+      layoutId: 'L1',
+      chartSlotId: null,
+    })
+  })
+
+  it('shows the provider notice in the place of guesses, with the way to the setup page', async () => {
+    h.fetchMarketBars.mockResolvedValue(
+      answer({
+        bars: [],
+        source: null,
+        unavailableReason: 'Tiingo did not accept the token.',
+        notice: { code: 'TOKEN_REJECTED', message: 'Tiingo did not accept the token.' },
+      }),
+    )
+    render(<PriceChart instrumentId="i1" symbol="EUR/USD" instrumentType="FX_SPOT_PAIR" />)
+    expect(await screen.findByText('Tiingo did not accept the token.')).toBeTruthy()
+    const link = screen.getByRole('link', { name: 'Open the setup page' })
+    expect(link.getAttribute('href')).toBe('/app/settings/setup')
+    expect(screen.getByText(/No candles to show/)).toBeTruthy()
+    expect(screen.queryByText(/There is no price data/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /history/i })).toBeNull() // nothing may be stored
+  })
+
   it('says so plainly when the server has no data, instead of drawing anything', async () => {
     h.fetchMarketBars.mockResolvedValue(
       answer({ bars: [], source: null, unavailableReason: 'NO_STORED_DATA' }),
     )
     render(<PriceChart instrumentId="i1" symbol="AAPL" />)
     expect(
-      await screen.findByText(
-        'No stored market data exists for this instrument and timeframe yet.',
-      ),
+      await screen.findByText('There is no price data for this instrument and timeframe yet.'),
     ).toBeTruthy()
+  })
+
+  it('shows why there can be no prices in place of an empty chart, but keeps stored bars', async () => {
+    h.fetchMarketBars.mockResolvedValue(
+      answer({ bars: [], source: null, unavailableReason: 'NO_STORED_DATA' }),
+    )
+    const { unmount } = render(
+      <PriceChart instrumentId="i1" symbol="AAPL" locked={<p>why there is nothing</p>} />,
+    )
+    expect(await screen.findByText('why there is nothing')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '15m' })).toBeNull() // no dead controls
+    unmount()
+
+    h.fetchMarketBars.mockResolvedValue(answer())
+    render(<PriceChart instrumentId="i1" symbol="AAPL" locked={<p>why there is nothing</p>} />)
+    await screen.findByText(/\d bars/)
+    expect(screen.queryByText('why there is nothing')).toBeNull()
   })
 
   it('shows an error state without inventing data when the request fails', async () => {

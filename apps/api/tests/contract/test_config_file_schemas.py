@@ -49,6 +49,8 @@ def test_there_are_workflows_to_check() -> None:
         "backend.yml",
         "frontend.yml",
         "integration.yml",
+        "pages.yml",  # the public website
+        "release.yml",  # the Windows installer
         "rust.yml",  # ADR-0090: the Rust pilot's build, lint and differential tests
     ]
 

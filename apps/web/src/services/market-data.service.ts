@@ -40,6 +40,8 @@ export interface MarketBarsResult {
   // null when the resolved source has no stored data: NOTHING is substituted (see the reason)
   source: MarketSeriesSource | null
   unavailableReason: string | null
+  // what the provider's answer means for the reader, in plain words; can come with candles
+  notice?: { code: string; message: string } | null
   qualityChanged: boolean
   fallbackReason: string | null
   bars: MarketBar[]
@@ -94,6 +96,7 @@ export function toMarketBarsResult(response: WireBars): MarketBarsResult {
         }
       : null,
     unavailableReason: response.unavailable_reason,
+    ...(response.notice ? { notice: response.notice } : {}),
     qualityChanged: response.quality_changed,
     fallbackReason: response.fallback_reason,
     bars: response.bars.map(toMarketBar),
@@ -250,4 +253,37 @@ export function useSourceHistoryLimits() {
     staleTime: 5 * 60_000,
     retry: false,
   })
+}
+
+// -- loading older history (M4.77) -------------------------------------------------------------
+// The server plans what is missing and queues one job; the worker fetches it. The browser names an
+// instrument and a range only. Returns null when the history is stored, otherwise why it is not.
+export async function loadHistory(
+  params: { instrumentId: string; timeframeSeconds: number; start: string; end: string },
+  pause: () => Promise<void> = () => new Promise((resolve) => setTimeout(resolve, 1_000)),
+): Promise<string | null> {
+  const { data, error } = await api.POST('/api/v1/market-data/backfills', {
+    body: {
+      instrument_id: params.instrumentId,
+      timeframe_seconds: params.timeframeSeconds,
+      start: params.start,
+      end: params.end,
+      session_policy: 'ALL_PROVIDER',
+    },
+  })
+  if (error) throw error
+  if (data.status === 'ALREADY_COVERED') return null
+  if (data.job_id === null) return data.reason ?? data.notes[0] ?? 'No history is available here.'
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const job = await api.GET('/api/v1/market-data/backfills/{job_id}', {
+      params: { path: { job_id: data.job_id } },
+    })
+    if (job.error) throw job.error
+    if (job.data.status === 'succeeded') return null
+    if (job.data.status === 'failed' || job.data.status === 'cancelled') {
+      return job.data.error_message ?? 'The history could not be loaded.'
+    }
+    await pause()
+  }
+  return 'Still loading. Open the chart again in a few minutes.'
 }

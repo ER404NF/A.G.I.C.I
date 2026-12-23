@@ -1,0 +1,15 @@
+Before you install A.G.I.C.I.
+
+VIRTUAL MONEY ONLY
+This app is made for trading with virtual money. It is not connected to a broker, and it cannot place a real order.
+
+NOT FINANCIAL ADVICE
+Nothing in this app is financial, investment, legal or tax advice. Prices, news and company figures come from other companies. They can be late, incomplete or wrong. Results with virtual money do not tell you what would happen with real money.
+
+BETA
+This is an early version. There are no crypto or stock prices yet, so virtual orders cannot be filled. Expect mistakes. It comes without any warranty (see the licence on the previous page).
+
+ON YOUR COMPUTER
+The app, its database and your keys stay on this computer, in your own Windows account. The app has no server of ours, no account with us and no usage tracking. It connects to the market data and news services that you use in it.
+
+A.G.I.C.I. is an independent project. It is not affiliated with any exchange, broker or data company.

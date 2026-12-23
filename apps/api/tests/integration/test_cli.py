@@ -90,6 +90,8 @@ def test_build_parser_registers_exactly_the_implemented_subcommands() -> None:
         "fundamentals",  # M8.11, M8.77, M8.95
         "news",  # M9.42
         "assistant",  # M10.129
+        "drawings",  # M7.134
+        "indicators",  # M6 doctor
     }
 
 
@@ -240,6 +242,21 @@ def test_export_openapi_writes_a_valid_schema_file(
     schema = json.loads(output_path.read_text(encoding="utf-8"))
     assert schema["info"]["version"] == "0.1.0"
     assert "/health/live" in schema["paths"]
+
+
+def test_export_openapi_writes_lf_line_endings_on_every_platform(
+    settings_factory, tmp_path: Path, monkeypatch
+) -> None:
+    """Text mode on Windows would write CRLF, and ``check-api-contract-drift.mjs`` compares bytes:
+    the committed (LF, see .gitattributes) contract would always look stale on a fresh Windows
+    checkout."""
+
+    monkeypatch.setattr(cli, "get_settings", lambda: settings_factory(app_env="test"))
+    output_path = tmp_path / "openapi.json"
+    assert cli.main(["export-openapi", str(output_path)]) == 0
+    data = output_path.read_bytes()
+    assert b"\r" not in data
+    assert data.startswith(b"{\n")
 
 
 def test_export_openapi_is_deterministic_across_separate_app_instances(

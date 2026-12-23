@@ -28,7 +28,7 @@ from trading_platform.news.collector import FeedSpec, PollPolicy, PollResult, po
 from trading_platform.news.models import AUTHORITY_CLASSES, SourceCursor
 from trading_platform.news.registry import FeedConfig, NewsConfig, SourceConfig
 
-DEFAULT_HOST_GAP = timedelta(seconds=2)
+DEFAULT_HOST_GAP = timedelta(seconds=5)  # the ECB's robots.txt asks for 5 (read 2026-12-23)
 
 
 @dataclass(frozen=True)
@@ -60,7 +60,9 @@ def plans(config: NewsConfig, only_source: str | None = None) -> list[FeedPlan]:
 def is_due(plan: FeedPlan, cursor: SourceCursor | None, now: datetime) -> bool:
     if cursor is None or cursor.last_attempt_at is None:
         return True
-    return now - cursor.last_attempt_at >= timedelta(seconds=plan.feed.poll_interval_seconds)
+    waited = now - cursor.last_attempt_at
+    # an attempt in the future means the computer's clock was wrong then: do not wait for that day
+    return waited < timedelta(0) or waited >= timedelta(seconds=plan.feed.poll_interval_seconds)
 
 
 def order_plans(
@@ -96,8 +98,12 @@ async def run_cycle(
     host_gap: timedelta = DEFAULT_HOST_GAP,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     policy: PollPolicy | None = None,
+    on_error: Callable[[FeedPlan, Exception], None] | None = None,
 ) -> list[CycleEntry]:
-    """Poll every due feed once. Returns what happened to each, in the order they were polled."""
+    """Poll every due feed once. Returns what happened to each, in the order they were polled.
+
+    With ``on_error``, an unexpected failure of one feed is handed to it and the next feed is still
+    polled; without it the failure is raised."""
 
     wanted = plans(config, only_source)
     async with factory() as session:
@@ -119,9 +125,16 @@ async def run_cycle(
             wait = host_gap - (clock.now() - previous)
             if wait > timedelta(0):
                 await sleep(wait.total_seconds())
-        result = await poll_feed(
-            factory, store, fetcher, plan.spec, clock=clock, sleep=sleep, policy=policy
-        )
-        last_request[plan.feed.host] = clock.now()
+        try:
+            result = await poll_feed(
+                factory, store, fetcher, plan.spec, clock=clock, sleep=sleep, policy=policy
+            )
+        except Exception as exc:
+            if on_error is None:
+                raise
+            on_error(plan, exc)
+            continue
+        finally:
+            last_request[plan.feed.host] = clock.now()
         entries.append(CycleEntry(plan.source.source_id, plan.feed.url, result))
     return entries

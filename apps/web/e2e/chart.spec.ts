@@ -32,7 +32,7 @@ async function openBtc(page: Page): Promise<string> {
   await page.goto(`/app/instrument/${id}`)
   const status = page.getByRole('status').filter({ hasText: /\d bars|No stored market data/ })
   await expect(status).toBeVisible({ timeout: 15_000 })
-  test.skip(/No stored market data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
+  test.skip(/There is no price data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
   return id!
 }
 
@@ -278,7 +278,7 @@ test.describe('history (05-B17)', () => {
     const status = page.getByRole('status').filter({ hasText: /\d bars|No stored market data/ })
     await expect(status).toBeVisible({ timeout: 15_000 })
     test.skip(
-      /No stored market data/.test((await status.textContent()) ?? ''),
+      /There is no price data/.test((await status.textContent()) ?? ''),
       'no bars backfilled',
     )
     await expect(page.getByText('Not active · delisted')).toBeVisible()

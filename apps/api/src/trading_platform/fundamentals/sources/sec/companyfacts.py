@@ -176,3 +176,31 @@ def _fact(
         fiscal_period=fiscal_period if isinstance(fiscal_period, str) else None,
         frame=frame if isinstance(frame, str) else None,
     )
+
+
+def parse_companyconcept(content: bytes) -> tuple[str, list[RawFinancialFact]]:
+    """The ``companyconcept`` endpoint: one concept of one company, the same entries as
+    company facts. Returns ``(cik, facts)`` with the same ids, so either source is idempotent."""
+
+    if len(content) > MAX_COMPANYFACTS_BYTES:
+        raise CompanyFactsParseError("the company-concept payload is too large")
+    payload = _loads(content)
+    if not isinstance(payload, dict) or not isinstance(payload.get("units"), dict):
+        raise CompanyFactsParseError("the payload has no units object")
+    taxonomy, concept = payload.get("taxonomy"), payload.get("tag")
+    if not isinstance(taxonomy, str) or not isinstance(concept, str) or not taxonomy or not concept:
+        raise CompanyFactsParseError("the payload names no taxonomy and tag")
+    try:
+        cik = normalize_cik(payload["cik"])
+    except (KeyError, FilingIdentityError) as exc:
+        raise CompanyFactsParseError("the payload has no valid cik") from exc
+    label = payload.get("label") if isinstance(payload.get("label"), str) else None
+    facts: list[RawFinancialFact] = []
+    repeats: Counter[str] = Counter()
+    for unit, entries in payload["units"].items():
+        if not isinstance(entries, list):
+            raise CompanyFactsParseError(f"{taxonomy}:{concept}[{unit}] must be a list")
+        for position, entry in enumerate(entries):
+            where = f"{taxonomy}:{concept}[{unit}][{position}]"
+            facts.append(_fact(cik, taxonomy, concept, label, unit, entry, where, repeats))
+    return cik, facts

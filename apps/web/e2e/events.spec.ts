@@ -107,7 +107,7 @@ test('events: the chart marks events and lists what the markers stand for', asyn
   await page.goto(`/app/instrument/${btc!.instrument_id}`)
   const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
   await expect(status).toBeVisible({ timeout: 15_000 })
-  test.skip(/No stored market data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
+  test.skip(/There is no price data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
 
   // the markers are canvas dots; this list is what a keyboard or a screen reader gets
   const summary = page.getByText(/^Events on this chart \(\d+\)$/)

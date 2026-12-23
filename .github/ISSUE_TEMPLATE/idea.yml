@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest something new or better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do that the app cannot do now?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: markdown
+    attributes:
+      value: The app is for virtual money only. Ideas that need real orders are out of scope for now.

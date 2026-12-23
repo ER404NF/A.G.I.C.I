@@ -89,6 +89,16 @@ export function ChartStatusBar({
               Retry
             </button>
           )}
+          {banner.action === 'OPEN_SETUP' &&
+            (inRouter ? (
+              <Link to={ROUTES.settingsSetup} className={LINK}>
+                Open the setup page
+              </Link>
+            ) : (
+              <a href={ROUTES.settingsSetup} className={LINK}>
+                Open the setup page
+              </a>
+            ))}
           {banner.action === 'VIEW_DATA_SOURCES' &&
             (inRouter ? (
               <Link to={ROUTES.settingsDataSources} className={LINK}>

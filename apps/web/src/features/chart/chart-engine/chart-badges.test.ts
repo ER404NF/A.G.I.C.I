@@ -115,6 +115,31 @@ describe('banner above the chart', () => {
     expect(chartBanner(input())).toBeNull()
   })
 
+  it.each([
+    ['TOKEN_REJECTED', 0, 'OPEN_SETUP', true],
+    ['LIMIT_REACHED', 0, 'RETRY', true],
+    ['NO_CONNECTION', 0, 'RETRY', true],
+    ['SOURCE_ERROR', 10, 'RETRY', false],
+    ['MARKET_CLOSED', 10, null, false],
+    ['NO_CANDLES', 0, null, true],
+    ['SOMETHING_NEW', 0, null, true],
+  ])(
+    'says the provider notice %s with %i candles, before any guess',
+    (code, barCount, action, blocking) => {
+      const banner = chartBanner(
+        input({
+          result: result({
+            source: barCount === 0 ? null : result().source,
+            unavailableReason: barCount === 0 ? 'the source is not configured' : null,
+            notice: { code, message: 'server words' },
+          }),
+          barCount,
+        }),
+      )
+      expect(banner).toEqual({ code: 'PROVIDER_NOTICE', message: 'server words', action, blocking })
+    },
+  )
+
   it('a missing source offers the data sources page', () => {
     const banner = chartBanner(
       input({ result: result({ source: null, unavailableReason: 'x' }), barCount: 0 }),

@@ -79,7 +79,7 @@ describe('landmarks and header order (M2.15, M2.16, M2.70)', () => {
 
     const tabbable = [
       'Skip to main content',
-      /trading research/i, // product / home link
+      /A\.G\.I\.C\.I\./, // product / home link
       'Global search',
       'News',
       'Show watchlists',
@@ -189,7 +189,7 @@ describe('empty home (M2.21)', () => {
     const input = await screen.findByRole('combobox', {
       name: 'Search markets',
     })
-    expect(input.getAttribute('placeholder')).toBe('Search stocks, ETFs, FX, crypto…')
+    expect(input.getAttribute('placeholder')).toBe('Search currency pairs…')
     expect(input.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K')
     await user.type(input, 'dup')
 
@@ -489,7 +489,7 @@ describe('AI launcher relocation (M2.31, M2.32, M2.68)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await within(panel).findByText('AI research is not connected yet.')).toBeTruthy()
     expect(
-      within(panel).getByText(/chart, filings, news, and strategy-research context/),
+      within(panel).getByText(/With your own NVIDIA key you can ask questions about your charts/),
     ).toBeTruthy()
 
     await user.keyboard('{Escape}')
@@ -600,7 +600,7 @@ describe('other routes', () => {
   it('News is truthful: with nothing collected it says so and never shows a headline (M2.34)', async () => {
     mockApi(API)
     renderApp('/app/news')
-    expect(await screen.findByText('No news has been collected yet')).toBeTruthy()
+    expect(await screen.findByText('No news source is switched on')).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'News, newest first' })).toBeNull()
     expect(document.title).toMatch(/^News — /)
   })
@@ -693,11 +693,11 @@ describe('other routes', () => {
       },
     })
     renderApp('/app/settings/data-sources')
-    const list = await screen.findByRole('list', { name: 'Instrument master sources' })
+    const list = await screen.findByRole('list', { name: 'Instrument list sources' })
     expect(within(list).getByText('Last refresh failed')).toBeTruthy()
     expect(within(list).getByText('Never refreshed')).toBeTruthy()
     expect(within(list).getByText('Last problem: HTTP 503')).toBeTruthy()
     expect(within(list).getByText('5000')).toBeTruthy()
-    expect(within(list).getByText(/have not been verified/)).toBeTruthy()
+    expect(within(list).getByText(/has not been tried with real data yet/)).toBeTruthy()
   })
 })

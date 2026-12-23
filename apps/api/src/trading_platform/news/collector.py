@@ -27,6 +27,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 
+from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from trading_platform.core.clock import Clock
@@ -87,6 +89,16 @@ class PollPolicy:
     max_cooldown: timedelta = timedelta(hours=6)
     refusal_cooldown: timedelta = timedelta(hours=6)
     max_retry_after: timedelta = timedelta(hours=1)
+    # with no answer at all (offline, asleep, no DNS) the server asked for nothing: look again soon
+    max_offline_cooldown: timedelta = timedelta(minutes=10)
+    # a longer Retry-After is served by the circuit, not by holding up every other feed
+    max_wait_in_poll: timedelta = timedelta(minutes=2)
+    # one request in all, however slowly the bytes arrive
+    request_timeout: timedelta = timedelta(minutes=2)
+
+    @property
+    def longest_pause(self) -> timedelta:
+        return max(self.max_cooldown, self.refusal_cooldown, self.max_retry_after)
 
 
 @dataclass(frozen=True)
@@ -148,8 +160,23 @@ def _cooldown_after(
         return now + min(timedelta(seconds=error.retry_after), policy.max_retry_after)
     if failures < policy.failure_threshold:
         return None
-    grown = policy.base_cooldown * (2 ** (failures - policy.failure_threshold))
-    return now + min(grown, policy.max_cooldown)
+    grown = policy.base_cooldown * (2 ** min(failures - policy.failure_threshold, 20))
+    no_answer = error is not None and error.status_code is None
+    cap = policy.max_offline_cooldown if no_answer else policy.max_cooldown
+    return now + min(grown, cap)
+
+
+async def _pause_is_recorded(session: AsyncSession, spec: FeedSpec, cursor: SourceCursor) -> bool:
+    """One row per pause, not one per look: a watcher looks every minute."""
+
+    query = select(NewsIngestionRun.run_id).where(
+        NewsIngestionRun.source_id == spec.source_id,
+        NewsIngestionRun.feed_url == spec.feed_url,
+        NewsIngestionRun.outcome == PollOutcome.CIRCUIT_OPEN.value,
+    )
+    if cursor.last_attempt_at is not None:
+        query = query.where(NewsIngestionRun.started_at >= cursor.last_attempt_at)
+    return (await session.execute(query.limit(1))).first() is not None
 
 
 async def poll_feed(
@@ -229,11 +256,19 @@ async def _poll_feed(
                 f"news source {spec.source_id!r} is not registered or is disabled"
             )
         cursor = await _cursor(session, spec)
-        if cursor.circuit_open_until is not None and started < cursor.circuit_open_until:
-            until = cursor.circuit_open_until
-            session.add(
-                _run(spec, started, started, PollOutcome.CIRCUIT_OPEN, error="the circuit is open")
-            )
+        until = cursor.circuit_open_until
+        # a pause longer than any we set was written while the computer's clock was wrong
+        if until is not None and started < until <= started + policy.longest_pause:
+            if not await _pause_is_recorded(session, spec, cursor):
+                session.add(
+                    _run(
+                        spec,
+                        started,
+                        started,
+                        PollOutcome.CIRCUIT_OPEN,
+                        error="the circuit is open",
+                    )
+                )
             await session.commit()
             return PollResult(PollOutcome.CIRCUIT_OPEN, circuit_open_until=until)
         etag, last_modified = cursor.etag, cursor.last_modified
@@ -246,12 +281,18 @@ async def _poll_feed(
     for attempt in range(policy.max_attempts):
         attempts += 1
         try:
-            body = await fetcher.fetch(
-                spec.feed_url, previous_etag=etag, previous_last_modified=last_modified
-            )
+            async with asyncio.timeout(policy.request_timeout.total_seconds()):
+                body = await fetcher.fetch(
+                    spec.feed_url, previous_etag=etag, previous_last_modified=last_modified
+                )
             failure = None
             break
-        except FetchError as exc:
+        except (FetchError, TimeoutError) as error:
+            exc = (
+                error
+                if isinstance(error, FetchError)
+                else FetchError("the request took too long", transient=True)
+            )
             failure = exc
             retryable = exc.transient or (
                 exc.status_code is not None and is_retryable_status(exc.status_code)
@@ -260,7 +301,9 @@ async def _poll_feed(
                 break
             wait = next_retry_delay(attempt + 1, jitter=jitter)
             if exc.retry_after is not None:
-                wait = max(wait, min(exc.retry_after, policy.max_retry_after.total_seconds()))
+                if exc.retry_after > policy.max_wait_in_poll.total_seconds():
+                    break
+                wait = max(wait, exc.retry_after)
             await sleep(wait)
 
     now = clock.now()
@@ -379,6 +422,11 @@ async def _record_feed(
                     )
             except InvalidItemError:
                 skipped += 1
+                continue
+            except DBAPIError as exc:
+                if exc.connection_invalidated:
+                    raise  # the database went away: not this item's fault
+                skipped += 1  # the database will not hold it (an id too long to index, say)
                 continue
             if result.outcome is Outcome.NEW:
                 new += 1

@@ -332,6 +332,11 @@ REFUSALS = [
         "no equivalent",
     ),
     ("a time zone nobody knows", {"manifest": {"timezone": "Mars/Olympus"}}, "not a known zone"),
+    (
+        "an overlong time zone name",
+        {"manifest": {"timezone": "x" * 500}},
+        "not a known zone",
+    ),
     ("an unsupported schema", {"manifest": {"schema": "ohlcv_v9"}}, "unsupported import schema"),
     ("a currency that is not three letters", {"manifest": {"currency": "TL"}}, "currency"),
     ("a reversed date range", {"manifest": {"first_row_date": "2026-03-05"}}, "last_row_date"),

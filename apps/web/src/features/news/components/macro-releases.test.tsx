@@ -74,7 +74,9 @@ describe('the macro tab', () => {
     mockApi({ [SERIES]: { status: 200, body: { series: [] } } })
     renderTab()
     expect(await screen.findByText('No macro values are recorded')).toBeTruthy()
-    expect(screen.getByText(/Nothing is fetched or estimated/)).toBeTruthy()
+    expect(
+      screen.getByText(/does not collect economic figures by itself. Nothing is estimated/),
+    ).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 

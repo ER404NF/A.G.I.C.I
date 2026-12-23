@@ -103,7 +103,10 @@ export function ChartControls(props: ChartControlsProps): JSX.Element {
         </div>
       ) : (
         <span id={sessionId} className="text-sm text-tp-text-2">
-          Session: {SESSION_LABELS[session.mode]}
+          Session:{' '}
+          {props.instrumentType === 'FX_SPOT_PAIR'
+            ? 'Open Monday to Friday, day and night'
+            : SESSION_LABELS[session.mode]}
           <span className="sr-only"> (fixed for this market)</span>
         </span>
       )}

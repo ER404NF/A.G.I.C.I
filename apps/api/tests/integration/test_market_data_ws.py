@@ -112,6 +112,7 @@ def test_hello_ping_and_bad_input_are_handled_without_dropping_the_socket(env) -
         assert ws.receive_json() == {"type": "pong"}
 
 
+@pytest.mark.usefixtures("coinbase_on")
 def test_subscribe_acks_with_the_server_chosen_source_and_explicit_rejections(env) -> None:  # type: ignore[no-untyped-def]
     client, _ = env
     _sign_in(client)
@@ -162,6 +163,7 @@ def test_a_browser_cannot_name_a_provider_or_url(env) -> None:  # type: ignore[n
     assert app.state.market_data_bus.refcount(BTC, Channel.QUOTE) == 0
 
 
+@pytest.mark.usefixtures("coinbase_on")
 def test_published_events_reach_only_subscribed_clients_with_string_timestamps(env) -> None:  # type: ignore[no-untyped-def]
     client, app = env
     _sign_in(client)

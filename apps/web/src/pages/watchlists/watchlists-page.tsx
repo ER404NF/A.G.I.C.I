@@ -1,4 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type JSX } from 'react'
+import { queryKeys } from '../../api/query-keys'
 import { Button } from '../../components/ui/button'
 import { EmptyState } from '../../components/ui/empty-state'
 import { ErrorState } from '../../components/ui/error-state'
@@ -26,6 +28,7 @@ export function WatchlistsPage(): JSX.Element {
   const create = useCreateWatchlist()
   const reorder = useReorderWatchlists()
   const toast = useToast()
+  const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [message, setMessage] = useState<string | null>(null)
 
@@ -63,7 +66,7 @@ export function WatchlistsPage(): JSX.Element {
         className="flex flex-wrap items-end gap-2 rounded-tp-lg border border-tp-line bg-tp-panel p-4"
       >
         <div className="min-w-0 flex-1">
-          <Field id="create-watchlist-name" label="New watchlist" hint="Up to 100 characters.">
+          <Field id="create-watchlist-name" label="New watchlist">
             <Input
               id="create-watchlist-name"
               value={name}
@@ -74,9 +77,17 @@ export function WatchlistsPage(): JSX.Element {
             />
           </Field>
         </div>
-        <Button type="submit" variant="primary" disabled={!name.trim() || create.isPending}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={!name.trim() || create.isPending}
+        >
           Create watchlist
         </Button>
+        <p id="create-watchlist-name-hint" className="w-full text-xs text-tp-muted">
+          Up to 100 characters.
+        </p>
       </form>
 
       {message && (
@@ -94,13 +105,20 @@ export function WatchlistsPage(): JSX.Element {
       {state.kind === 'error' && (
         <ErrorState
           title="Watchlists are unavailable"
-          description="Try again in a moment. Nothing was changed."
+          description="Nothing was changed."
+          action={
+            <Button
+              onClick={() => void queryClient.invalidateQueries({ queryKey: queryKeys.watchlists })}
+            >
+              Try again
+            </Button>
+          }
         />
       )}
       {state.kind === 'ready' && state.lists.length === 0 && (
         <EmptyState
           title="No watchlists yet"
-          description="Create one above, or import a file below."
+          description="Create one above, then add instruments from their own page: search for one and press Save. You can also import a file below."
         />
       )}
       {state.kind === 'ready' &&

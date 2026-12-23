@@ -43,8 +43,8 @@ export const ERROR_COPY: Record<ErrorKind, { title: string; description: string 
     description: 'This account is not allowed to do that.',
   },
   NOT_IMPLEMENTED: {
-    title: 'Not available yet',
-    description: 'This capability arrives in a later milestone.',
+    title: 'Not in this version',
+    description: 'This part of the app does not exist yet.',
   },
   UNKNOWN: {
     title: 'Something went wrong',

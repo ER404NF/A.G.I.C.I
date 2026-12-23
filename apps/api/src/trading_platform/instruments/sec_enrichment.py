@@ -227,7 +227,8 @@ async def _load_state(
             await session.execute(
                 select(InstrumentAlias, Instrument, Venue)
                 .join(Instrument, Instrument.instrument_id == InstrumentAlias.instrument_id)
-                .outerjoin(Venue, Venue.venue_id == InstrumentAlias.venue_id)
+                # a currency pair has a listing symbol but no venue; the SEC lists companies only
+                .join(Venue, Venue.venue_id == InstrumentAlias.venue_id)
                 .where(
                     InstrumentAlias.alias_type == AliasType.LISTING_SYMBOL.value,
                     InstrumentAlias.valid_to.is_(None),

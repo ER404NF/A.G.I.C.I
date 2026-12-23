@@ -45,7 +45,10 @@ _DANGEROUS_ATTR_PATHS = {
 # M10: the AI provider is an adapter too. Its one module that talks HTTP (and the factory that types
 # the client it is given) are listed by exact path; it talks only to the configured, https-validated
 # AI_BASE_URL, with a credential that never leaves its own requests (ADR-0051).
+# The local model client (local_ai/ollama.py) talks only to an Ollama server on THIS computer: its
+# address is validated as plain http on a loopback host, so it can never reach another machine.
 _ALLOWED_HTTP_CLIENT_IMPORTERS = {
+    "local_ai/ollama.py",
     "data_sources",
     "core/http_client.py",
     "marketdata/providers/coinbase_exchange.py",

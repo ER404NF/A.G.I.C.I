@@ -1285,6 +1285,8 @@ def _cmd_stream_test(args: argparse.Namespace) -> int:
 
     import uuid
 
+    from trading_platform.data_sources.coinbase_gate import COINBASE_OFF, coinbase_allowed
+
     async def work(factory: async_sessionmaker[AsyncSession], root: Path) -> Any:
         from trading_platform.instruments.models import Instrument
 
@@ -1294,6 +1296,8 @@ def _cmd_stream_test(args: argparse.Namespace) -> int:
             return {"error": "instrument not found"}
         if args.provider not in LIVE_ADAPTERS:
             return {"error": f"no live adapter for {args.provider!r} in this build"}
+        if not coinbase_allowed():
+            return {"error": COINBASE_OFF}
         return await _stream_test_coinbase(instrument, args.seconds)
 
     report = _with_factory(work)

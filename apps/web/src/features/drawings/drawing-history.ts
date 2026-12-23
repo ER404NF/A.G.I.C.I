@@ -20,6 +20,8 @@ export interface DrawingChange {
   id: string
   before: Drawing | null // null = did not exist
   after: Drawing | null // null = does not exist
+  beforeGeometryOptions?: Record<string, unknown>
+  afterGeometryOptions?: Record<string, unknown>
 }
 
 export interface DrawingCommand {
@@ -54,6 +56,26 @@ export function deleteCommand(drawing: Drawing): DrawingCommand {
 
 export function editCommand(kind: CommandKind, before: Drawing, after: Drawing): DrawingCommand {
   return { kind, changes: [{ id: before.id, before, after }] }
+}
+
+export function fibLevelCommand(
+  before: Drawing,
+  after: Drawing,
+  beforeGeometryOptions: Record<string, unknown>,
+  afterGeometryOptions: Record<string, unknown>,
+): DrawingCommand {
+  return {
+    kind: 'FIB_LEVEL_CHANGE',
+    changes: [
+      {
+        id: before.id,
+        before,
+        after,
+        beforeGeometryOptions,
+        afterGeometryOptions,
+      },
+    ],
+  }
 }
 
 // Session-local, bounded history. `undo` and `redo` return the new list plus the command so the
@@ -100,6 +122,30 @@ export class DrawingHistory {
     this.undoStack = this.undoStack.filter(keep)
     this.redoStack = this.redoStack.filter(keep)
     return before - (this.undoStack.length + this.redoStack.length)
+  }
+
+  // CREATE always receives a server-assigned id. Recreating an object while redoing CREATE or
+  // undoing DELETE therefore changes its identity; every older/newer command for that same logical
+  // object must follow the new id or a later undo would target the deleted incarnation.
+  remapId(from: string, to: string): void {
+    if (from === to) return
+    const remapDrawing = (drawing: Drawing | null): Drawing | null =>
+      drawing === null || drawing.id !== from ? drawing : { ...drawing, id: to }
+    const remapCommand = (command: DrawingCommand): DrawingCommand => ({
+      ...command,
+      changes: command.changes.map((change) =>
+        change.id === from
+          ? {
+              ...change,
+              id: to,
+              before: remapDrawing(change.before),
+              after: remapDrawing(change.after),
+            }
+          : change,
+      ),
+    })
+    this.undoStack = this.undoStack.map(remapCommand)
+    this.redoStack = this.redoStack.map(remapCommand)
   }
 
   clear(): void {

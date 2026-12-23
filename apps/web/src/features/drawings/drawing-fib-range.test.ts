@@ -144,7 +144,12 @@ describe('Fibonacci retracement (M7.29-M7.35)', () => {
     expect(validateLevels([])).toMatch(/at least one/)
     expect(validateLevels(defaultLevels(Array(MAX_LEVELS + 1).fill('0.5')))).toMatch(/at most 24/)
     expect(validateLevels(defaultLevels(['abc']))).toMatch(/not a decimal/)
+    expect(validateLevels(defaultLevels(['NaN']))).toMatch(/not a decimal/)
+    expect(validateLevels(defaultLevels(['Infinity']))).toMatch(/not a decimal/)
+    expect(validateLevels(defaultLevels(['1000.1']))).toMatch(/-1000 to 1000/)
     expect(validateLevels([{ ...defaultLevels(['1'])[0]!, lineWidth: 0 }])).toMatch(/line width/)
+    expect(validateLevels([{ ...defaultLevels(['1'])[0]!, colorToken: '' }])).toMatch(/color/)
+    expect(validateLevels([{ ...defaultLevels(['1'])[0]!, label: 'x'.repeat(41) }])).toMatch(/40/)
   })
 })
 
@@ -299,6 +304,29 @@ describe('range tools (M7.26-M7.28)', () => {
     expect(barCountBetween(0n, 259_380n * s, bars)).toBe(4) // 4 steps, not 4,323 minutes
     expect(barCountBetween(259_380n * s, 0n, bars)).toBe(-4)
     expect(barCountBetween(60n * s, 120n * s, bars)).toBe(1)
+  })
+
+  it('keeps Friday-to-Monday wall time distinct from trading-bar count (M7.124 item 91)', () => {
+    const ns = (iso: string): bigint => BigInt(Date.parse(iso)) * 1_000_000n
+    const friday = ns('2026-11-06T16:00:00Z')
+    const monday = ns('2026-11-09T16:00:00Z')
+    const bars = [
+      friday,
+      ns('2026-11-06T16:15:00Z'),
+      ns('2026-11-06T16:30:00Z'),
+      ns('2026-11-09T15:45:00Z'),
+      monday,
+    ]
+    expect(elapsed(friday, monday).text).toBe('3d')
+    expect(barCountBetween(friday, monday, bars)).toBe(4)
+  })
+
+  it('preserves sign when range anchors are reversed (M7.124 item 95)', () => {
+    const s = 1_000_000_000n
+    const bars = [0n, 60n, 120n, 180n].map((value) => value * s)
+    expect(priceRange('125', '100')).toMatchObject({ delta: '-25', percent: '-20' })
+    expect(elapsed(180n * s, 0n)).toEqual({ negative: true, text: '-3m' })
+    expect(barCountBetween(180n * s, 0n, bars)).toBe(-3)
   })
 
   it('reports volume only for complete coverage and complete bars', () => {

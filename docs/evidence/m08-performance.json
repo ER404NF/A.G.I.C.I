@@ -1,0 +1,38 @@
+{
+  "measured_at": "2026-12-13T11:50:06+00:00",
+  "machine": "Windows 11, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "data": "10 years, 40 filings, 11 facts each",
+  "note": "API timings are in-process (TestClient): no network, no browser",
+  "results": {
+    "cached_fundamentals_api_p95_ms": {
+      "measured": 121.57,
+      "target": 200,
+      "met": true
+    },
+    "cached_filing_list_p95_ms": {
+      "measured": 12.66,
+      "target": 200,
+      "met": true
+    },
+    "statement_assembly_ms": {
+      "measured": 22.34,
+      "target": 100,
+      "met": true
+    },
+    "point_in_time_query_p95_ms": {
+      "measured": 1.25,
+      "target": 300,
+      "met": true
+    },
+    "ten_years_filing_metadata_ms": {
+      "measured": 15.96,
+      "target": 500,
+      "met": true
+    },
+    "normalization_cpu_s": {
+      "measured": 0.16,
+      "target": 5,
+      "met": true
+    }
+  }
+}

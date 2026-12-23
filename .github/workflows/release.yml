@@ -1,0 +1,254 @@
+name: Release
+
+# Builds the Windows installer, tests it, and (only when asked) prepares a DRAFT release.
+#
+#   Run workflow            -> the installer as an artifact called "installer". No release.
+#   Run workflow + tick box -> the same, plus a draft release v<version>. On main only.
+#   push of a tag v<version> -> the same as with the tick box.
+#
+# A draft is visible to the project's own people only. The owner checks it and clicks "Publish".
+"on":
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Make a draft release
+        type: boolean
+        default: false
+
+# Read-only by default; a job that needs more asks for it itself.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      release: ${{ steps.plan.outputs.release }}
+      skip: ${{ steps.plan.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Decide what to do
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_WANTED: ${{ inputs.draft_release }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' apps/api/pyproject.toml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected version '$version' in apps/api/pyproject.toml"; exit 1; }
+          release=false
+          skip=false
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            release=true
+            [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "::error::tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+          elif [[ "$DRAFT_WANTED" == "true" ]]; then
+            release=true
+            [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "::error::a draft release can only be made from main"; exit 1; }
+          fi
+          if [[ "$release" == "true" ]]; then
+            # Only published releases are visible with read access. Publishing a draft creates its tag,
+            # which starts this workflow once more: there is nothing left to do then.
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/v$version")
+            case "$status" in
+              404) ;;
+              200)
+                [[ "$GITHUB_REF_TYPE" == "tag" ]] || { echo "::error::version $version is already published; raise the version first"; exit 1; }
+                skip=true
+                echo "::notice::v$version is already published, nothing to do" ;;
+              *) echo "::error::GitHub answered $status when asked for release v$version"; exit 1 ;;
+            esac
+          fi
+          { echo "version=$version"; echo "release=$release"; echo "skip=$skip"; } >> "$GITHUB_OUTPUT"
+
+      - name: Release notes from CHANGELOG.md
+        if: steps.plan.outputs.release == 'true' && steps.plan.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: python3 packaging/release_notes.py --version "$VERSION" --out notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.release == 'true' && steps.plan.outputs.skip != 'true'
+        with:
+          name: release-notes
+          path: notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: windows-2025
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      STAGE: ${{ github.workspace }}\dist\stage
+    steps:
+      # No caches in this job: a release is built from the locked inputs only.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.0"
+          enable-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.10.0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Build the program folder
+        run: packaging\build.ps1 -Stage $env:STAGE
+
+      - name: Smoke test the program folder
+        run: packaging\smoke.ps1 -Root $env:STAGE
+
+      - name: Smoke test in another folder with a space and unusual letters
+        # On drive C:, like a real installation: PostgreSQL needs the short folder names it has.
+        run: |
+          $odd = Join-Path $env:PUBLIC ("AGICI t" + [char]0xE9 + "st " + [char]0x65E5)
+          Copy-Item -LiteralPath $env:STAGE -Destination $odd -Recurse
+          Rename-Item -LiteralPath $env:STAGE -NewName "away"  # nothing may depend on the first place
+          packaging\smoke.ps1 -Root $odd -Data (Join-Path $env:PUBLIC ("AGICI data " + [char]0x11F))
+          Remove-Item -LiteralPath $odd -Recurse -Force
+          Rename-Item -LiteralPath (Join-Path (Split-Path -Parent $env:STAGE) "away") -NewName (Split-Path -Leaf $env:STAGE)
+
+      - name: Build the installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup 6 is not on this runner image any more" }
+          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DStage=$env:STAGE" "/DOutput=$env:GITHUB_WORKSPACE\dist\installer" packaging\agici.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Install, test, update, uninstall
+        run: packaging\test-installer.ps1 -Setup "dist\installer\AGICI-Setup-$env:VERSION.exe"
+
+      - name: Checksums and size
+        run: |
+          $setup = Get-Item "dist\installer\AGICI-Setup-$env:VERSION.exe"
+          $hash = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText("$($setup.DirectoryName)\SHA256SUMS.txt", "$hash  $($setup.Name)`n")
+          "**$($setup.Name)**: $([math]::Round($setup.Length / 1MB, 1)) MB, SHA-256 ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: installer
+          path: |
+            dist/installer/AGICI-Setup-*.exe
+            dist/installer/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # Switched off until the project has a SignPath Foundation certificate: see packaging/README.md.
+  # It runs only when the repository variable SIGNPATH_ENABLED is "true".
+  sign:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.release == 'true' && vars.SIGNPATH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: signing
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Ask SignPath to sign the installer
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          # a person must approve every request
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: signed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-signed
+          path: signed/**/AGICI-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  draft:
+    needs: [prepare, build, sign]
+    # "sign" is normally skipped; it must never fail silently
+    if: >-
+      !cancelled() && needs.prepare.outputs.release == 'true' && needs.build.result == 'success' &&
+      (needs.sign.result == 'success' || needs.sign.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.sign.result == 'success' && 'installer-signed' || 'installer' }}
+          path: files
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: notes
+
+      - name: Checksums
+        run: |
+          mkdir out
+          find files -name "AGICI-Setup-$VERSION.exe" -exec mv {} out/ \;
+          cd out
+          sha256sum "AGICI-Setup-$VERSION.exe" | tee SHA256SUMS.txt
+
+      - name: Build provenance attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/AGICI-Setup-*.exe
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          title="A.G.I.C.I. $VERSION (beta)"
+          state=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          case "$state" in
+            none)
+              gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$title" \
+                --notes-file notes/notes.md out/* ;;
+            true) # an earlier run made this draft: bring it up to date
+              gh release edit "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes/notes.md
+              gh release upload "$tag" --clobber out/* ;;
+            *) echo "::error::$tag is already published and is never changed"; exit 1 ;;
+          esac
+          echo "Draft release ready: check it under Releases, then click Publish." >> "$GITHUB_STEP_SUMMARY"

@@ -24,12 +24,19 @@ SessionClassifier = Callable[[int], SessionKind]
 ADAPTER_FACTORIES: dict[str, AdapterFactory] = {}  # additions and test fakes
 
 ALPACA_CREDENTIALS = ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY")
+TIINGO_CREDENTIALS = ("TIINGO_API_KEY",)
 
 
 def _coinbase(session_classifier: SessionClassifier | None = None) -> MarketDataProvider:
     from trading_platform.marketdata.providers.coinbase_exchange import CoinbaseExchangeProvider
 
     return CoinbaseExchangeProvider()  # crypto has no sessions: nothing to classify
+
+
+def _coinbase_reason() -> str | None:
+    from trading_platform.data_sources.coinbase_gate import COINBASE_OFF, coinbase_allowed
+
+    return None if coinbase_allowed() else COINBASE_OFF
 
 
 def _alpaca_reason() -> str | None:
@@ -65,8 +72,11 @@ BUILTIN_FACTORIES: dict[str, Callable[..., MarketDataProvider]] = {
     "alpaca": _alpaca,
 }
 
-# Why a built-in adapter cannot be built right now (None = it can): keys that are not configured.
-_BUILTIN_REASONS: dict[str, Callable[[], str | None]] = {"alpaca": _alpaca_reason}
+# Why a built-in adapter cannot be built right now (None = it can): switched off, or no keys.
+_BUILTIN_REASONS: dict[str, Callable[[], str | None]] = {
+    "alpaca": _alpaca_reason,
+    "coinbase_exchange": _coinbase_reason,
+}
 
 
 def registered_ids() -> list[str]:

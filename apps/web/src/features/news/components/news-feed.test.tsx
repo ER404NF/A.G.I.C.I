@@ -2,9 +2,11 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createAppQueryClient } from '../../../app/create-app'
 import { mockApi, type ApiCall } from '../../../test/mock-api'
+import type { NewsSource } from '../../../services/news.service'
+import { newsWait } from './news-empty'
 import { NewsPage } from '../../../pages/news/news-page'
 
 function item(over: Record<string, unknown> = {}) {
@@ -284,11 +286,30 @@ describe('the filters', () => {
 })
 
 describe('empty and failing feeds', () => {
-  it('says why an empty feed is empty and what to run', async () => {
+  it('says that news is being collected and can take a few minutes', async () => {
     mockApi({ 'GET /api/v1/news': page([]), 'GET /api/v1/news/sources': SOURCES })
     renderPage()
-    expect(await screen.findByText('No news has been collected yet')).toBeTruthy()
-    expect(screen.getByText(/trading-platform news poll/)).toBeTruthy()
+    expect(await screen.findByText('News is being collected')).toBeTruthy()
+    expect(screen.getByText(/can take a few minutes/)).toBeTruthy()
+  })
+
+  it('says something else when the computer is offline', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    mockApi({ 'GET /api/v1/news': page([]), 'GET /api/v1/news/sources': SOURCES })
+    renderPage()
+    expect(await screen.findByText('This computer is offline')).toBeTruthy()
+    expect(screen.queryByText('News is being collected')).toBeNull()
+    online.mockRestore()
+  })
+
+  it('tells feeds that fail from feeds that were never read or are switched off', () => {
+    const source = (enabled: boolean, failures: number[]) =>
+      ({ enabled, feeds: failures.map((f) => ({ consecutive_failures: f })) }) as NewsSource
+    expect(newsWait([source(true, [2, 1])], true)).toBe('failing')
+    expect(newsWait([source(true, [2, 0])], true)).toBe('collecting')
+    expect(newsWait([source(false, [0])], true)).toBe('off')
+    expect(newsWait(undefined, true)).toBe('unknown')
+    expect(newsWait([source(true, [2])], false)).toBe('offline')
   })
 
   it('says a filtered feed matched nothing, not that nothing was collected', async () => {

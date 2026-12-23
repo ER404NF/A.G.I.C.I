@@ -15,6 +15,7 @@ from trading_platform.news.health import (
     SourceHealth,
     evaluate_health,
 )
+from trading_platform.news.models import SourceCursor
 from trading_platform.news.registry import NewsConfig, load_news_config
 from trading_platform.news.scheduler import FeedPlan, is_due, order_plans, plans
 
@@ -43,11 +44,13 @@ def test_the_shipped_config_is_valid_and_every_payload_policy_has_its_basis() ->
             assert source.terms_note and len(source.terms_note) > 20
         for feed in source.feeds:
             assert feed.url.startswith("https://") and feed.poll_interval_seconds >= 60
-    assert config.allowed_hosts() == {
-        "www.federalreserve.gov",
-        "www.ecb.europa.eu",
-        "www.bls.gov",
+    # only what its own terms clearly allow is polled (docs/release/data-source-terms.md)
+    assert {s.source_id for s in config.enabled_sources()} == {
+        "fed_press",
+        "fed_speeches",
+        "ecb_press",
     }
+    assert config.allowed_hosts() == {"www.federalreserve.gov", "www.ecb.europa.eu"}
     assert "@" not in config.user_agent  # no personal contact address is sent to anyone
 
 
@@ -240,3 +243,10 @@ class TestScheduling:
             "stats",
             "paper",
         ]
+
+
+def test_an_attempt_dated_in_the_future_does_not_silence_a_feed() -> None:
+    [plan] = plans(NewsConfig.model_validate(config_with()))
+    now = datetime(2026, 9, 18, 12, 0, tzinfo=UTC)
+    cursor = SourceCursor(last_attempt_at=now + timedelta(days=365))
+    assert is_due(plan, cursor, now)

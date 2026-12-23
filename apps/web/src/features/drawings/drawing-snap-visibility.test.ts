@@ -38,7 +38,7 @@ describe('magnet snapping (M7.43-M7.49)', () => {
     })
   })
 
-  it('STRONG snaps to the closest OHLC point however far away, with exact canonical values', () => {
+  it('STRONG selects each exact OHLC candidate and snaps however far away', () => {
     const result = snap({ x: 300, y: 32 }, bar, ohlc, mouse)
     expect(result).toMatchObject({
       snapped: true,
@@ -48,6 +48,8 @@ describe('magnet snapping (M7.43-M7.49)', () => {
     })
     expect(snap({ x: 100, y: 21 }, bar, ohlc, mouse).source).toBe('OHLC_HIGH')
     expect(snap({ x: 100, y: 48 }, bar, ohlc, mouse).source).toBe('OHLC_LOW')
+    expect(snap({ x: 100, y: 39 }, bar, ohlc, mouse).source).toBe('OHLC_OPEN')
+    expect(snap({ x: 100, y: 31 }, bar, ohlc, mouse).source).toBe('OHLC_CLOSE')
   })
 
   it('has no snap when there is no eligible bar', () => {

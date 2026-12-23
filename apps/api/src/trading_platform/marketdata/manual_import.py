@@ -151,7 +151,9 @@ def parse_rows(
 
     try:
         zone = ZoneInfo(manifest.timezone)
-    except (ZoneInfoNotFoundError, ValueError) as exc:
+    except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
+        # OSError: on Windows an over-long name fails to open as a path (Errno 22) rather than
+        # raising ZoneInfoNotFoundError, and it is still just "not a zone name" to the importer.
         raise ImportRefused([f"the timezone {manifest.timezone!r} is not a known zone"]) from exc
     adjustment = ADJUSTMENTS.get(manifest.adjustment)
     if adjustment is None:

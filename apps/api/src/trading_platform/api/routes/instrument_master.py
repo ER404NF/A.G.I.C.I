@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from trading_platform.api.dependencies import get_db
 from trading_platform.auth.dependencies import require_owner
 from trading_platform.core.config import Settings, get_settings
+from trading_platform.data_sources.coinbase_gate import coinbase_allowed, lists_allowed
 from trading_platform.db.models.user import User
 from trading_platform.instruments.config import load_instrument_master_config
 from trading_platform.instruments.source_health import list_source_health
@@ -61,6 +62,10 @@ async def source_health(
     entries = await list_source_health(session, config, now=datetime.now(UTC))
     items: list[SourceHealthOut] = []
     for entry in entries:
+        if entry["source_id"] == "coinbase_public_products" and not coinbase_allowed():
+            continue  # switched off for its terms: never checked, so not listed as "never synced"
+        if entry["source_id"] in config.sources and not lists_allowed():
+            continue
         automatic = config.sources.get(entry["source_id"])
         manual = config.manual_sources.get(entry["source_id"])
         described = automatic or manual

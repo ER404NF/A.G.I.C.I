@@ -206,7 +206,7 @@ export function MacroReleases(): JSX.Element {
         <EmptyState
           icon={<ChartLine aria-hidden="true" className="h-10 w-10" />}
           title="No macro values are recorded"
-          description="Values appear once someone records them with “trading-platform news macro add”. Nothing is fetched or estimated."
+          description="This version does not collect economic figures by itself. Nothing is estimated."
         />
       )}
       {key !== null && (

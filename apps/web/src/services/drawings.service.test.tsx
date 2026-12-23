@@ -77,6 +77,47 @@ describe('useDrawings (M7.83-M7.89)', () => {
     expect(new URL(calls[0]!.request.url).searchParams.get('instrument_id')).toBe(INSTRUMENT)
   })
 
+  it('requests one chart view and rejects drawings owned by another layout or chart', async () => {
+    const calls = mockApi({
+      'GET /api/v1/drawings': {
+        status: 200,
+        body: {
+          drawings: [
+            dto('global'),
+            dto('layout', { scope: 'LAYOUT_SYMBOL', layout_id: 'layout-1' }),
+            dto('other-layout', { scope: 'LAYOUT_SYMBOL', layout_id: 'layout-2' }),
+            dto('chart', {
+              scope: 'CHART',
+              layout_id: 'layout-1',
+              chart_slot_id: 'slot-1',
+            }),
+            dto('other-chart', {
+              scope: 'CHART',
+              layout_id: 'layout-1',
+              chart_slot_id: 'slot-2',
+            }),
+            dto('other-instrument', {
+              instrument_id: '22222222-2222-4222-8222-222222222222',
+            }),
+          ],
+        },
+      },
+    })
+    const { result } = renderHook(() => useDrawings(INSTRUMENT, 'layout-1', 'slot-1'), {
+      wrapper: wrapper(),
+    })
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    expect(result.current.drawings.map((entry) => entry.drawing.id)).toEqual([
+      'global',
+      'layout',
+      'chart',
+    ])
+    const params = new URL(calls[0]!.request.url).searchParams
+    expect(params.get('instrument_id')).toBe(INSTRUMENT)
+    expect(params.get('layout_id')).toBe('layout-1')
+    expect(params.get('chart_slot_id')).toBe('slot-1')
+  })
+
   it('create posts market coordinates only and adds the saved drawing to the list', async () => {
     const calls = mockApi({
       'GET /api/v1/drawings': { status: 200, body: { drawings: [] } },
@@ -139,6 +180,39 @@ describe('useDrawings (M7.83-M7.89)', () => {
     expect(result.current.drawings[0]!.drawing).toMatchObject({ locked: true, version: 5 })
     const patch = calls.find((c) => c.method === 'PATCH')!
     expect(await patch.request.clone().json()).toEqual({ expected_version: 4, locked: true })
+  })
+
+  it('updates Fibonacci geometry options without mixing them into presentation style', async () => {
+    const options = { levels: [{ ratio: '-0.5', visible: true }] }
+    const calls = mockApi({
+      'GET /api/v1/drawings': {
+        status: 200,
+        body: { drawings: [dto('a', { drawing_type: 'FIB_RETRACEMENT', version: 4 })] },
+      },
+      'PATCH /api/v1/drawings/a': {
+        status: 200,
+        body: dto('a', {
+          drawing_type: 'FIB_RETRACEMENT',
+          version: 5,
+          geometry_options: options,
+        }),
+      },
+    })
+    const { result } = renderHook(() => useDrawings(INSTRUMENT), { wrapper: wrapper() })
+    await waitFor(() => expect(result.current.drawings).toHaveLength(1))
+    await act(async () => {
+      expect(await result.current.update('a', { geometryOptions: options })).not.toBeNull()
+    })
+    expect(result.current.drawings[0]!.geometryOptions).toEqual(options)
+    expect(
+      await calls
+        .find((call) => call.method === 'PATCH')!
+        .request.clone()
+        .json(),
+    ).toEqual({
+      expected_version: 4,
+      geometry_options: options,
+    })
   })
 
   it('withChanges predicts the post-save version (M7.87): a cross-tab echo race, found live', () => {
@@ -317,6 +391,33 @@ describe('useDrawings: cross-tab sync reactions (M7.87)', () => {
     })
     await waitFor(() =>
       expect(result.current.drawings[0]!.drawing).toMatchObject({ version: 3, locked: true }),
+    )
+  })
+
+  it('propagates a global drawing but removes a drawing moved to another layout', async () => {
+    mockApi({
+      'GET /api/v1/drawings': {
+        status: 200,
+        body: {
+          drawings: [dto('moving', { scope: 'LAYOUT_SYMBOL', layout_id: 'layout-1' })],
+        },
+      },
+      'GET /api/v1/drawings/global': { status: 200, body: dto('global') },
+      'GET /api/v1/drawings/moving': {
+        status: 200,
+        body: dto('moving', { scope: 'LAYOUT_SYMBOL', layout_id: 'layout-2', version: 2 }),
+      },
+    })
+    const { result } = renderHook(() => useDrawings(INSTRUMENT, 'layout-1'), {
+      wrapper: wrapper(),
+    })
+    await waitFor(() => expect(result.current.drawings).toHaveLength(1))
+    await act(async () => {
+      await result.current.refetchOne('global')
+      await result.current.refetchOne('moving')
+    })
+    await waitFor(() =>
+      expect(result.current.drawings.map((entry) => entry.drawing.id)).toEqual(['global']),
     )
   })
 

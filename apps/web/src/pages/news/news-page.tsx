@@ -4,6 +4,7 @@ import { EventsFeed } from '../../features/events/components/events-feed'
 import { MacroReleases } from '../../features/news/components/macro-releases'
 import { NewsFeed } from '../../features/news/components/news-feed'
 import { ScheduledEvents } from '../../features/news/components/scheduled-events'
+import { StorageSetting } from '../../features/news/components/storage-setting'
 import { SourcesPanel } from '../../features/news/components/sources-panel'
 import { usePageTitle } from '../../hooks/use-page-title'
 
@@ -23,6 +24,7 @@ export function NewsPage(): JSX.Element {
             ['scheduled', 'Scheduled'],
             ['macro', 'Macro'],
             ['sources', 'Sources'],
+            ['storage', 'Storage'],
           ].map(([value, label]) => (
             <Tabs.Trigger
               key={value}
@@ -47,6 +49,9 @@ export function NewsPage(): JSX.Element {
         </Tabs.Content>
         <Tabs.Content value="sources">
           <SourcesPanel />
+        </Tabs.Content>
+        <Tabs.Content value="storage">
+          <StorageSetting />
         </Tabs.Content>
       </Tabs.Root>
     </div>

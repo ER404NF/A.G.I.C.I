@@ -4,6 +4,7 @@
 import type { MarketBarsResult, ChartFreshness } from '../../../services/market-data.service'
 import {
   chartDataStatus,
+  providerNotice,
   freshnessBadge,
   providerLabel,
   sourceDetails,
@@ -85,6 +86,7 @@ export function chartBanner(input: StatusInputs): ChartDataStatus | null {
   // a request that failed has no answer to describe: the source did not respond
   if (input.result === null && !input.failed) return null
   const answer = input.result
+  if (!input.failed && answer?.notice) return providerNotice(answer.notice, input.barCount)
   const status = chartDataStatus({
     hasSource: answer === null || answer.source !== null,
     unavailableReason: answer?.unavailableReason ?? null,

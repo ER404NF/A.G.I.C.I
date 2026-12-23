@@ -33,6 +33,7 @@ describe('formatLegendValue (M6.260)', () => {
     expect(formatLegendValue(0.123456)).toBe('0.1235')
     expect(formatLegendValue(-0.5)).toBe('-0.5000')
     expect(formatLegendValue(0)).toBe('0.00')
+    expect(formatLegendValue(1.06767, 5)).toBe('1.06767') // on the price scale of a currency pair
   })
 })
 

@@ -36,7 +36,7 @@ import contextlib
 import logging
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -52,6 +52,7 @@ from trading_platform.marketdata.live_service import LiveMarketService
 from trading_platform.marketdata.live_sink import LiveMarketSink, StreamSource
 from trading_platform.marketdata.livebars import SessionClassifier, unknown_session
 from trading_platform.marketdata.parquet_store import HistoricalBarStore
+from trading_platform.marketdata.session_memory import SESSION_MEMORY
 from trading_platform.marketdata.subscriptions import StreamPriority, SubscriptionBudget
 
 if TYPE_CHECKING:
@@ -98,6 +99,7 @@ class StreamDefinition:
     # The session of a bar built here. Without a calendar a bar is UNKNOWN, and the bars endpoint
     # leaves UNKNOWN out of every session view; a venue that never closes says so.
     session_of: SessionClassifier = unknown_session
+    build_bars_from_quotes: bool = False  # a market with quotes and no trades (forex)
     # LiveManager keyword arguments (backoff, liveness window, sleep): tests shorten them; the
     # defaults of the manager are what production uses
     manager_options: dict[str, Any] = field(default_factory=dict)
@@ -240,6 +242,7 @@ class ProviderStream:
             streamed_instruments=self._streamed_instruments,
             build_bars_from_trades=d.build_bars_from_trades,
             session_of=d.session_of,
+            build_bars_from_quotes=d.build_bars_from_quotes,
         )
         manager = LiveManager(
             transport_factory=d.transport_factory,
@@ -441,7 +444,9 @@ class LiveMarketRuntime:
         clock_ns: Callable[[], int] = time.time_ns,
         timings: RuntimeTimings = RuntimeTimings(),  # noqa: B008 - frozen, shared on purpose
         gap_scanner: GapRepairScanner | None = None,
+        on_start: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
+        self._on_start = on_start
         self._gap_scanner = gap_scanner
         if gap_scanner is not None:
             gap_scanner.bind_demand(self.has_demand)
@@ -500,11 +505,24 @@ class LiveMarketRuntime:
                 continue
             self.owner, self.lease_lost = True, False
             try:
+                await self._run_on_start()
                 await self._own_the_streams()
             finally:
                 self.owner = False
                 await self._lease.release()
         self.owner = False
+        SESSION_MEMORY.clear()  # prices that may not be kept end with the app
+
+    async def _run_on_start(self) -> None:
+        """Once per process, as the owner. A failure is logged and tried at the next start."""
+
+        step, self._on_start = self._on_start, None
+        if step is None:
+            return
+        try:
+            await step()
+        except Exception:  # noqa: BLE001 - live prices do not depend on it
+            logger.exception("live runtime: the start-up step failed")
 
     async def _own_the_streams(self) -> None:
         halt = asyncio.Event()

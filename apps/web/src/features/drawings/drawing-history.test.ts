@@ -8,6 +8,7 @@ import {
   deleteCommand,
   DrawingHistory,
   editCommand,
+  fibLevelCommand,
   MAX_UNDO,
   pasteFromClipboard,
   renderOrder,
@@ -81,6 +82,40 @@ describe('commands and history (M7.72-M7.74)', () => {
     expect(history.invalidate('a')).toBe(2)
     expect(history.undoDepth).toBe(0)
     expect(history.redoDepth).toBe(1) // the untouched b command survives
+  })
+
+  it('remaps every undo and redo entry when a recreated drawing receives a new server id', () => {
+    const history = new DrawingHistory()
+    const old = make('old')
+    const moved = { ...old, version: 4, anchors: [{ ...old.anchors[0]!, price: '12' }] }
+    history.push(createCommand(old))
+    history.push(editCommand('MOVE', old, moved))
+    history.undo([moved]) // MOVE is now on redo, CREATE remains on undo
+
+    history.remapId('old', 'new')
+
+    const undoCreate = history.undo([{ ...old, id: 'new' }])!
+    expect(undoCreate.command.changes[0]).toMatchObject({ id: 'new', before: null })
+    const redoCreate = history.redo(undoCreate.list)!
+    expect(redoCreate.command.changes[0]?.after?.id).toBe('new')
+    const redoMove = history.redo(redoCreate.list)!
+    expect(redoMove.command.changes[0]).toMatchObject({ id: 'new' })
+    expect(redoMove.command.changes[0]?.before?.id).toBe('new')
+    expect(redoMove.command.changes[0]?.after?.id).toBe('new')
+  })
+
+  it('keeps the exact before and after Fibonacci options in one command', () => {
+    const drawing = make('fib', 0, { tool: 'FIB_RETRACEMENT' })
+    const before = { levels: [{ ratio: '0.618', visible: true }] }
+    const after = { levels: [{ ratio: '-0.5', visible: false }] }
+    const command = fibLevelCommand(drawing, { ...drawing, version: 4 }, before, after)
+    expect(command.kind).toBe('FIB_LEVEL_CHANGE')
+    expect(command.changes).toHaveLength(1)
+    expect(command.changes[0]).toMatchObject({
+      id: 'fib',
+      beforeGeometryOptions: before,
+      afterGeometryOptions: after,
+    })
   })
 })
 

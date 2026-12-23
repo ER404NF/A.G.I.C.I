@@ -9,6 +9,8 @@ const apiTarget = process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Said out loud, not left to the default: a source map would publish paths of the build computer.
+  build: { sourcemap: false },
   server: {
     host: '127.0.0.1',
     port: 5173,

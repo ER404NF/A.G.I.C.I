@@ -306,6 +306,57 @@ export interface HitCandidate {
   geometry: Geometry
 }
 
+// M7.109: a cheap screen-space coarse bound built once for a painted frame. It is deliberately a
+// superset of the exact hit area: false positives continue to `hitTest`; false negatives are never
+// allowed. Touch uses the widest tolerance, so one index safely serves mouse, pen and touch.
+export function hitBounds(
+  geometry: Geometry,
+  pane: Rect,
+  pointer: PointerKind = 'touch',
+): Rect | null {
+  let visible: Rect | null
+  switch (geometry.kind) {
+    case 'SEGMENT':
+    case 'RAY': {
+      const clipped =
+        geometry.kind === 'SEGMENT'
+          ? clipSegment(geometry.a, geometry.b, pane)
+          : clipRay(geometry.a, geometry.b, pane)
+      visible = clipped === null ? null : normalizeRect(clipped[0], clipped[1])
+      break
+    }
+    case 'HLINE': {
+      const clipped = clipHorizontal(geometry.y, pane)
+      visible = clipped === null ? null : normalizeRect(clipped[0], clipped[1])
+      break
+    }
+    case 'VLINE': {
+      const clipped = clipVertical(geometry.x, pane)
+      visible = clipped === null ? null : normalizeRect(clipped[0], clipped[1])
+      break
+    }
+    case 'HRAY': {
+      const clipped = clipHorizontalRay(geometry.origin, pane)
+      visible = clipped === null ? null : normalizeRect(clipped[0], clipped[1])
+      break
+    }
+    case 'RECT':
+      visible = intersectRects(normalizeRect(geometry.a, geometry.b), pane)
+      break
+    case 'TEXT':
+      visible = intersectRects(geometry.box, pane)
+      break
+  }
+  if (visible === null) return null
+  const padding = geometry.kind === 'TEXT' ? TEXT_HIT_PADDING_PX : tolerancePx(pointer)
+  return {
+    left: visible.left - padding,
+    top: visible.top - padding,
+    right: visible.right + padding,
+    bottom: visible.bottom + padding,
+  }
+}
+
 // M7.78, M7.120 #25-26: topmost first (highest z-index wins; ties: later in the list is on top);
 // hidden drawings are neither drawn nor hit.
 export function topmostHit(

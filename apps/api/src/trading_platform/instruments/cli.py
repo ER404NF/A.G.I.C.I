@@ -134,13 +134,18 @@ def _user_agents() -> dict[str, str]:
 
 
 def _cmd_refresh(args: argparse.Namespace) -> int:
+    from trading_platform.data_sources.coinbase_gate import coinbase_allowed
     from trading_platform.data_sources.directory_fetch import HttpDirectoryFetcher
     from trading_platform.instruments.master_service import DEFAULT_SOURCE_ORDER, refresh_sources
     from trading_platform.instruments.sources.base import SnapshotStore
     from trading_platform.marketdata.providers.policy import DeploymentMode
 
     settings, config = _load_config()
-    source_ids = list(DEFAULT_SOURCE_ORDER) if args.all else [args.source]
+    source_ids = (
+        [s for s in DEFAULT_SOURCE_ORDER if s != "coinbase_public_products" or coinbase_allowed()]
+        if args.all
+        else [args.source]
+    )
     now = datetime.now(UTC)
 
     async def work(factory: async_sessionmaker[AsyncSession]) -> Any:

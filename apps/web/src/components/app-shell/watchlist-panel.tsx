@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { instrumentPath, ROUTES } from '../../router/routes'
 import { useHomeSavedState } from '../../services/saved.service'
 import { Skeleton } from '../ui/skeleton'
+import { MarketNotes } from './market-notes'
 
 // The watchlist list itself (M2.28), shared by the docked <aside> and the
 // mobile drawer so both show identical content. M2 renders fixture identity
@@ -85,6 +86,7 @@ export function WatchlistPanel({ footer }: { footer: ReactNode }): JSX.Element {
             View all {saved.totalGroups} watchlists
           </Link>
         )}
+        <MarketNotes />
       </div>
 
       <div className="border-t border-tp-line p-3">{footer}</div>

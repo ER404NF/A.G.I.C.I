@@ -37,6 +37,9 @@ from trading_platform.marketdata.providers import retry
 from trading_platform.marketdata.providers.contracts import BarFetchRequest, BarFetchResult
 from trading_platform.marketdata.providers.errors import ProviderError, ProviderErrorCategory
 
+# the repair logic is shown with the adapters of a checkout that has Coinbase switched on
+pytestmark = pytest.mark.usefixtures("coinbase_on")
+
 
 class _Captured(Exception):
     def __init__(self, work: Any) -> None:

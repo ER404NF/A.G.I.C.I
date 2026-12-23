@@ -50,7 +50,7 @@ export function SearchField({
   size = 'header',
   onNavigate,
   onSelect,
-  placeholder = 'Search stocks, ETFs, FX, crypto…',
+  placeholder = 'Search currency pairs…',
 }: SearchFieldProps): JSX.Element {
   const navigate = useNavigate()
   const listboxId = useId()

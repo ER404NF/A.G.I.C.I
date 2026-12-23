@@ -108,6 +108,25 @@ async def test_the_result_carries_reproducibility_and_lineage_metadata() -> None
     assert series.quality.gap_quality == "CLEAN"
 
 
+@pytest.mark.parametrize("mode", ["SPLIT_ADJUSTED", "DIVIDEND_ADJUSTED", "NONSENSE", ""])
+async def test_a_non_raw_adjustment_mode_is_refused_not_stamped_on_raw_numbers(mode: str) -> None:
+    """The bars are always RAW, so a result must never claim another lineage (M6 traceability)."""
+
+    fake = FakeBars(market_bars(100))
+    with pytest.raises(IndicatorRequestError) as raised:
+        await IndicatorService(fake).calculate(
+            INSTRUMENT,
+            timeframe_seconds=60,
+            requests=[request("sma")],
+            start_ns=T0 + 50 * MIN,
+            end_ns=T0 + 100 * MIN,
+            session_policy=SessionPolicy.ALL_PROVIDER,
+            adjustment_mode=mode,
+        )
+    assert [e.field for e in raised.value.errors] == ["adjustment_mode"]
+    assert fake.calls == []  # refused before any bar was read
+
+
 async def test_the_input_digest_changes_when_a_bar_is_revised() -> None:
     bars = market_bars(100)
     one = await calculate(FakeBars(bars), [request("sma")], 50, 100)

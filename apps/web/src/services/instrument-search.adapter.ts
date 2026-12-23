@@ -52,7 +52,11 @@ export const apiInstrumentSearchAdapter: InstrumentSearchAdapter = {
 // Human-readable subtitle: "Apple Inc. · EQUITY COMMON · XNAS". An unknown or
 // inactive status is stated, never hidden (M3.12.7).
 export function describeResult(result: InstrumentSearchResult): string {
-  const parts = [result.displayName, result.instrumentType.replaceAll('_', ' ').toLowerCase()]
+  const type =
+    result.instrumentType === 'FX_SPOT_PAIR'
+      ? 'currency pair'
+      : result.instrumentType.replaceAll('_', ' ').toLowerCase()
+  const parts = [result.displayName, type]
   if (result.marketMic) parts.push(result.marketMic)
   return parts.join(' · ')
 }

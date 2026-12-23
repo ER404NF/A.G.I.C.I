@@ -118,6 +118,13 @@ def coarse_client_key(ip: str | None) -> str:
     return str(ipaddress.ip_network(f"{address}/{prefix}", strict=False))
 
 
+def login_rate_keys(email: str, ip: str | None) -> tuple[str, str]:
+    """The two counters of failed sign-ins: this account from here, and anything from here."""
+
+    coarse = coarse_client_key(ip)
+    return f"login:acct:{email}|{coarse}", f"login:client:{coarse}"
+
+
 class AuthService:
     def __init__(
         self,
@@ -178,15 +185,11 @@ class AuthService:
             )
         )
 
-    def _rate_keys(self, email: str, client: ClientInfo) -> tuple[str, str]:
-        coarse = coarse_client_key(client.ip)
-        return f"login:acct:{email}|{coarse}", f"login:client:{coarse}"
-
     # -- login -----------------------------------------------------------
 
     async def login(self, *, email: str, password: str, client: ClientInfo) -> LoginResult:
         normalized = normalize_email(email)
-        account_key, client_key = self._rate_keys(normalized, client)
+        account_key, client_key = login_rate_keys(normalized, client.ip)
 
         account_gate = await self._limiter.peek(account_key, self._account_rule)
         client_gate = await self._limiter.peek(client_key, self._client_rule)

@@ -13,7 +13,11 @@ import re
 from pathlib import Path
 
 from trading_platform.api.routes.drawings import DrawingCreate, DrawingPatch
-from trading_platform.drawings.validation import MAX_TEXT_CHARS
+from trading_platform.drawings.validation import (
+    MAX_COLOR_TOKEN_CHARS,
+    MAX_LEVEL_LABEL_CHARS,
+    MAX_TEXT_CHARS,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 WEB = REPO / "apps" / "web" / "src" / "features" / "drawings"
@@ -34,6 +38,18 @@ def test_the_editor_input_uses_the_shared_constant_not_a_number_of_its_own() -> 
     layer = (WEB / "components" / "drawing-layer.tsx").read_text(encoding="utf-8")
     assert "maxLength={MAX_TEXT_CHARS}" in layer
     assert not re.search(r"maxLength=\{\d+\}", layer), "a literal maxLength would drift again"
+
+
+def test_the_fibonacci_level_limits_equal_the_servers() -> None:
+    source = (WEB / "drawing-fib.ts").read_text(encoding="utf-8")
+    layer = (WEB / "components" / "drawing-layer.tsx").read_text(encoding="utf-8")
+    for name, limit in (
+        ("MAX_LEVEL_LABEL_CHARS", MAX_LEVEL_LABEL_CHARS),
+        ("MAX_COLOR_TOKEN_CHARS", MAX_COLOR_TOKEN_CHARS),
+    ):
+        match = re.search(rf"export const {name} = (\d+)", source)
+        assert match and int(match.group(1)) == limit, name
+        assert f"maxLength={{{name}}}" in layer, name
 
 
 def test_the_committed_openapi_contract_carries_the_same_limit() -> None:

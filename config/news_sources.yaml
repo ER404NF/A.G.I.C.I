@@ -7,6 +7,9 @@
 # copyright_policy (ADR-0032): METADATA_ONLY keeps hashes, URLs and snippets only; STORE_PAYLOAD also
 # keeps the fetched bytes and REQUIRES a terms_note saying why that is allowed.
 #
+# Which sources are ON is decided by their published terms: docs/release/data-source-terms.md. The
+# installed app polls every source here that is not ``enabled: false``, for every user.
+#
 # Not configured, on purpose: the SEC feeds (the SEC requires a declared contact address in the
 # User-Agent, and that decision is the owner's), KAP (no public developer API is established, M9.7)
 # and GDELT (discovery only, not an authority, M9.8). They are not stubbed with guessed URLs.
@@ -42,14 +45,20 @@ sources:
   - source_id: ecb_press
     display_name: European Central Bank press releases and statistical press releases
     authority_class: PRIMARY_CENTRAL_BANK
-    copyright_policy: METADATA_ONLY  # the ECB's reuse terms have not been reviewed for this project
+    # The ECB allows free reuse when it is quoted accurately and named as the source (disclaimer
+    # read 2026-12-23). Headlines, links and snippets are all the app needs, so no bytes are kept.
+    copyright_policy: METADATA_ONLY
     feeds:
       - url: https://www.ecb.europa.eu/rss/press.html
         poll_interval_seconds: 600
       - url: https://www.ecb.europa.eu/rss/statpress.html
         poll_interval_seconds: 1800
 
+  # OFF: the content is public domain, but the BLS reserves the right to block robots that do not say
+  # how to contact their owner (https://www.bls.gov/bls/pss.htm, read 2026-12-23), and the User-Agent
+  # above names no contact. Turn it on once the owner has chosen a contact address to publish.
   - source_id: bls_releases
+    enabled: false
     display_name: US Bureau of Labor Statistics releases
     authority_class: PRIMARY_STATISTICS
     copyright_policy: STORE_PAYLOAD

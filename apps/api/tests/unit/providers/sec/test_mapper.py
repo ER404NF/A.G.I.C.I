@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -25,6 +25,25 @@ def test_map_filing_produces_a_valid_canonical_filing() -> None:
     assert canonical.instrument_id == "US:SEC:0000320193"
     assert canonical.source == "sec_edgar"
     assert canonical.document_url.endswith("aapl-20260630.htm")
+
+
+@pytest.mark.parametrize("report_date", [None, ""])
+def test_map_filing_without_a_report_date_uses_the_filed_date_never_today(
+    report_date: str | None,
+) -> None:
+    """The same filing must map to the same period_end whatever day it is ingested on."""
+    filing = RecentFiling(
+        accession_number="0000320193-26-000011",
+        filing_date="2026-08-01",
+        report_date=report_date,
+        accepted_at=None,
+        form_type="8-K",
+        primary_document="aapl-8k.htm",
+    )
+    canonical = map_filing(
+        cik=320193, filing=filing, observed_at=datetime(2026, 8, 1, 16, 30, 5, tzinfo=UTC)
+    )
+    assert canonical.period_end == date(2026, 8, 1)
 
 
 def test_map_filing_rejects_observation_before_filing_time() -> None:

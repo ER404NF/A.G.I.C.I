@@ -202,6 +202,13 @@ class IndicatorService:
     ) -> IndicatorBundle:
         if not start_ns < end_ns:
             raise ValueError("start must be before end")
+        if adjustment_mode != "RAW":
+            # M4 hands indicators RAW bars only. Stamping another mode on numbers computed from RAW
+            # bars (it goes into the spec hash) would make the result claim a lineage it does not
+            # have, which M6's "every result can be traced" rule forbids.
+            raise IndicatorRequestError(
+                [FieldError("*", "adjustment_mode", "indicators are calculated from RAW bars only")]
+            )
         specs = [
             IndicatorSpec(
                 s.indicator_id,

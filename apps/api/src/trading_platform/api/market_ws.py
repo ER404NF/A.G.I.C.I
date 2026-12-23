@@ -64,8 +64,9 @@ from trading_platform.indicators.live import (
 )
 from trading_platform.marketdata.bus import MarketDataBus, ProtocolError, heartbeat_envelope
 from trading_platform.marketdata.enums import SessionPolicy
-from trading_platform.marketdata.providers.policy import DeploymentMode, SourcePolicy
-from trading_platform.marketdata.providers.resolver import MarketDataResolver, ResolverConfig
+from trading_platform.marketdata.providers.policy import DeploymentMode
+from trading_platform.marketdata.providers.resolver import MarketDataResolver
+from trading_platform.marketdata.service_wiring import resolver_config, source_policy
 from trading_platform.marketdata.ws_resolver import (
     InstrumentSnapshot,
     PrefetchedResolver,
@@ -171,12 +172,12 @@ def get_instrument_loader() -> InstrumentLoader:
     return _default_loader
 
 
-def _resolver_for(snapshots: dict[uuid.UUID, InstrumentSnapshot]) -> PrefetchedResolver:
-    policy = SourcePolicy()
-    configured = all(provider_credentials_present(ALPACA_CREDENTIALS).values())
+def resolver_for(snapshots: dict[uuid.UUID, InstrumentSnapshot]) -> PrefetchedResolver:
+    keyed = resolver_config(provider_credentials_present)
+    policy = source_policy(keyed)
     return PrefetchedResolver(
         snapshots,
-        MarketDataResolver(policy, ResolverConfig(alpaca_configured=configured)),
+        MarketDataResolver(policy, keyed),
         deployment_mode=DeploymentMode.LOCAL_PERSONAL,
         policy=policy,
     )
@@ -320,7 +321,7 @@ async def market_data_socket(
                 await send(bus.unsubscribe(client_id, message))
                 return
             snapshots = await loader(websocket, [instrument_id for instrument_id, _ in entries])
-            await send(bus.subscribe(client_id, message, resolver=_resolver_for(snapshots)))
+            await send(bus.subscribe(client_id, message, resolver=resolver_for(snapshots)))
         except ProtocolError as exc:
             await send(_error("BAD_REQUEST", str(exc), message.get("request_id")))
 

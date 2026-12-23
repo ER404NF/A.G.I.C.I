@@ -34,7 +34,9 @@ echo "==> ruff format --check"
 uv run ruff format --check .
 
 echo "==> mypy"
-uv run mypy src
+uv run mypy src/trading_platform
+# The launcher runs only on Windows, so it is checked with the Windows types.
+uv run mypy --platform win32 src/agici_desktop
 
 echo "==> pytest"
 uv run pytest -q

@@ -55,6 +55,10 @@ uv run ruff check .
 uv run uvicorn trading_platform.main:create_app --factory --reload
 ```
 
+On Windows keep `--reload`: without it plain `uvicorn` uses an event loop the database driver
+cannot run on, and `/health/ready` reports the database as `error`. To run without reloading, use
+`uv run trading-platform api` instead.
+
 Then, in another terminal:
 
 ```bash

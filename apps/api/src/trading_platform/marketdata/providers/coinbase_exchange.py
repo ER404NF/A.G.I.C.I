@@ -28,6 +28,7 @@ from typing import Any
 
 import httpx
 
+from trading_platform.data_sources.coinbase_gate import refuse_coinbase
 from trading_platform.data_sources.metrics import (
     DEFAULT_METRICS,
     DataMetrics,
@@ -112,6 +113,8 @@ class CoinbaseExchangeProvider:
         metrics: DataMetrics | None = None,
     ) -> None:
         self._metrics = metrics if metrics is not None else DEFAULT_METRICS
+        if client is None:
+            refuse_coinbase(BASE_URL)
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(
             base_url=BASE_URL,

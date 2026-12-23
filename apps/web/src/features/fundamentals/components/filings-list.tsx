@@ -20,6 +20,18 @@ function FilingRow({ filing }: { filing: FilingSummary }): JSX.Element {
         {filing.form_type}
         {filing.is_amendment && <span className="ml-1 text-xs text-tp-muted">amendment</span>}
         {!filing.in_v1_scope && <span className="ml-1 text-xs text-tp-muted">out of scope</span>}
+        {/* M8.47: never let a consolidated and an unconsolidated report look alike */}
+        {filing.consolidation_scope && filing.consolidation_scope !== 'UNKNOWN' && (
+          <span className="ml-1 text-xs text-tp-muted">
+            {filing.consolidation_scope.toLowerCase()}
+          </span>
+        )}
+        {filing.languages.length > 0 && (
+          <span className="ml-1 text-xs uppercase text-tp-muted">
+            <span className="sr-only">languages: </span>
+            {filing.languages.join(' / ')}
+          </span>
+        )}
       </th>
       <td className="tp-data px-2 py-1">{filing.filed_date}</td>
       <td className="tp-data px-2 py-1">{formatInstant(filing.accepted_at)}</td>
@@ -119,8 +131,8 @@ export function FilingsList({ issuerId }: { issuerId: string }): JSX.Element {
       {query.data &&
         (query.data.filings.length === 0 ? (
           <p className="text-sm text-tp-text-2">
-            No filings match. Filings appear once this company&apos;s SEC submissions have been
-            loaded.
+            No filings match. Company filings are not collected in this version, so the list stays
+            empty for most companies.
           </p>
         ) : (
           <>

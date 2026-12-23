@@ -69,7 +69,7 @@ async def _seed_instruments(factory: Factory) -> None:
 
 
 def _service(session, root: Path, *, alpaca: bool = True, **enabled: bool):  # type: ignore[no-untyped-def]
-    policy = SourcePolicy(enabled_overrides=enabled)
+    policy = SourcePolicy(enabled_overrides={"coinbase_exchange": True} | (enabled or {}))
     resolver = MarketDataResolver(policy, ResolverConfig(alpaca_configured=alpaca))
     return MarketDataQueryService(
         session,

@@ -27,14 +27,18 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('parsePreferences', () => {
-  it('defaults to dark / comfortable / sidebar closed (M2.5)', () => {
+  it('defaults to paper / comfortable / sidebar closed', () => {
     expect(DEFAULT_PREFERENCES).toEqual({
       version: 1,
-      theme: 'dark',
+      theme: 'paper',
       density: 'comfortable',
       desktopSidebarOpen: false,
       aiPanelWidth: 420,
     })
+  })
+
+  it('accepts the paper theme', () => {
+    expect(parsePreferences({ version: 1, theme: 'paper' }).theme).toBe('paper')
   })
 
   it('accepts a valid blob', () => {
@@ -62,7 +66,7 @@ describe('parsePreferences', () => {
       }),
     ).toEqual({
       version: 1,
-      theme: 'dark',
+      theme: 'paper',
       density: 'compact',
       desktopSidebarOpen: false,
       aiPanelWidth: 420,

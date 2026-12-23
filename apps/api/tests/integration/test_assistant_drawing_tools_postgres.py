@@ -30,6 +30,7 @@ from trading_platform.assistant.tools.registry import Principal, ToolContext, To
 from trading_platform.core.clock import FrozenClock
 from trading_platform.db.models.user import User
 from trading_platform.drawings.service import DrawingService
+from trading_platform.instruments.fx_pairs import ensure_fx_pairs, pair_id
 
 TOOL = "get_drawing_objects"
 NS1 = "1768000000000000000"
@@ -274,6 +275,19 @@ async def test_drawings_come_in_the_order_they_are_stacked(factory: Factory) -> 
         await draw(factory, horizontal(price, z_index=z_index), at(second))
     prices = [d["anchors"][0]["price"] for d in body(await call(factory))["drawings"]]
     assert prices == ["2", "5", "4", "6", "3", "1"]
+
+
+async def test_drawings_on_a_forex_pair_do_not_reach_the_model(factory: Factory) -> None:
+    """Their anchors are prices read off a chart whose source may not be given to a model."""
+
+    await world(factory)
+    async with factory() as session, session.begin():
+        await ensure_fx_pairs(session, now=BASE)
+    euro = pair_id("EUR/USD")
+    await draw(factory, {**horizontal("1.234567"), "instrument_id": euro})
+    outcome = await call(factory, {"instrument_id": str(euro)})
+    assert "1.234567" not in repr(outcome)
+    assert "chart only" in repr(outcome)
 
 
 async def test_no_drawings_is_an_empty_list(factory: Factory) -> None:

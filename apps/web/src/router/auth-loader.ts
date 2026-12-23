@@ -5,6 +5,7 @@ import { closeMarketSocket } from '../api/use-market-socket'
 import { setActiveAiConversation } from '../features/ai/active-conversation'
 import { setActiveRun } from '../features/ai/active-run'
 import { sessionQueryOptions } from '../hooks/use-session'
+import { fetchFirstRun } from '../services/first-run.service'
 import type { ResolvedSessionState } from '../services/session.service'
 import { loginPathFor, ROUTES } from './routes'
 
@@ -39,12 +40,37 @@ export function protectedLoader(queryClient: QueryClient) {
   }
 }
 
+// A sign-in page nobody can use yet would be a dead end: the installed app has no owner until the
+// first start is finished. A check that fails changes nothing.
+async function ownerIsMissing(): Promise<boolean> {
+  const firstRun = await fetchFirstRun()
+  return firstRun !== null && firstRun.desktop && firstRun.owner_required
+}
+
 // /login is public-only: a valid session skips it (M2.1).
 export function publicOnlyLoader(queryClient: QueryClient) {
   return async () => {
     const session = await ensureSession(queryClient)
     if (session.status === 'authenticated') throw redirect(ROUTES.app)
+    if (await ownerIsMissing()) throw redirect(ROUTES.setup)
     return session
+  }
+}
+
+// /setup is the first run of the installed app. A signed-in visitor has nothing to do there, and once
+// the owner exists the page only leads to the sign-in. When the check itself fails the page still
+// opens and says so: it never sends a new user to a sign-in they cannot have.
+export function firstRunLoader(queryClient: QueryClient) {
+  return async () => {
+    // a password reset opens for everybody: its one-time link is what allows it, not the session
+    if (window.location.hash.startsWith('#reset=')) return { available: true }
+    const session = await ensureSession(queryClient)
+    if (session.status === 'authenticated') throw redirect(ROUTES.app)
+    const firstRun = await fetchFirstRun()
+    if (firstRun !== null && !(firstRun.desktop && firstRun.owner_required)) {
+      throw redirect(ROUTES.login)
+    }
+    return { available: firstRun !== null }
   }
 }
 
@@ -52,6 +78,11 @@ export function publicOnlyLoader(queryClient: QueryClient) {
 export function rootLoader(queryClient: QueryClient) {
   return async () => {
     const session = await ensureSession(queryClient)
-    throw redirect(session.status === 'authenticated' ? ROUTES.app : ROUTES.login)
+    if (session.status === 'authenticated') throw redirect(ROUTES.app)
+    throw redirect(
+      session.status === 'unauthenticated' && (await ownerIsMissing())
+        ? ROUTES.setup
+        : ROUTES.login,
+    )
   }
 }

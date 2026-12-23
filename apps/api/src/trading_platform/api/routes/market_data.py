@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,7 @@ from trading_platform.auth.dependencies import require_owner
 from trading_platform.core.config import Settings, get_settings, provider_credentials_present
 from trading_platform.db.models.user import User
 from trading_platform.marketdata.enums import SessionPolicy
+from trading_platform.marketdata.fx_history import FX_HISTORY, FxHistory
 from trading_platform.marketdata.models import NS_PER_SECOND
 from trading_platform.marketdata.parquet_store import BARS_SUBPATH, HistoricalBarStore
 from trading_platform.marketdata.providers.limits import SOURCE_LIMITS, SourceLimits
@@ -42,6 +43,7 @@ from trading_platform.marketdata.query_service import (
     LatestItem,
     MarketDataQueryService,
 )
+from trading_platform.marketdata.service_wiring import resolver_config, source_policy
 
 router = APIRouter(prefix="/market-data", tags=["market-data"])
 
@@ -102,6 +104,15 @@ class CoverageOut(BaseModel):
     gaps: list[GapOut]
 
 
+class NoticeOut(BaseModel):
+    """Something the person looking at the chart should know, with or without candles."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    message: str
+
+
 class BarsResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -109,6 +120,7 @@ class BarsResponse(BaseModel):
     timeframe_seconds: int
     source: SourceOut | None
     unavailable_reason: str | None
+    notice: NoticeOut | None
     requested_provider: str | None
     fallback_reason: str | None
     quality_changed: bool
@@ -245,17 +257,19 @@ class SourcesResponse(BaseModel):
 
 
 # -- dependencies -----------------------------------------------------------------------------
-def _policy() -> SourcePolicy:
-    return SourcePolicy()
-
-
 def _resolver_config() -> ResolverConfig:
-    present = provider_credentials_present(ALPACA_CREDENTIALS)
-    return ResolverConfig(alpaca_configured=all(present.values()))
+    return resolver_config(provider_credentials_present)
 
 
-def build_market_data_service(session: AsyncSession, settings: Settings) -> MarketDataQueryService:
-    """The one way the market data service is built, for the chart routes and for the assistant."""
+def _policy() -> SourcePolicy:
+    return source_policy(_resolver_config())
+
+
+def build_market_data_service(
+    session: AsyncSession, settings: Settings, *, fx: FxHistory | None = None
+) -> MarketDataQueryService:
+    """The one way the market data service is built, for the chart routes and for the assistant.
+    Only the chart passes ``fx``: the assistant may not see prices that cannot be kept."""
 
     policy = _policy()
     root = settings.data.root.joinpath(*BARS_SUBPATH)
@@ -265,14 +279,18 @@ def build_market_data_service(session: AsyncSession, settings: Settings) -> Mark
         MarketDataResolver(policy, _resolver_config()),
         policy,
         deployment_mode=DEPLOYMENT_MODE,
+        fx=fx,
     )
 
 
 def get_market_data_service(
+    response: Response,
     session: Annotated[AsyncSession, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> MarketDataQueryService:
-    return build_market_data_service(session, settings)
+    # some of these prices may not be stored, and a browser's cache is a file on the disk
+    response.headers["Cache-Control"] = "no-store"
+    return build_market_data_service(session, settings, fx=FX_HISTORY)
 
 
 def _gap(g: GapInfo) -> GapOut:
@@ -293,6 +311,11 @@ def _bars_response(result: BarsResult) -> BarsResponse:
             else None
         ),
         unavailable_reason=result.unavailable_reason,
+        notice=(
+            NoticeOut(code=result.notice.code, message=result.notice.message)
+            if result.notice
+            else None
+        ),
         requested_provider=result.requested_provider,
         fallback_reason=result.fallback_reason,
         quality_changed=result.quality_changed,
@@ -535,13 +558,14 @@ async def get_sources(_owner: Annotated[User, Depends(require_owner)]) -> Source
     (``configured``); no key, header or token can appear here."""
 
     policy = _policy()
-    alpaca_configured = _resolver_config().alpaca_configured
+    keyed = _resolver_config()
+    configured = {"alpaca": keyed.alpaca_configured, "tiingo": keyed.tiingo_configured}
     sources = [
         SourceRuleOut(
             provider_id=rule.provider_id,
             quality=rule.quality.value,
             enabled=policy.is_enabled(rule.provider_id),
-            configured=alpaca_configured if rule.provider_id == "alpaca" else None,
+            configured=configured.get(rule.provider_id),
             allowed_purposes=sorted(p.value for p in rule.allowed_purposes),
             allowed_deployment_modes=sorted(m.value for m in rule.allowed_deployment_modes),
             limits=(
@@ -551,5 +575,8 @@ async def get_sources(_owner: Annotated[User, Depends(require_owner)]) -> Source
             ),
         )
         for rule in DEFAULT_RULES.values()
+        # switched off for its terms: not offered, so not named
+        if rule.provider_id not in ("alpaca", "coinbase_exchange")
+        or policy.is_enabled(rule.provider_id)
     ]
     return SourcesResponse(deployment_mode=DEPLOYMENT_MODE.value, sources=sources)

@@ -301,6 +301,25 @@ describe('export and strict import (M7.106-M7.107)', () => {
     }
   })
 
+  it('round-trips Fibonacci ratio strings without numeric coercion (M7.121 item 54)', () => {
+    const levels = [
+      { ratio: '0.618000000000000001', visible: true, color_token: 'fib-default' },
+      { ratio: '-0.2725', visible: false, color_token: 'fib-default' },
+    ]
+    const result = parseImport(
+      exportDrawings('i1', 'RAW', [
+        {
+          ...persisted,
+          drawing: { ...persisted.drawing, tool: 'FIB_RETRACEMENT' },
+          geometryOptions: { levels },
+        },
+      ]),
+      'i1',
+    )
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.drawings[0]!.geometry_options).toEqual({ levels })
+  })
+
   function file(over: Record<string, unknown>): string {
     return JSON.stringify({
       schema_version: 1,
@@ -333,6 +352,42 @@ describe('export and strict import (M7.106-M7.107)', () => {
     expect(parseImport('[]', 'i1').ok).toBe(false)
     expect(parseImport(JSON.stringify({ ...JSON.parse(good), script: 'x' }), 'i1').ok).toBe(false)
     expect(parseImport(file({ onclick: 'alert(1)' }), 'i1').ok).toBe(false)
+  })
+
+  it('rejects prototype-pollution keys without changing the object prototype (M7.130)', () => {
+    const topLevel = file({}).replace(
+      '"schema_version":1',
+      '"__proto__":{"polluted":"top"},"schema_version":1',
+    )
+    const drawingLevel = file({}).replace(
+      '"drawing_type":"HORIZONTAL_LINE"',
+      '"__proto__":{"polluted":"drawing"},"drawing_type":"HORIZONTAL_LINE"',
+    )
+
+    for (const payload of [topLevel, drawingLevel]) {
+      const result = parseImport(payload, 'i1')
+      expect(result.ok).toBe(false)
+      if (!result.ok) expect(result.errors.join(' ')).toContain('__proto__')
+    }
+    expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined()
+  })
+
+  it('treats imported script-like content as inert text data (M7.130 item 174)', () => {
+    ;(globalThis as Record<string, unknown>).__drawingImportExecuted = false
+    const payload = file({
+      drawing_type: 'TEXT',
+      anchors: [{ time_ns: '1768000000123456789', price: '5' }],
+      text: '<script>globalThis.__drawingImportExecuted = true</script>',
+    })
+    const result = parseImport(payload, 'i1')
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.drawings[0]!.text).toBe(
+        '<script>globalThis.__drawingImportExecuted = true</script>',
+      )
+    }
+    expect((globalThis as Record<string, unknown>).__drawingImportExecuted).toBe(false)
+    Reflect.deleteProperty(globalThis, '__drawingImportExecuted')
   })
 
   it('imports a text of exactly the limit and refuses one character more (M7.102)', () => {

@@ -44,6 +44,7 @@ from trading_platform.marketdata.enums import (
     SessionKind,
 )
 from trading_platform.marketdata.models import MarketBar
+from trading_platform.marketdata.session_memory import assert_storable
 
 SCHEMA_VERSION = 1
 BUCKET_COUNT = 64
@@ -202,6 +203,7 @@ class HistoricalBarStore:
         return [self._publish(directory, group) for directory, group in sorted(groups.items())]
 
     def _publish(self, directory: str, bars: list[MarketBar]) -> FileManifestEntry:
+        assert_storable(bars[0].provider_id)
         table = _table(bars)
         tmp_dir = self._root / TMP_DIRNAME
         tmp_dir.mkdir(parents=True, exist_ok=True)

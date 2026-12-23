@@ -14,6 +14,7 @@ import {
   distanceToRay,
   distanceToSegment,
   handleRadiusPx,
+  hitBounds,
   hitTest,
   intersectRects,
   isVisibleIn,
@@ -476,5 +477,54 @@ describe('hit testing (M7.10-M7.12, M7.78)', () => {
     expect(isVisibleIn({ kind: 'RAY', a: { x: -100, y: 10 }, b: { x: -200, y: 10 } }, PANE)).toBe(
       false,
     )
+  })
+
+  it('property-checks that coarse hit bounds never reject an exact mouse hit', () => {
+    let seed = 0x7a11c0de
+    const random = (): number => {
+      seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0
+      return seed / 0x1_0000_0000
+    }
+    const value = (minimum: number, maximum: number): number =>
+      minimum + random() * (maximum - minimum)
+    const point = (inside = false) => ({
+      x: value(inside ? PANE.left : -200, inside ? PANE.right : 1_000),
+      y: value(inside ? PANE.top : -200, inside ? PANE.bottom : 600),
+    })
+    const geometry = (): Geometry => {
+      const a = point()
+      const b = point()
+      switch (Math.floor(random() * 7)) {
+        case 0:
+          return { kind: 'SEGMENT', a, b }
+        case 1:
+          return { kind: 'RAY', a, b }
+        case 2:
+          return { kind: 'HLINE', y: a.y }
+        case 3:
+          return { kind: 'VLINE', x: a.x }
+        case 4:
+          return { kind: 'HRAY', origin: a }
+        case 5:
+          return { kind: 'RECT', a, b, filled: random() > 0.5 }
+        default:
+          return { kind: 'TEXT', box: normalizeRect(a, b) }
+      }
+    }
+
+    let exactHits = 0
+    for (let index = 0; index < 4_000; index += 1) {
+      const candidate = geometry()
+      const pointer = point(true)
+      if (hitTest(candidate, pointer, 'mouse', false).kind === 'NONE') continue
+      exactHits += 1
+      const bounds = hitBounds(candidate, PANE)
+      expect(bounds, `generated case ${index}: ${candidate.kind}`).not.toBeNull()
+      expect(pointer.x).toBeGreaterThanOrEqual(bounds!.left)
+      expect(pointer.x).toBeLessThanOrEqual(bounds!.right)
+      expect(pointer.y).toBeGreaterThanOrEqual(bounds!.top)
+      expect(pointer.y).toBeLessThanOrEqual(bounds!.bottom)
+    }
+    expect(exactHits).toBeGreaterThan(100)
   })
 })

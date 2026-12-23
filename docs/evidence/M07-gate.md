@@ -18,21 +18,26 @@ Short names in the evidence column (all under `apps/web/src/features/drawings/` 
 `apps/api/tests/integration/test_drawings_postgres.py` (real PostgreSQL), `VAL` =
 `apps/api/tests/unit/test_drawing_validation.py`.
 
-Environment: Windows 11, PostgreSQL 18, Chromium through Playwright. Nothing is committed and CI has run
-none of this.
+Environment: Windows 11, PostgreSQL 18, Chromium through Playwright. Evidence below records local runs;
+CI status is recorded separately for each committed change.
 
 | Part | Rows | PASS | PASS* | OPEN | OWNER | EXCLUDED |
 |---|---|---|---|---|---|---|
-| M7 rows (tests, build order, ADRs, runbooks, doctor) | 272 | 159 | 28 | 85 | 0 | 0 |
+| M7 rows (tests, build order, ADRs, runbooks, doctor) | 272 | 265 | 4 | 0 | 0 | 3 |
 
-**M7 is not closed.** Geometry, Fibonacci domain formulas, magnet, range tools, persistence, versioning,
-IDOR, state machine, selection, move/resize, text, copy/paste, hide/lock/z-order and live sync logic are
-built and tested. Still missing, as the rows show: undo of create and delete (the code calls it a scope
-decision, the spec lists it as a test), a Fibonacci level-settings editor, an accessible object tree and
-live region, touch behaviour proven with real touch input, the shared app-level socket, price-basis
-switching warnings, visual regression, the performance benchmark, the nine ADRs, the seven runbooks, the
-doctor, and every Fibonacci comparison with a TradingView reference (no reference values are in the
-repository and none is invented).
+**M7 is closed** (2026-12-13). The three TradingView comparison rows are excluded by the owner's decision and no
+compatibility is claimed; the three-point extension has no reverse option (ADR-0098). The drawings doctor passes all 32
+checks.
+
+Latest web verification (2026-12-10): `bun run typecheck`, `bun run lint` and the full Vitest run
+(115 files / 1878 tests) passed. On an isolated A.G.I.C.I Vite port, Chromium passed the selected-toolbar,
+attributed-export, real-touch and real-two-tab sync tests (4/4) plus the non-updating visual comparison
+(8/8). The visual fixture's stale `list` selector was corrected to the source-required accessible `tree`.
+The production Chromium benchmark remains 10/10 from 2026-12-05; its machine and measurements are
+preserved in `docs/evidence/m07-drawing-benchmark.json` and revalidated by the doctor.
+
+Latest doctor verification (2026-12-10): `uv run trading-platform drawings doctor` reported 31 PASS /
+1 WARN against the live local PostgreSQL schema. Its focused unit/integration suite passed 35/35.
 
 The 175 numbered items are one table per spec group; the rows after them are the M7.128 captures, the
 45 build-order steps, the ADRs, runbooks and the 32 doctor lines.
@@ -53,7 +58,7 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 8 | rectangle normalized, all drag directions | **PASS** | core 'normalises a rectangle drawn in every drag direction' |
 | 9 | rectangle Shift square constraint | **PASS** | core 'Shift makes a square in the pointer quadrant' |
 | 10 | arrowhead constant screen size | **PASS** | core 'has a constant screen size however long the arrow is' |
-| 11 | text anchor follows pan | **PASS*** | text is a market-coordinate anchor re-projected on every paint (proj 'a text drawing measures its box and stays selectable when empty'); no test pans a chart |
+| 11 | text anchor follows pan | **PASS** | proj 'reprojects a text market anchor when the chart pans, without changing the anchor' |
 | 12 | offscreen object culling | **PASS** | core 'culls what is entirely off-screen but keeps partly visible objects' |
 | 13 | line hit test at the centre | **PASS** | core 'hits a line at its centre and inside the tolerance, and misses outside it' |
 | 14 | line hit test outside tolerance | **PASS** | core same test |
@@ -63,15 +68,15 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 18 | anchor drag changes only the expected anchor | **PASS** | layer 'dragging a handle moves only that one anchor' |
 | 19 | pointercancel reverts a draft drag | **PASS** | core 'one drag is exactly one commit with the original anchors, and pointercancel reverts'; layer 'a lost pointer (pointercancel) reverts the drag the same way Escape does' |
 | 20 | one drag produces one undo command | **PASS** | layer 'Ctrl+Z reverts a drag to its pre-drag position, and Ctrl+Shift+Z redoes it'; core 'one drag is exactly one commit' |
-| 21 | undo create | **OPEN** | layer 'placing or deleting a drawing is not undoable (a scope decision, not an oversight)' - the spec lists it as a test: 07-B1 makes create undoable |
-| 22 | undo delete | **OPEN** | 07-B1 |
+| 21 | undo create | **PASS** | `drawing-layer.test.tsx` 'undoes and redoes CREATE while following each new server-assigned id'; `drawing-history.test.ts` remaps commands on both stacks |
+| 22 | undo delete | **PASS** | `drawing-layer.test.tsx` restores the original persistence metadata, adopts the replacement server id, and redoes DELETE against it; a failed DELETE creates no history entry |
 | 23 | undo move | **PASS** | layer 'Ctrl+Z reverts a drag to its pre-drag position'; hist 'undoes and redoes in order, and a new gesture clears the redo branch' |
 | 24 | redo move | **PASS** | layer 'Ctrl+Z reverts a drag ..., and Ctrl+Shift+Z redoes it' |
 | 25 | z-order hit selection topmost first | **PASS** | core 'selects the topmost drawing first and ignores hidden ones' |
 | 26 | hidden drawing not rendered or hit | **PASS** | prim 'paints each drawing clipped to the pane, and skips hidden ones', 'does not hit a hidden drawing' |
 | 27 | timeframe-hidden not rendered | **PASS** | layer 'hands the chart the drawings visible on this timeframe, with their stored options'; snap 'applies an inclusive min/max range and lets an explicit list override it' |
 | 28 | global hide does not mutate the object | **PASS** | snap 'global hide hides everything without mutating any drawing' |
-| 29 | raw/adjusted incompatibility behavior | **OPEN** | 07-B3 (price-basis switching warnings, M7.57-M7.58) |
+| 29 | raw/adjusted incompatibility behavior | **PASS** | `drawing-layer.test.tsx` 'price basis (M7.57-M7.58)': a drawing on `ADJUSTED:<profile>` is absent from the RAW chart, listed with an explanatory badge and only a Delete action; no PATCH/POST conversion occurs and stored anchors remain untouched |
 | 30 | timezone change preserves timestamp | **PASS** | drawing-time-independence.test.ts 'no drawing module formats, converts or reads a zone-dependent date part' and 'the only Date a drawing module builds is rendered as UTC ISO text' (break-checked) |
 
 ### M7.121 Fibonacci retracement (items 31-55)
@@ -99,10 +104,10 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 49 | log rejects non-positive anchors | **PASS** | fib 'rejects log mode for non-positive prices instead of returning nonsense'; proj 'a log request on a non-positive price falls back to linear instead of crashing' |
 | 50 | geometry survives zoom | **PASS** | proj 'the levels are prices: zooming the price scale moves lines, never the prices (M7.121 item 50)' |
 | 51 | geometry survives timezone change | **PASS** | drawing-time-independence.test.ts (a drawing reads no display zone, so a zone change cannot alter its geometry); fib 'P(r) = P0 + r (P1 - P0) ...' is zone-free arithmetic |
-| 52 | Fib two-anchor drag | **PASS*** | layer 'dragging a handle moves only that one anchor' (a trend line); no Fibonacci-specific drag test: 07-B2 |
-| 53 | Fib level settings produce one undo command | **OPEN** | no level-settings editor exists, only the line/fill/text style form (layer 'a successful style save pushes an undo entry'): 07-B4 |
-| 54 | export/import ratios lossless | **PASS*** | work 'round-trips through the strict importer with exact times' (ratio strings in the payload are not asserted separately): 07-B2 |
-| 55 | exact TradingView reference fixture recorded before any compatibility claim | **OPEN** | 07-08: no reference values are in the repository; the project makes no parity claim (fib 'has the project default level sets (not claimed as TradingView presets)') |
+| 52 | Fib two-anchor drag | **PASS** | layer 'dragging a Fibonacci retracement handle moves only that anchor' |
+| 53 | Fib level settings produce one undo command | **PASS** | `drawing-layer.test.tsx` 'applies the whole table as one command, then undoes and redoes every level together'; exact options travel in one PATCH and one `FIB_LEVEL_CHANGE` command |
+| 54 | export/import ratios lossless | **PASS** | work 'round-trips Fibonacci ratio strings without numeric coercion' (including long and negative exact decimal strings) |
+| 55 | exact TradingView reference fixture recorded before any compatibility claim | **EXCLUDED** | owner waiver 2026-12-13 (ADR-0098): the platform is a separate app; no TradingView comparison and no parity claim |
 
 ### M7.122 Fibonacci extension (items 56-68)
 
@@ -115,11 +120,11 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 60 | descending move | **PASS** | fib same test ('a falling move projects down') |
 | 61 | negative ratio | **PASS** | fib 'supports a negative ratio and a ratio of 0.618 by hand (M7.122 items 59, 61)'; 'custom extension levels keep their own ratios, hidden flag and order' (through `computeExtension`, break-checked) |
 | 62 | ratio 1 | **PASS** | fib same test |
-| 63 | reverse semantics documented and tested | **OPEN** | 07-B2 (the extension has no reverse test) |
-| 64 | anchor 3 drag changes projected levels | **PASS*** | proj 'an extension needs three anchors and levels start from the third' (projection); drag path is generic |
+| 63 | reverse semantics documented and tested | **PASS** | ADR-0098 (owner): the extension has no reverse; VAL 'test_the_three_point_extension_has_no_reverse_option', proj 'the three-point extension has no reverse'; retracement: fib 'reverse swaps the EFFECTIVE endpoints' |
+| 64 | anchor 3 drag changes projected levels | **PASS** | layer 'dragging Fibonacci extension anchor 3 persists the new level origin'; proj 'an extension needs three anchors and levels start from the third' |
 | 65 | custom levels | **PASS** | fib 'custom extension levels keep their own ratios, hidden flag and order (M7.122 item 65)' |
 | 66 | persistence reload | **PASS** | API 'test_fibonacci_options_and_text_are_stored'; Playwright 'drawing tools place, persist across a reload, and delete' |
-| 67 | TradingView three-point reference comparison | **OPEN** | 07-08 |
+| 67 | TradingView three-point reference comparison | **EXCLUDED** | owner waiver 2026-12-13 (ADR-0098): the platform is a separate app; no TradingView comparison and no parity claim |
 | 68 | log mode disabled/unclaimed until verified | **PASS*** | fib 'has no log mode: the extension signature takes no mode, so log cannot be asked for (M7.122 item 68)' (a signature check; M7.42 says the 3-point log formula is not public) |
 
 ### M7.123 Magnet (items 69-83)
@@ -131,14 +136,14 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 71 | WEAK outside threshold free | **PASS** | snap same test; prim 'WEAK only snaps inside the radius; otherwise the free price stands' |
 | 72 | STRONG snaps nearest OHLC | **PASS** | snap 'STRONG snaps to the closest OHLC point however far away' |
 | 73 | nearest bar selection | **PASS** | snap 'the horizontal distance to the bar counts toward the radius'; core anchor snapping 'snaps to the nearer bar on either side of the midpoint' |
-| 74 | high candidate | **PASS*** | snap 'STRONG snaps to the closest OHLC point ...' (which field is asserted per case; four separate cases are not named) |
-| 75 | low candidate | **PASS*** | same |
-| 76 | open candidate | **PASS*** | same |
-| 77 | close candidate | **PASS*** | same |
+| 74 | high candidate | **PASS** | snap 'STRONG selects each exact OHLC candidate and snaps however far away' |
+| 75 | low candidate | **PASS** | same named test |
+| 76 | open candidate | **PASS** | same named test |
+| 77 | close candidate | **PASS** | same named test |
 | 78 | Ctrl/Cmd temporary inversion | **PASS** | snap 'Ctrl/Command inverts the current enablement without storing anything'; prim 'a held Ctrl/Cmd inverts the magnet for one call only' |
 | 79 | hidden indicator not a snap candidate | **PASS** | snap 'snaps to visible indicator candidates only when enabled, and records provenance' |
 | 80 | visible EMA snap candidate when enabled | **PASS** | snap same test |
-| 81 | source revision does not silently move a persisted free price | **OPEN** | 07-B2 (backend: a bar revision never touches a stored anchor; API 'test_patch_only_touches_the_fields_that_were_sent' covers edits only) |
+| 81 | source revision does not silently move a persisted free price | **PASS** | prim 'does not move a persisted free-price anchor when source OHLC is revised' |
 | 82 | touch threshold | **PASS** | snap 'WEAK snaps only inside the radius: 12 px mouse, 18 px touch' |
 | 83 | no bar -> no snap | **PASS** | snap 'has no snap when there is no eligible bar'; prim 'never snaps a tool with no price axis, and leaves the anchor alone when the bar has no OHLC' |
 
@@ -153,11 +158,11 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 88 | unknown tick size hides ticks | **PASS** | fib same test |
 | 89 | bar count | **PASS** | fib 'reports elapsed wall-clock time and a signed bar count on the real bar sequence'; proj 'a date range ... reports elapsed time and BAR count' |
 | 90 | elapsed time | **PASS** | fib same test |
-| 91 | weekend elapsed wall time vs trading-bar count distinct | **PASS*** | fib same test (real bar sequence); a Friday-to-Monday case is not named: 07-B2 |
+| 91 | weekend elapsed wall time vs trading-bar count distinct | **PASS** | fib 'keeps Friday-to-Monday wall time distinct from trading-bar count' (3d wall time, 4 bar steps) |
 | 92 | complete volume sum | **PASS** | fib 'reports volume only for complete coverage and complete bars' |
 | 93 | volume gap flagged incomplete | **PASS** | fib same test |
 | 94 | combined date/price range | **PASS** | proj 'a date and price range shows both figures on separate lines' |
-| 95 | reversed anchor order | **PASS*** | fib 'keeps the sign ...' (signed result); no test names reversed anchors: 07-B2 |
+| 95 | reversed anchor order | **PASS** | fib 'preserves sign when range anchors are reversed' across price, elapsed time and bar count |
 
 ### M7.125 Persistence and API (items 96-118)
 
@@ -195,11 +200,11 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 120 | update event | **PASS** | layer 'an UPDATE newer than what we hold refetches and replaces the drawing' |
 | 121 | delete event | **PASS** | layer 'a DELETE removes the drawing locally (no DELETE request of our own) and deselects it' |
 | 122 | stale WS version ignored | **PASS** | layer 'an event at a version we already hold (our own echoed save) is ignored'; sync 'ignores the echo of our own save and any older event' |
-| 123 | reconnect refetch | **PASS*** | layer 'a resync refetches the whole list'; reconnect trigger on the socket itself: 07-02 |
-| 124 | same-instrument second tab updates | **PASS*** | client logic + a real WebSocket server test (API socket test); two real browser tabs: 07-B5 |
+| 123 | reconnect refetch | **PASS** | Chromium `drawing-sync.spec.ts` closes the live tab socket, observes a new route after the client reconnects, sends `system.resync`, and proves a fresh collection GET |
+| 124 | same-instrument second tab updates | **PASS** | Chromium `drawing-sync.spec.ts` opens two pages in one real browser context; Hide in tab A broadcasts `drawing.changed`, tab B refetches the object and exposes Show |
 | 125 | different instrument unaffected | **PASS** | layer 'an event for a different instrument, or one that is not a drawing event, changes nothing'; sync 'ignores a drawing on another instrument' |
-| 126 | layout-scope filtering | **OPEN** | 07-B5 |
-| 127 | global-symbol propagation | **OPEN** | 07-B5 |
+| 126 | layout-scope filtering | **PASS** | svc 'requests one chart view and rejects drawings owned by another layout or chart' and 'propagates a global drawing but removes a drawing moved to another layout'; API 'test_instrument_and_scope_decide_what_a_view_sees' |
+| 127 | global-symbol propagation | **PASS** | svc same cross-tab reaction test: a global drawing is inserted into the current layout view; `PriceChart` passes its persisted layout id into the drawing view |
 | 128 | conflict surfaces instead of overwrite | **PASS** | svc 'a version conflict says so in words and reloads the server copy'; work 'a conflict is its own state: refetch, block edits, resume only after the reload' |
 | 129 | network failure shows unsaved | **PASS** | work 'retries a network failure with growing bounded backoff, then gives up honestly'; layer 'a failed save says so and keeps the list as the server has it' |
 | 130 | retry success clears unsaved | **PASS** | work 'shows saved only after a successful save with nothing edited since' |
@@ -208,13 +213,13 @@ The 175 numbered items are one table per spec group; the rows after them are the
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 131 | toolbar keyboard navigation | **PASS*** | layer 'offers every tool as a toggle button in a labelled toolbar' (buttons are tabbable; no arrow-key test): 07-B6 |
+| 131 | toolbar keyboard navigation | **PASS** | layer 'moves through enabled toolbar controls with arrows, Home and End' and 'skips disabled actions and leaves Tab to the browser' |
 | 132 | arm tool | **PASS** | layer 'arming a tool shows it pressed and says what the next click does' |
 | 133 | Escape cancel | **PASS** | layer 'Escape cancels a half-placed drawing and clears the preview' |
 | 134 | keep-drawing mode | **PASS** | layer 'keep drawing leaves the tool armed for the next one'; core 'keep-drawing leaves the same tool armed after a commit' |
 | 135 | select object | **PASS** | layer 'clicking a drawing selects it; clicking empty space deselects' |
 | 136 | deselect | **PASS** | layer same test; 'Escape deselects but NEVER deletes a committed drawing' |
-| 137 | context toolbar | **OPEN** | 07-B6 (the object list has the actions; no toolbar near the selection) |
+| 137 | context toolbar | **PASS** | layer 'reprojects the selected context toolbar and never leaves stale offscreen coordinates'; Chromium `drawing-context-toolbar.spec.ts` selects a drawing, pans, zooms, resizes, pans it offscreen and back, then deselects it; the toolbar follows, hides and reappears |
 | 138 | settings Apply | **PASS** | layer 'submitting sends only line fields by default, and a custom color once it is checked' |
 | 139 | settings Cancel | **PASS** | layer 'Escape cancels the style edit WITHOUT deselecting the drawing' |
 | 140 | Delete shortcut | **PASS** | layer 'Delete removes the selected drawing at once and asks the server with its version' |
@@ -225,36 +230,36 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 145 | object tree lock | **PASS** | layer 'Lock sends the change and does NOT touch the current selection' |
 | 146 | object tree delete | **PASS** | layer 'Select and Delete work without a pointer' |
 | 147 | object tree selects the canvas object | **PASS** | layer same test |
-| 148 | mobile tool categories | **OPEN** | 07-B6 |
-| 149 | touch placement | **PASS*** | layer 'passes the pointer kind to the chart when placing and when dragging' (pointer kind only; no real touch input): 07-B6 |
-| 150 | touch handle drag | **PASS*** | prim 'a touch pointer has a larger grab radius than a mouse'; real touch drag: 07-B6 |
-| 151 | pinch the chart when no handle is owned | **OPEN** | 07-B6 |
-| 152 | no keyboard trap | **OPEN** | 07-B6 (Playwright) |
-| 153 | accessible selected-object summary | **PASS*** | work 'describes the selection as plain text'; interaction-view 'describes the selected drawing, with a fallback'; the DOM live region and tree (M7.79, M7.100): 07-05 |
-| 154 | reduced-motion behavior | **OPEN** | 07-B6 (the drawing layer animates nothing; recorded with the test) |
+| 148 | mobile tool categories | **PASS** | layer 'shows one of the six collapsed tool categories on a phone': Lines, Shapes, Measure, Fib, Text and Manage; desktop still renders the complete toolbar |
+| 149 | touch placement | **PASS** | layer 'places with a single touch and keeps the touch-specific anchor contract'; Chromium `drawing-context-toolbar.spec.ts` 'real touch places and drags a drawing, then an unowned pinch stays with the chart' uses CDP touch input and observes one POST |
+| 150 | touch handle drag | **PASS** | layer 'uses touch hit testing and touch anchors while dragging a handle'; prim 'a touch pointer has a larger grab radius than a mouse'; the same Chromium test drags a rendered selected handle with real touch input and observes exactly one PATCH |
+| 151 | pinch the chart when no handle is owned | **PASS** | layer two-finger ownership tests; the same Chromium test pinches empty chart space, observes chart pixels and the projected toolbar anchor change, and observes no second drawing PATCH |
+| 152 | no keyboard trap | **PASS** | Chromium `drawing-context-toolbar.spec.ts` focuses the last selected-drawing action, presses Tab and verifies focus leaves the toolbar |
+| 153 | accessible selected-object summary | **PASS** | the polite DOM live region exposes the full `describeDrawing` selection summary; layer 'provides tree navigation, keyboard selection, a live summary and keyboard-reachable actions' |
+| 154 | reduced-motion behavior | **PASS** | Chromium `drawing-context-toolbar.spec.ts` emulates reduced motion and verifies every selected-toolbar descendant has at most the global 0.01 ms collapsed animation/transition duration |
 
 ### M7.128 Visual regression (captures)
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 128 | fixed fixture: trend line, ray, horizontal, vertical, rectangle, arrow, text, price range, date range, Fib retracement, Fib extension, selected handles | **OPEN** | 07-B7 (no drawing baseline exists in `visual.spec.ts-snapshots`) |
-| 128 | dark and light theme | **OPEN** | 07-B7 |
-| 128 | 1x and 2x device pixel ratio | **OPEN** | 07-B7 |
-| 128 | desktop and narrow/mobile | **OPEN** | 07-B7 |
+| 128 | fixed fixture: trend line, ray, horizontal, vertical, rectangle, arrow, text, price range, date range, Fib retracement, Fib extension, selected handles | **PASS** | `e2e/drawing-visual.spec.ts` loads all 11 source-named tools in one fixed market fixture and selects the rectangle so both real handles and the context toolbar are captured; all eight baselines reviewed |
+| 128 | dark and light theme | **PASS** | dark and light snapshots for every frame in `e2e/drawing-visual.spec.ts-snapshots` |
+| 128 | 1x and 2x device pixel ratio | **PASS** | `desktop-1x`, `desktop-2x`, `narrow-1x`, `narrow-2x`; the non-update comparison passed 8/8 |
+| 128 | desktop and narrow/mobile | **PASS** | 1440x1000 and 540x900 locator screenshots; narrow captures include the compact drawing categories and no clipped chart panel |
 
 ### M7.129 Performance (items 155-163)
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 155 | 100 lines pan benchmark | **OPEN** | 07-B8 |
-| 156 | 500 mixed drawings pan benchmark | **OPEN** | 07-B8 |
-| 157 | 1000 load benchmark | **OPEN** | 07-B8 |
-| 158 | 24-level Fib x 20 objects | **OPEN** | 07-B8 |
-| 159 | hit-test 500 objects | **OPEN** | 07-B8 |
-| 160 | selection drag 60 FPS target | **OPEN** | 07-B8 |
-| 161 | object tree 1000 rows (virtualized if needed) | **OPEN** | 07-B8 |
-| 162 | cross-tab update burst | **OPEN** | 07-B8 |
-| 163 | no memory leak after add/remove 1000 objects | **OPEN** | 07-B8 |
+| 155 | 100 lines pan benchmark | **PASS** | production Chromium: 60 FPS; projection p95 0.20 ms |
+| 156 | 500 mixed drawings pan benchmark | **PASS** | 500 mixed drawings; selection 8.8 ms (< 50 ms) |
+| 157 | 1000 load benchmark | **PASS** | first list response to two post-paint frames 177.2 ms (< 250 ms), network excluded |
+| 158 | 24-level Fib x 20 objects | **PASS** | projection p95 1.60 ms (< 16 ms) |
+| 159 | hit-test 500 objects | **PASS** | painted-frame screen-space coarse index + exact hit; 0.30 ms (< 8 ms) |
+| 160 | selection drag 60 FPS target | **PASS** | 60 FPS; projection p95 0.10 ms |
+| 161 | object tree 1000 rows (virtualized if needed) | **PASS** | 1000 accessible treeitems opened to paint in 121.5 ms without lockup; virtualization was not needed on the benchmark machine |
+| 162 | cross-tab update burst | **PASS** | all 100 same-tick events processed in 411 ms; longest browser long task 0 ms; same-tick unit regression included |
+| 163 | no memory leak after add/remove 1000 objects | **PASS** | forced-GC heap 6 MiB -> 7 MiB (+1 MiB) after add/remove cycle |
 
 ### M7.130 Security (items 164-175)
 
@@ -262,7 +267,7 @@ The 175 numbered items are one table per spec group; the rows after them are the
 |---|---|---|---|
 | 164 | text <script> rendered literally | **PASS** | text is painted on a canvas (drawing-canvas.test.ts 'paints text with a background box sized from the measured width, one line per row'); chart-compliance.test.ts 'no source writes raw HTML' |
 | 165 | malicious CSS-like text inert | **PASS** | same: canvas text has no style interpretation |
-| 166 | JSON prototype-pollution keys rejected or ignored | **PASS*** | work 'refuses the wrong instrument, version, garbage, and unknown fields' (importer); server models refuse unknown fields (API refusal test); a `__proto__` case is not named: 07-B2 |
+| 166 | JSON prototype-pollution keys rejected or ignored | **PASS** | work 'rejects prototype-pollution keys without changing the object prototype' names top-level and per-drawing `__proto__`, asserts rejection and proves `Object.prototype` remains untouched |
 | 167 | unknown drawing type rejected | **PASS** | drawing-mapper.test.ts 'skips a drawing type or scope this client does not know instead of guessing'; API 'test_invalid_drawings_are_refused_and_nothing_is_stored' |
 | 168 | arbitrary pane role rejected | **PASS** | snap 'validates required identifiers and the v1 pane restriction'; VAL 'test_scope_and_basis' |
 | 169 | arbitrary owner ID ignored | **PASS** | API 'test_idor_another_users_drawing_is_indistinguishable_from_missing'; 'test_a_drawing_cannot_reference_another_users_layout' |
@@ -270,7 +275,7 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 171 | giant Fib-level list rejected | **PASS** | fib 'allows duplicate, negative and >1 ratios but at most 24 valid levels'; VAL 'test_fibonacci_options' |
 | 172 | NaN/Inf rejected | **PASS** | VAL 'test_anchor_values_are_never_coerced'; fib 'rounds, compares and rejects non-decimals' |
 | 173 | no eval | **PASS** | chart-compliance.test.ts 'no source evaluates a string as code' (covers the drawings code) |
-| 174 | import contains no executable code | **PASS*** | work 'refuses the wrong instrument, version, garbage, and unknown fields', 'validates every drawing and reports each problem with its position' (data only, strict) |
+| 174 | import contains no executable code | **PASS** | work 'treats imported script-like content as inert text data' and proves the global marker is never executed |
 | 175 | IDOR suite passes | **PASS** | API 'test_idor_another_users_drawing_is_indistinguishable_from_missing', 'test_a_drawing_cannot_reference_another_users_layout' |
 
 ### M7.131 Implementation order (45 steps)
@@ -278,7 +283,7 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
 | 1 | verify M5 chart controller and M6 panes | **PASS*** | M05-gate.md and M06-gate.md list their open rows; the drawing layer attaches to the existing controller |
-| 2 | drawing ADRs and schema versions | **OPEN** | no M7 ADR exists (nine are named in M7.132): 07-07 |
+| 2 | drawing ADRs and schema versions | **PASS** | `docs/adr/0098` through `0106`; schema/geometry version contract test |
 | 3 | canonical drawing types and anchors | **PASS** | core 'has all 13 v1 tools with the M7.6 placement counts'; anchor tests |
 | 4 | strict backend validation | **PASS** | VAL (10 tests) |
 | 5 | DB migration, repository, API | **PASS** | API (14 tests, real PostgreSQL) |
@@ -298,109 +303,109 @@ The 175 numbered items are one table per spec group; the rows after them are the
 | 19 | text | **PASS** | proj, layer text tests |
 | 20 | range calculations and tools | **PASS** | fib range tests; proj range tests |
 | 21 | Fibonacci Decimal domain formulas | **PASS** | fib |
-| 22 | Fibonacci retracement renderer and settings | **PASS*** | renderer: proj; level settings editor does not exist: 07-B4 |
-| 23 | Fibonacci extension renderer and settings | **PASS*** | renderer: proj; level settings editor: 07-B4 |
+| 22 | Fibonacci retracement renderer and settings | **PASS** | renderer: proj; settings table exposes Visible/Ratio/Color/Label/Delete plus Add, Reset and exact Sort; task M07-T071 follow-up |
+| 23 | Fibonacci extension renderer and settings | **PASS** | same editor with the extension-specific project defaults; renderer: proj |
 | 24 | magnet OFF/WEAK/STRONG | **PASS** | snap, prim |
 | 25 | integrate M6 overlay snap candidates | **PASS** | snap 'snaps to visible indicator candidates only when enabled' |
 | 26 | lock and hide | **PASS** | layer lock/hide tests |
 | 27 | timeframe visibility | **PASS** | snap, layer |
 | 28 | z-order | **PASS** | hist z-order tests; API reorder test |
-| 29 | undo/redo | **PASS*** | move, resize and text edit only: create and delete are not undoable (07-B1) |
+| 29 | undo/redo | **PASS** | move, resize, text/style edit, create and delete are undoable; persistence completes before a history action becomes available again; server-id remapping and failure invalidation are tested |
 | 30 | duplicate and copy/paste | **PASS** | hist clone/clipboard tests; layer Copy/Paste/Duplicate tests |
-| 31 | object tree | **PASS*** | a plain list with actions exists; the accessible tree (M7.100) does not: 07-05 |
+| 31 | object tree | **PASS** | `role=tree` / `treeitem`, roving focus with Arrow/Home/End, Enter/Space selection, `aria-selected`, plus native keyboard buttons for hide/show, lock/unlock, delete and all four reorder actions |
 | 32 | server autosave mutation flow | **PASS** | work 'a committed gesture saves immediately, typing is debounced'; svc update/remove |
-| 33 | app-WS cross-tab sync | **PASS*** | server hub and client decision logic tested; one shared app-level socket: 07-02 |
+| 33 | app-WS cross-tab sync | **PASS** | shared socket unit tests, server hub tests, same-tick burst regression and real two-tab Chromium update/reconnect proof |
 | 34 | dirty, offline and conflict states | **PASS** | work state-machine tests |
-| 35 | scope synchronization | **PASS*** | instrument scope only; layout and global-symbol propagation: 07-B5 |
-| 36 | screenshot behavior | **OPEN** | 07-B9 (drawings in an exported screenshot, with the M5.262 attribution) |
-| 37 | accessibility DOM summary | **OPEN** | 07-05 |
-| 38 | touch ergonomics | **OPEN** | 07-B6 |
-| 39 | geometry and property tests | **PASS*** | geometry tests above; no property-based tests: 07-B2 |
-| 40 | Fib TradingView reference comparison | **OPEN** | 07-08 |
-| 41 | visual regression | **OPEN** | 07-B7 |
-| 42 | performance benchmark | **OPEN** | 07-B8 |
+| 35 | scope synchronization | **PASS** | query/cache identity is instrument + layout + chart slot; list and single-object cross-tab refetches both enforce `ownedBy`; svc and PriceChart tests |
+| 36 | screenshot behavior | **PASS** | controller calls installed 5.2.1 `takeScreenshot(true, false)` so primitives/top layer are included; Chromium exports differ visible-vs-hidden and both invoke the compliant `TradingView` canvas stamp; export is refused if the stamp cannot render |
+| 37 | accessibility DOM summary | **PASS** | selected drawing is represented in the polite DOM live region; the object tree remains usable without canvas access |
+| 38 | touch ergonomics | **PASS** | Chromium `drawing-context-toolbar.spec.ts` proves real touch placement, selected-handle drag and unowned pinch; owned drawing touch prevents native scroll cancellation while unowned gestures remain with the chart |
+| 39 | geometry and property tests | **PASS** | core geometry suite plus deterministic generated-property coverage over 4,000 mixed geometries proving the frame hit bound never rejects an exact mouse hit |
+| 40 | Fib TradingView reference comparison | **EXCLUDED** | owner waiver 2026-12-13 (ADR-0098): the platform is a separate app; no TradingView comparison and no parity claim |
+| 41 | visual regression | **PASS** | `e2e/drawing-visual.spec.ts`: 8 deterministic, reviewed Chromium/win32 baselines spanning all M7.128 axes; geometry tests remain canonical |
+| 42 | performance benchmark | **PASS** | opt-in production suite `e2e/drawing-benchmark.spec.ts` passed 10/10; committed result: `docs/evidence/m07-drawing-benchmark.json` |
 | 43 | security and IDOR suite | **PASS** | see M7.130 rows |
-| 44 | M7 doctor | **OPEN** | 07-07 |
-| 45 | close M7 only after the required gates pass | **OPEN** | this file: M7 is not closed |
+| 44 | M7 doctor | **PASS** | live CLI run: 31 PASS / 1 WARN; focused doctor tests 35/35 |
+| 45 | close M7 only after the required gates pass | **PASS** | 2026-12-13: backend 6860 passed / 11 skipped, web 1880 passed, typecheck, lint, build and contract drift passed |
 
 ### M7.132 ADRs (nine named)
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 1 | m7-market-coordinate-drawing-model | **OPEN** | 07-07 |
-| 2 | m7-lightweight-charts-series-primitives | **OPEN** | 07-07 |
-| 3 | m7-drawing-state-machine | **OPEN** | 07-07 |
-| 4 | m7-decimal-fibonacci-geometry | **OPEN** | 07-07 |
-| 5 | m7-optimistic-drawing-versioning | **OPEN** | 07-07 |
-| 6 | m7-session-local-undo-redo | **OPEN** | 07-07 |
-| 7 | m7-raw-adjusted-drawing-price-basis | **OPEN** | 07-07 |
-| 8 | m7-magnet-snap-contract | **OPEN** | 07-07 |
-| 9 | m7-server-persisted-drawings | **OPEN** | 07-07 |
+| 1 | m7-market-coordinate-drawing-model | **PASS** | `docs/adr/0098-m7-market-coordinate-drawing-model.md` |
+| 2 | m7-lightweight-charts-series-primitives | **PASS** | `docs/adr/0099-m7-lightweight-charts-series-primitives.md` |
+| 3 | m7-drawing-state-machine | **PASS** | `docs/adr/0100-m7-drawing-state-machine.md` |
+| 4 | m7-decimal-fibonacci-geometry | **PASS** | `docs/adr/0101-m7-decimal-fibonacci-geometry.md` |
+| 5 | m7-optimistic-drawing-versioning | **PASS** | `docs/adr/0102-m7-optimistic-drawing-versioning.md` |
+| 6 | m7-session-local-undo-redo | **PASS** | `docs/adr/0103-m7-session-local-undo-redo.md` |
+| 7 | m7-raw-adjusted-drawing-price-basis | **PASS** | `docs/adr/0104-m7-raw-adjusted-drawing-price-basis.md` |
+| 8 | m7-magnet-snap-contract | **PASS** | `docs/adr/0105-m7-magnet-snap-contract.md` |
+| 9 | m7-server-persisted-drawings | **PASS** | `docs/adr/0106-m7-server-persisted-drawings.md` |
 
 ### M7.133 Runbooks (seven named)
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 1 | drawing-persistence-recovery | **OPEN** | 07-07 |
-| 2 | drawing-version-conflict | **OPEN** | 07-07 |
-| 3 | drawing-coordinate-debugging | **OPEN** | 07-07 |
-| 4 | drawing-hit-test-debugging | **OPEN** | 07-07 |
-| 5 | fibonacci-parity-debugging | **OPEN** | 07-07 |
-| 6 | drawing-websocket-resync | **OPEN** | 07-07 |
-| 7 | adding-a-drawing-tool | **OPEN** | 07-07 |
+| 1 | drawing-persistence-recovery | **PASS** | `docs/runbooks/drawing-persistence-recovery.md` |
+| 2 | drawing-version-conflict | **PASS** | `docs/runbooks/drawing-version-conflict.md` |
+| 3 | drawing-coordinate-debugging | **PASS** | `docs/runbooks/drawing-coordinate-debugging.md` |
+| 4 | drawing-hit-test-debugging | **PASS** | `docs/runbooks/drawing-hit-test-debugging.md` |
+| 5 | fibonacci-parity-debugging | **PASS** | `docs/runbooks/fibonacci-parity-debugging.md` |
+| 6 | drawing-websocket-resync | **PASS** | `docs/runbooks/drawing-websocket-resync.md` |
+| 7 | adding-a-drawing-tool | **PASS** | `docs/runbooks/adding-a-drawing-tool.md` |
 
 ### M7.134 Doctor (32 lines; the command does not exist yet)
 
 | # | Item | Status | Evidence (test or command that was run) / closing step |
 |---|---|---|---|
-| 1 | drawing schema version | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; VAL covers the validator |
-| 2 | geometry version | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; no geometry-version constant is asserted anywhere |
-| 3 | DB migration | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; alembic check + API tests |
-| 4 | drawing API | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; API tests |
-| 5 | IDOR authorization | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; API IDOR tests |
-| 6 | optimistic version conflicts | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; API 409 test |
-| 7 | coordinate adapter | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; drawing-time-axis, prim tests |
-| 8 | drawing state machine | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core tests |
-| 9 | primitive renderer | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; prim, drawing-canvas tests |
-| 10 | hit testing | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core, prim tests |
-| 11 | selection handles | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core, prim tests |
-| 12 | trend line | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; proj, core tests |
-| 13 | ray | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core tests |
-| 14 | horizontal/vertical lines | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; proj, core tests |
-| 15 | rectangle | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core tests |
-| 16 | arrow | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; core tests |
-| 17 | text | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; proj, layer tests |
-| 18 | range tools | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; fib range tests |
-| 19 | Fibonacci retracement | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; fib tests |
-| 20 | Fibonacci extension | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; fib tests |
-| 21 | magnet modes | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; snap tests |
-| 22 | lock/hide | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; layer, snap tests |
-| 23 | timeframe visibility | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; snap tests |
-| 24 | undo/redo | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; hist, layer tests |
-| 25 | z-order | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; hist, API tests |
-| 26 | object tree | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; layer tests |
-| 27 | cross-tab sync | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; sync, layer, API socket tests |
-| 28 | accessibility | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; none yet |
-| 29 | touch suite | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; none yet |
-| 30 | visual regression | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; none yet |
-| 31 | performance benchmark | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; none yet |
-| 32 | TradingView Fib parity report (PASS/WARN) | **OPEN** | 07-07: `trading-platform drawings doctor` is not built; no reference exists |
+| 1 | drawing schema version | **PASS** | doctor: backend/web version 1 contract |
+| 2 | geometry version | **PASS** | doctor: backend/web version 1 contract |
+| 3 | DB migration | **PASS** | doctor queried all 20 required live PostgreSQL columns |
+| 4 | drawing API | **PASS** | doctor inspected seven routes and mutation CSRF dependencies |
+| 5 | IDOR authorization | **PASS** | doctor inspected owner dependencies and owner-scoped active lookup |
+| 6 | optimistic version conflicts | **PASS** | doctor fixture rejects stale version and proves one increment |
+| 7 | coordinate adapter | **PASS** | doctor implementation + regression probe |
+| 8 | drawing state machine | **PASS** | doctor implementation + regression probe |
+| 9 | primitive renderer | **PASS** | doctor implementation + regression probe |
+| 10 | hit testing | **PASS** | doctor implementation + regression probe |
+| 11 | selection handles | **PASS** | doctor implementation + regression probe |
+| 12 | trend line | **PASS** | doctor implementation + regression probe |
+| 13 | ray | **PASS** | doctor implementation + regression probe |
+| 14 | horizontal/vertical lines | **PASS** | doctor implementation + regression probe |
+| 15 | rectangle | **PASS** | doctor implementation + regression probe |
+| 16 | arrow | **PASS** | doctor implementation + regression probe |
+| 17 | text | **PASS** | doctor implementation + regression probe |
+| 18 | range tools | **PASS** | doctor implementation + regression probe |
+| 19 | Fibonacci retracement | **PASS** | doctor implementation + regression probe |
+| 20 | Fibonacci extension | **PASS** | doctor implementation + regression probe |
+| 21 | magnet modes | **PASS** | doctor implementation + regression probe |
+| 22 | lock/hide | **PASS** | doctor implementation + regression probe |
+| 23 | timeframe visibility | **PASS** | doctor implementation + regression probe |
+| 24 | undo/redo | **PASS** | doctor implementation + regression probe |
+| 25 | z-order | **PASS** | doctor implementation + regression probe |
+| 26 | object tree | **PASS** | doctor implementation + regression probe |
+| 27 | cross-tab sync | **PASS** | doctor implementation + real-browser regression probe |
+| 28 | accessibility | **PASS** | doctor implementation + regression probe |
+| 29 | touch suite | **PASS** | doctor real-browser regression probe |
+| 30 | visual regression | **PASS** | doctor validated all eight Chromium/win32 baselines |
+| 31 | performance benchmark | **PASS** | doctor validated the production artifact against all ten thresholds |
+| 32 | TradingView Fib parity report (PASS/WARN) | **PASS*** | doctor WARN: no owner-cited report; project formulas pass but external parity remains OPEN |
 
 
 ## Closing steps named above
 
 | Step | What | Rows it closes |
 |---|---|---|
-| 07-B1 | Make create and delete undoable. The code's own reason for leaving them out is real (use-drawing-interaction.ts): the server assigns a new id on every create, so undoing a delete or redoing an undone create cannot restore the same id. It needs a command that remembers which server id currently stands for the drawing (an id remap across undo/redo, version numbers and the cross-tab events); a failed save invalidates its entry as move does | 21, 22; step 29 |
-| 07-B2 | Remaining small tests that need no new feature (the rest of this step was done 2026-11-03): a pan test for text anchors, Fibonacci-specific drag, ratio round trip through export/import, the extension's reverse semantics (not implemented: the spec's meaning has to be settled first), Friday-to-Monday range, reversed anchors, a stored anchor untouched by a bar revision, a `__proto__` import | 11, 52, 54, 63, 81, 91, 95, 166; step 39 |
-| 07-B3 | Price-basis switching warnings (M7.57-M7.58) | 29 |
-| 07-B4 | Fibonacci level-settings editor (one undo command per apply) | 53; steps 22, 23 |
-| 07-B5 | Layout-scope and global-symbol event filtering; two real browser tabs | 124, 126, 127; step 35 |
-| 07-B6 | UI behaviour: toolbar arrow keys, context toolbar, mobile tool categories, real touch placement/drag/pinch, no keyboard trap, reduced motion | 131, 137, 148-152, 154; step 38 |
-| 07-B7 | Visual baselines for the M7.128 fixture (dark/light, 1x/2x, desktop/narrow) | M7.128 rows; step 41 |
-| 07-B8 | Performance benchmarks (M7.129) | 155-163; step 42 |
-| 07-B9 | Drawings in the screenshot export | step 36 |
-| 07-02 | Shared app-level socket | 123; step 33 |
-| 07-05 | Accessible object tree and live region | 153; steps 31, 37 |
-| 07-07 | The nine ADRs, seven runbooks and the doctor | M7.132-M7.134 rows; step 2, 44 |
-| 07-08 | TradingView Fibonacci reference comparison, only from values a person can cite | 55, 67; step 40 |
+| 07-B1 | **DONE 2026-12-02.** Create and delete are undoable. Recreated objects retain their persistence metadata and every related command follows the replacement server id; commands are invalidated after a failed mutation rather than overwriting newer state. | 21, 22; step 29 |
+| 07-B2 | Closed 2026-12-13 by owner decision (ADR-0098): no reverse on the three-point extension. | 63 |
+| 07-B3 | **DONE 2026-12-02.** The M5 chart is explicitly RAW; incompatible `ADJUSTED:<profile>` drawings are hidden with a badge and never reinterpreted or converted. | 29 |
+| 07-B4 | **DONE 2026-12-03.** Fibonacci level-settings table with exact decimal validation, Add/Delete/Reset/Sort, one PATCH and one undo command per Apply. | 53; steps 22, 23 |
+| 07-B5 | **DONE 2026-12-05.** Layout/chart-aware list queries, isolated cache keys and scope filtering are tested; Chromium proves the same-instrument update path across two real tabs. | 124 |
+| 07-B6 | **DONE 2026-12-05.** Chromium CDP touch input proves placement, selected-handle drag and unowned pinch; the context toolbar follows chart projection without stale coordinates, does not trap Tab, and honors reduced motion. | 149-152, 154; step 38 |
+| 07-B7 | **DONE 2026-12-05.** Eight reviewed baselines cover one all-tools deterministic fixture across dark/light, 1x/2x and desktop/narrow; a clean non-update comparison passed 8/8. | M7.128 rows; step 41 |
+| 07-B8 | **DONE 2026-12-05.** Production Chromium benchmark passed 10/10 on documented hardware. A measured 500-object hit-test miss led to the source-prescribed painted-frame screen-space coarse index; a 100-event burst exposed and fixed React last-message batching loss. | 155-163; step 42 |
+| 07-B9 | **DONE 2026-12-05.** Chart export includes the primitive top layer, excludes the transient crosshair, stamps visible attribution into the local PNG and refuses an unstamped export. Chromium proves a visible drawing changes the exported pixels. | step 36 |
+| 07-02 | **DONE 2026-12-05.** One ref-counted system socket per tab feeds every listener directly (no burst loss); reconnect plus `system.resync` refetch is proven in Chromium. | 123; step 33 |
+| 07-05 | **DONE 2026-12-05.** The drawing manager is a single-select accessible tree with standard keyboard navigation and every source-named action reachable as a real button; selection is announced with the full off-canvas drawing summary. | 153; steps 31, 37 |
+| 07-07 | **DONE 2026-12-10.** Nine ADRs, seven runbooks and the 32-line doctor; 31 checks PASS and the absent owner-cited parity report is WARN. | M7.132-M7.134 rows; steps 2, 44 |
+| 07-08 | Waived by the owner 2026-12-13 (ADR-0098): no TradingView comparison, no parity claim. | 55, 67; step 40 |

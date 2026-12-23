@@ -43,6 +43,43 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # apps/api/src/trading_platform/core/config.py -> repo root is 5 parents up.
 _REPO_ROOT = Path(__file__).resolve().parents[5]
 
+# The installed desktop app (ADR-0103) has no repository. Its launcher names the two files that
+# cannot be found relative to one: the user's own settings file (provider keys saved in the app)
+# and the migration scripts. Unset in development, where the repository's own paths apply.
+SETTINGS_FILE_VARIABLE = "AGICI_SETTINGS_FILE"
+MIGRATIONS_DIR_VARIABLE = "AGICI_MIGRATIONS_DIR"
+
+
+def _path_from_environment(name: str, default: Path) -> Path:
+    raw = os.environ.get(name, "").strip()
+    return Path(raw) if raw else default
+
+
+def settings_file() -> Path:
+    """The dotenv file in use: the installed app's settings file or the repo ``.env``."""
+
+    return Path(str(Settings.model_config.get("env_file") or ""))
+
+
+def writable_settings_file() -> Path:
+    """The one dotenv file this server may change: the file the launcher named, and only if it is
+    the file in use. The ``.env`` of a checkout belongs to whoever edits it and is never written,
+    whatever mode the server believes it is in."""
+
+    named = os.environ.get(SETTINGS_FILE_VARIABLE, "").strip()
+    path = settings_file()
+    if not named or Path(named) != path or path == _REPO_ROOT / ".env":
+        raise RuntimeError(f"{SETTINGS_FILE_VARIABLE} does not name the settings file in use")
+    return path
+
+
+def migrations_dir() -> Path:
+    """Where the Alembic scripts are: ``apps/api/migrations``, or the installed app's copy."""
+
+    return _path_from_environment(
+        MIGRATIONS_DIR_VARIABLE, Path(__file__).resolve().parents[3] / "migrations"
+    )
+
 
 class DatabaseSettings(BaseModel):
     """PostgreSQL connection settings (M1.6.1), secret-file-backed (M1.6.3)."""
@@ -201,7 +238,7 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=str(_REPO_ROOT / ".env"),
+        env_file=str(_path_from_environment(SETTINGS_FILE_VARIABLE, _REPO_ROOT / ".env")),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -219,6 +256,19 @@ class Settings(BaseSettings):
     # real-browser E2E run); keep this in sync with vite.config.ts.
     app_frontend_origin: str = "http://127.0.0.1:5173"
     app_debug: bool = False
+
+    # ADR-0103: the installed desktop app. One loopback origin serves the web build and the API.
+    # The launcher sets these; nothing else turns desktop mode on.
+    desktop_mode: bool = False
+    desktop_web_root: Path | None = None
+    # SHA-256 of the one-time token that allows creating the first owner (never the token itself)
+    desktop_owner_token_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    # Written by the launcher when the user starts "reset password"; used up by one reset
+    desktop_reset_file: Path | None = None
+
+    # Coinbase's terms do not fit an app given to the public: off unless whoever runs this from
+    # source turns it on for themselves. The installed app cannot turn it on at all.
+    market_data_coinbase_enabled: bool = False
 
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5432
@@ -332,7 +382,12 @@ class Settings(BaseSettings):
     def _fail_fast_and_build_groups(self) -> Settings:
         if self.app_env == "production" and self.app_debug:
             raise ValueError("APP_DEBUG must not be enabled when APP_ENV=production")
-        if self.app_env == "production" and not self.session_cookie_secure:
+        if self.desktop_mode:
+            self._check_desktop_mode()
+            self.market_data_coinbase_enabled = False
+        # The desktop app is plain HTTP on this computer's loopback address, where there is no
+        # certificate to make a Secure cookie possible (ADR-0103); everything else needs one.
+        elif self.app_env == "production" and not self.session_cookie_secure:
             raise ValueError("SESSION_COOKIE_SECURE must not be disabled when APP_ENV=production")
         if self.app_env == "production" and self.ai_provider == "fake":
             raise ValueError("AI_PROVIDER=fake is for tests and development, not production")
@@ -365,6 +420,16 @@ class Settings(BaseSettings):
         )
         return self
 
+    def _check_desktop_mode(self) -> None:
+        if self.app_host != "127.0.0.1":
+            raise ValueError("DESKTOP_MODE requires APP_HOST=127.0.0.1 (this computer only)")
+        if self.app_frontend_origin != f"http://127.0.0.1:{self.app_port}":
+            raise ValueError(
+                "DESKTOP_MODE requires APP_FRONTEND_ORIGIN to be the app's own address"
+            )
+        if self.desktop_web_root is None or not (self.desktop_web_root / "index.html").is_file():
+            raise ValueError(f"DESKTOP_WEB_ROOT has no index.html: {self.desktop_web_root}")
+
     @property
     def database(self) -> DatabaseSettings:
         return self._database
@@ -386,6 +451,28 @@ class Settings(BaseSettings):
         return self._ai
 
 
+# Providers whose terms do not allow an app given to the public, or are not settled yet. The
+# installed app behaves as if these keys did not exist, wherever they were set, and offers no form
+# for them (``meta/provider_keys.py``, ``meta/setup_check.py``). To allow one again, take its names
+# out of this set: nothing else has to change. A checkout run from source is not affected.
+# The SEC address is here because the SEC list only adds details to stocks that Nasdaq's lists
+# created, and those are off there: the app would ask for an address and give nothing for it.
+OFF_IN_DESKTOP_APP = frozenset(
+    {
+        "ALPACA_API_KEY_ID",
+        "ALPACA_API_SECRET_KEY",
+        "FRED_API_KEY",
+        "SEC_USER_AGENT_CONTACT_EMAIL",
+    }
+)
+
+
+def _off(name: str) -> bool:
+    # the launcher's own variable: the user's settings file is not asked
+    desktop = os.environ.get("DESKTOP_MODE", "").strip().lower() in ("true", "1")
+    return desktop and name in OFF_IN_DESKTOP_APP
+
+
 def provider_credentials_present(names: Sequence[str]) -> dict[str, bool]:
     """For each environment-variable *name*, whether a non-empty value is
     configured — in the process environment or the repo ``.env``.
@@ -396,9 +483,10 @@ def provider_credentials_present(names: Sequence[str]) -> dict[str, bool]:
     is the one place allowed to read the environment/dotenv (M1.6.1).
     """
 
-    dotenv = _read_dotenv(Path(str(Settings.model_config.get("env_file") or "")))
+    dotenv = _read_dotenv(settings_file())
     return {
-        name: bool((os.environ.get(name) or "").strip() or dotenv.get(name, "").strip())
+        name: not _off(name)
+        and bool((os.environ.get(name) or "").strip() or dotenv.get(name, "").strip())
         for name in names
     }
 
@@ -412,9 +500,11 @@ def read_provider_credentials(names: Sequence[str]) -> dict[str, SecretStr]:
     values never go into a response, a log line, an error, or anything an AI component can see.
     """
 
-    dotenv = _read_dotenv(Path(str(Settings.model_config.get("env_file") or "")))
+    dotenv = _read_dotenv(settings_file())
     found: dict[str, SecretStr] = {}
     for name in names:
+        if _off(name):
+            continue
         value = (os.environ.get(name) or "").strip() or dotenv.get(name, "").strip()
         if value:
             found[name] = SecretStr(value)
@@ -426,10 +516,10 @@ def sec_user_agent() -> str | None:
     ``auth_type: user_agent_declaration``). These two values are public identification, not
     secrets; returns None when either is unset so the caller can refuse to contact the SEC."""
 
-    dotenv = _read_dotenv(Path(str(Settings.model_config.get("env_file") or "")))
+    dotenv = _read_dotenv(settings_file())
 
     def _value(name: str) -> str:
-        return (os.environ.get(name) or dotenv.get(name) or "").strip()
+        return "" if _off(name) else (os.environ.get(name) or dotenv.get(name) or "").strip()
 
     app_name, contact = _value("SEC_USER_AGENT_APP_NAME"), _value("SEC_USER_AGENT_CONTACT_EMAIL")
     return f"{app_name} {contact}" if app_name and contact else None

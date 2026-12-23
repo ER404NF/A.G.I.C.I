@@ -14,6 +14,8 @@ from trading_platform.marketdata.providers import coinbase_ws_transport as modul
 from trading_platform.marketdata.providers.coinbase_ws_transport import CoinbaseWsTransport
 from trading_platform.marketdata.providers.errors import ProviderError, ProviderErrorCategory
 
+pytestmark = pytest.mark.usefixtures("coinbase_on")
+
 
 class FakeResponse:
     def __init__(self, status_code: int) -> None:

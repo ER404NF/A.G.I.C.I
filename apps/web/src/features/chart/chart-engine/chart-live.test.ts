@@ -177,6 +177,10 @@ describe('what the live feed says about itself', () => {
     )
     expect(notice?.badge).toBe('Stored data · live on 1m')
     expect(liveNotice({ ...ok, wanted: false })?.badge).toBeUndefined()
+    // a source whose data is not kept never says "stored"
+    const kept = liveNotice({ ...ok, timeframeSeconds: 900, stored: false })
+    expect(kept?.badge).toBe('Live on 1m')
+    expect(kept?.text).not.toMatch(/stored/i)
   })
 
   it('a refused subscription gives the server reason', () => {

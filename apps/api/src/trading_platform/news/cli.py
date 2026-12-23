@@ -516,17 +516,22 @@ async def _cycle(
     config: Any,
     source: str | None,
     force: bool,
+    on_error: Callable[[Any, Exception], None] | None = None,
 ) -> list[Any]:
     from trading_platform.core.clock import SystemClock
     from trading_platform.data_sources.directory_fetch import HttpDirectoryFetcher
     from trading_platform.fundamentals.ingestion.raw_store import RawArtifactStore
     from trading_platform.news.discovery import HOST, SOURCE_ID, query_url, run_discovery
+    from trading_platform.news.feeds import MAX_FEED_BYTES
     from trading_platform.news.scheduler import CycleEntry, run_cycle
 
     await asyncio.to_thread(root.mkdir, parents=True, exist_ok=True)
     store = RawArtifactStore(root)
     async with HttpDirectoryFetcher(
-        allowed_hosts=config.allowed_hosts(), user_agent=config.user_agent, transport=_transport
+        allowed_hosts=config.allowed_hosts(),
+        user_agent=config.user_agent,
+        max_bytes=MAX_FEED_BYTES,
+        transport=_transport,
     ) as fetcher:
         entries: list[Any] = await run_cycle(
             factory,
@@ -536,6 +541,7 @@ async def _cycle(
             clock=SystemClock(),
             only_source=source,
             force=force,
+            on_error=on_error,
         )
     if source is None or source == SOURCE_ID:
         # discovery comes AFTER the official feeds, so it can never delay them (M9.8)
@@ -592,14 +598,36 @@ def _cmd_watch(args: argparse.Namespace) -> int:
         return 2
 
     async def work(factory: async_sessionmaker[AsyncSession], root: Path) -> int:
-        done = 0
+        done = failed = 0
+
+        def report(where: str, exc: Exception) -> None:
+            # the kind of error only: a database error's text can carry connection details
+            print(f"ERROR         {where}  {type(exc).__name__}; trying again", flush=True)
+
         while args.cycles is None or done < args.cycles:
-            entries = await _cycle(factory, root, config, args.source, False)
-            for line in _format_entries(entries):
-                print(line, flush=True)
+            # it runs for weeks unattended: a database restart or a full disk is waited out
+            try:
+                entries = await _cycle(
+                    factory,
+                    root,
+                    config,
+                    args.source,
+                    False,
+                    on_error=lambda plan, exc: report(plan.feed.url, exc),
+                )
+            except Exception as exc:  # noqa: BLE001
+                failed += 1
+                report("the cycle", exc)
+            else:
+                failed = 0
+                # a paused feed is said once, by the failure that paused it
+                shown = [e for e in entries if e.result.outcome.value != "CIRCUIT_OPEN"]
+                for line in _format_entries(shown):
+                    print(line, flush=True)
             done += 1
             if args.cycles is None or done < args.cycles:
-                await asyncio.sleep(args.cycle_seconds)
+                backoff = min(2 ** min(failed, 9), 300) if failed else 0
+                await asyncio.sleep(max(args.cycle_seconds, backoff))
         return done
 
     try:

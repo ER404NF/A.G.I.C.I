@@ -24,9 +24,11 @@ export interface LegendRow {
 // M6.260 asks for decimals by indicator type (RSI 2, price-like values at price precision, ROC 2-4,
 // OBV a volume formatter). Plots do not yet carry their indicator type, so this is the one rule that
 // serves them all: two decimals from 1 upward, four below 1. The underlying value is never rounded
-// (the legend only formats what it shows).
-export function formatLegendValue(value: number): string {
-  const decimals = Math.abs(value) >= 1 || value === 0 ? 2 : 4
+// (the legend only formats what it shows). `priceDecimals` is given for a line on the price scale: a
+// currency pair near 1.0677 shows its own decimals, because two would hide every movement.
+export function formatLegendValue(value: number, priceDecimals = 2): string {
+  const size = Math.abs(value)
+  const decimals = value === 0 || size >= 10 ? 2 : size >= 1 ? priceDecimals : 4
   return value.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -63,8 +65,12 @@ function valueAt(data: readonly Datum[], time: number | null): number | null {
 // M6.274: the same values, as a sentence for the textual chart summary and the keyboard reading
 // of one bar. `time === null` reads the latest defined values. A bar with no value says so in words
 // (never a zero), and an output is named only when the indicator has several.
-export function indicatorSentence(plots: readonly IndicatorPlot[], time: number | null): string {
-  const rows = legendRows(plots, time)
+export function indicatorSentence(
+  plots: readonly IndicatorPlot[],
+  time: number | null,
+  priceDecimals = 2,
+): string {
+  const rows = legendRows(plots, time, priceDecimals)
   if (rows.length === 0) return ''
   const parts = rows.map((row) => {
     const values = row.values.map((value) => {
@@ -76,7 +82,11 @@ export function indicatorSentence(plots: readonly IndicatorPlot[], time: number 
   return `Indicators: ${parts.join('; ')}.`
 }
 
-export function legendRows(plots: readonly IndicatorPlot[], time: number | null): LegendRow[] {
+export function legendRows(
+  plots: readonly IndicatorPlot[],
+  time: number | null,
+  priceDecimals = 2,
+): LegendRow[] {
   const rows = new Map<string, LegendRow>()
   for (const plot of plots) {
     let row = rows.get(plot.instanceId)
@@ -88,7 +98,8 @@ export function legendRows(plots: readonly IndicatorPlot[], time: number | null)
     row.values.push({
       outputKey: plot.outputKey,
       value,
-      text: value === null ? NO_VALUE : formatLegendValue(value),
+      text:
+        value === null ? NO_VALUE : formatLegendValue(value, plot.onPriceScale ? priceDecimals : 2),
       colorSlot: plot.colorSlot,
       color: plot.color,
       signColoured: plot.kind === 'histogram',

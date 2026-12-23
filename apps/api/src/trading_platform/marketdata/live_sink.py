@@ -6,6 +6,9 @@
 * the latest-state updater (coalesced: only the newest quote/trade per instrument is written),
 * the gap monitor (disconnect and sequence gaps become rows in ``market_data_gaps``).
 
+A provider whose data may not be kept (``session_memory``) goes to the browser bus and to memory
+only: nothing of it, not even a gap, ever reaches a write buffer.
+
 Nothing here awaits: ``on_events`` runs inside the provider read loop and must never block it.
 The asynchronous work (database writes) happens in the ``flush_*`` methods, which a periodic
 task calls. Bounded buffers follow M4.68: presentation state coalesces, but CANONICAL bar loss is
@@ -41,6 +44,12 @@ from trading_platform.marketdata.models import (
     MarketTrade,
 )
 from trading_platform.marketdata.providers.contracts import ProviderEvent
+from trading_platform.marketdata.quote_bars import QuoteBarBuilder
+from trading_platform.marketdata.session_memory import (
+    MEMORY_ONLY_PROVIDERS,
+    SESSION_MEMORY,
+    SessionMemory,
+)
 
 BASE_TIMEFRAME_SECONDS = 60
 
@@ -81,10 +90,12 @@ class LiveMarketSink:
     streamed_instruments: Callable[[], list[uuid.UUID]]
     build_bars_from_trades: bool = True  # False when the provider sends its own bars
     session_of: SessionClassifier = unknown_session
+    build_bars_from_quotes: bool = False  # True when the market publishes no trades (forex)
     writer_max: int = 20_000
     state: ConnectionState = ConnectionState.DISCONNECTED
     stats: SinkStats = field(default_factory=SinkStats)
     _builders: dict[uuid.UUID, TickBarBuilder] = field(default_factory=dict)
+    _quote_builders: dict[uuid.UUID, QuoteBarBuilder] = field(default_factory=dict)
     _bars: list[MarketBar] = field(default_factory=list)
     _quotes: OrderedDict[tuple[uuid.UUID, str, str], MarketQuote] = field(
         default_factory=OrderedDict
@@ -96,6 +107,12 @@ class LiveMarketSink:
         default_factory=OrderedDict
     )
     _gaps: list[tuple[uuid.UUID, DetectedGap]] = field(default_factory=list)
+    # decided from the provider, not passed in, so no caller can forget it
+    _memory: SessionMemory | None = field(init=False, default=None)
+
+    def __post_init__(self) -> None:
+        if self.source.provider_id in MEMORY_ONLY_PROVIDERS:
+            self._memory = SESSION_MEMORY
 
     # -- LiveSink protocol (all synchronous and non-blocking) ---------------------------------
     def on_events(self, events: list[ProviderEvent]) -> None:
@@ -103,12 +120,17 @@ class LiveMarketSink:
             self.stats.events += 1
             self.bus.publish([event])
             if event.quote is not None:
-                self._remember(
-                    self._quotes,
-                    (event.quote.instrument_id, event.quote.provider_id, event.quote.feed_id),
-                    event.quote,
-                )
-            if event.trade is not None:
+                if self._memory is not None:
+                    self._memory.put_quote(event.quote)
+                else:
+                    self._remember(
+                        self._quotes,
+                        (event.quote.instrument_id, event.quote.provider_id, event.quote.feed_id),
+                        event.quote,
+                    )
+                if self.build_bars_from_quotes:
+                    self._build_from_quote(event.quote)
+            if event.trade is not None and self._memory is None:
                 trade = event.trade
                 self._remember(
                     self._trades, (trade.instrument_id, trade.provider_id, trade.feed_id), trade
@@ -122,6 +144,8 @@ class LiveMarketSink:
         self.state = state
 
     def on_gap(self, gap: GapNotice) -> None:
+        if self._memory is not None:
+            return  # nothing is stored, so there is nothing to repair
         if gap.symbol is not None:
             instrument = self.symbol_to_instrument(gap.symbol)
             targets = [instrument] if instrument else []
@@ -161,6 +185,20 @@ class LiveMarketSink:
             self.stats.latest_coalesced += 1  # only the newest state is ever written
         store[key] = value
 
+    def _build_from_quote(self, quote: MarketQuote) -> None:
+        builder = self._quote_builders.get(quote.instrument_id)
+        if builder is None:
+            builder = QuoteBarBuilder(
+                timeframe_seconds=BASE_TIMEFRAME_SECONDS, session_of=self.session_of
+            )
+            if self._memory is not None:  # a reconnect goes on with the minute it left
+                builder.resume(self._memory.last_bar(quote.instrument_id))
+            self._quote_builders[quote.instrument_id] = builder
+        for bar in builder.add(quote, now_ns=self.clock_ns()):
+            self.stats.bars_built += 1
+            self.bus.publish([ProviderEvent(bar=bar)])
+            self._store_bar(bar)
+
     def _build(self, trade: MarketTrade) -> None:
         builder = self._builders.get(trade.instrument_id)
         if builder is None:
@@ -176,6 +214,9 @@ class LiveMarketSink:
             self._store_bar(bar)
 
     def _store_bar(self, bar: MarketBar) -> None:
+        if self._memory is not None:
+            self._memory.put_bar(bar)
+            return
         self._remember(
             self._latest_bars,
             (bar.instrument_id, bar.provider_id, bar.feed_id, bar.timeframe_seconds),

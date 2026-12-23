@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/input'
 import { useToast } from '../../components/ui/toast'
 import { Z } from '../../lib/z-index'
 import { instrumentPath } from '../../router/routes'
+import { SectionsManager } from './sections-manager'
 import {
   moved,
   mutationMessage,
@@ -244,6 +245,11 @@ export function ListSection({
           ))}
         </ul>
       )}
+      <SectionsManager
+        watchlistId={summary.watchlist_id}
+        name={summary.name}
+        items={items.map((i) => ({ instrument_id: i.instrument_id, symbol: i.symbol }))}
+      />
     </section>
   )
 }

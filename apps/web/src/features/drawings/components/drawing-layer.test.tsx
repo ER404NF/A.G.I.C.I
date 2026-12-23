@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockApi, type ApiCall } from '../../../test/mock-api'
+import { DESKTOP, MOBILE, setViewport } from '../../../test/viewport'
 import type { WSEnvelope } from '../../../api/websocket'
 import type { DrawingAnchor, DrawingTool } from '../drawing.types'
 import { copyToClipboard } from '../drawing-history'
@@ -12,7 +13,7 @@ import type { DrawingHit } from '../../chart/chart-engine/lwc-drawings-primitive
 import type { DrawingChartPort } from '../use-drawing-interaction'
 import { DrawingLayer } from './drawing-layer'
 
-// M7.87: `useDrawingInteraction` opens a real `useSystemSocket()`, so every mount in this file now
+// M7.87: `useDrawingInteraction` subscribes to the real shared system socket, so every mount here
 // opens a socket — stubbed globally (not just for the sync tests below) the same way
 // `SystemSocketPanel.test.tsx` already does, so no test anywhere in this file depends on jsdom's own
 // (nonexistent) WebSocket, and the sync tests can drive it deterministically.
@@ -91,11 +92,19 @@ function projectFor(anchor: DrawingAnchor): { x: number; y: number } | null {
 }
 
 function makePort() {
+  let drawingViewListener: (() => void) | null = null
   const port = {
     anchorAt: vi.fn((point: { x: number; y: number }, tool: DrawingTool) =>
       anchorFor(point.x, point.y, tool),
     ),
     projectAnchor: vi.fn((anchor: DrawingAnchor) => projectFor(anchor)),
+    paneRect: vi.fn(() => ({ left: 0, top: 0, right: 400, bottom: 420 })),
+    subscribeDrawingView: vi.fn((listener: () => void) => {
+      drawingViewListener = listener
+      return () => {
+        if (drawingViewListener === listener) drawingViewListener = null
+      }
+    }),
     hitTestDrawing: vi.fn((): DrawingHit | null => null),
     setDrawings: vi.fn(),
     setDraftDrawing: vi.fn(),
@@ -103,12 +112,17 @@ function makePort() {
     setInteractive: vi.fn(),
     setMagnetMode: vi.fn(),
   }
-  return port satisfies DrawingChartPort
+  port satisfies DrawingChartPort
+  return {
+    ...port,
+    emitDrawingView: () => drawingViewListener?.(),
+  }
 }
 
 let container: HTMLDivElement
 
 beforeEach(() => {
+  setViewport(DESKTOP)
   container = document.createElement('div')
   document.body.appendChild(container)
   MockWebSocket.instances = []
@@ -120,10 +134,22 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function pointer(type: string, x: number, y: number, init: MouseEventInit = {}) {
-  container.dispatchEvent(
-    new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, ...init }),
-  )
+type PointerInit = MouseEventInit & { pointerId?: number; pointerType?: string }
+
+function pointer(type: string, x: number, y: number, init: PointerInit = {}) {
+  const { pointerId = 1, pointerType = 'mouse', ...mouse } = init
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    clientX: x,
+    clientY: y,
+    button: 0,
+    ...mouse,
+  })
+  Object.defineProperties(event, {
+    pointerId: { value: pointerId },
+    pointerType: { value: pointerType },
+  })
+  container.dispatchEvent(event)
 }
 
 function click(x: number, y: number, init: MouseEventInit = {}) {
@@ -143,6 +169,8 @@ async function mount(
   routes: Parameters<typeof mockApi>[0],
   port: ReturnType<typeof makePort> = makePort(),
   timeframeSeconds = 86_400,
+  layoutId: string | null = null,
+  chartSlotId: string | null = null,
 ) {
   const calls = mockApi({
     'GET /api/v1/drawings': { status: 200, body: { drawings: [] } },
@@ -155,6 +183,8 @@ async function mount(
         port={port}
         container={container}
         instrumentId={INSTRUMENT}
+        layoutId={layoutId}
+        chartSlotId={chartSlotId}
         timeframeSeconds={timeframeSeconds}
       />
     </QueryClientProvider>,
@@ -178,6 +208,60 @@ describe('DrawingLayer: the toolbar (M7.91-M7.99)', () => {
     expect((tool('Delete selected drawing') as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it('moves through enabled toolbar controls with arrows, Home and End', async () => {
+    await mount({})
+    const trend = tool('Trend line')
+    trend.focus()
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(tool('Ray'))
+    await userEvent.keyboard('{End}')
+    expect(document.activeElement).toBe(tool('Magnet: Off'))
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(trend) // wraps
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(document.activeElement).toBe(tool('Magnet: Off'))
+    await userEvent.keyboard('{Home}')
+    expect(document.activeElement).toBe(trend)
+  })
+
+  it('skips disabled actions and leaves Tab to the browser', async () => {
+    await mount({})
+    const keepDrawing = screen.getByRole('checkbox', { name: 'Keep drawing' })
+    keepDrawing.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(tool('Paste'))
+
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    tool('Paste').dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(tool('Paste'))
+  })
+
+  it('shows one of the six collapsed tool categories on a phone', async () => {
+    setViewport(MOBILE)
+    await mount({})
+    const categories = screen.getByRole('group', { name: 'Drawing tool categories' })
+    expect(within(categories).getAllByRole('button')).toHaveLength(6)
+    for (const name of ['Lines', 'Shapes', 'Measure', 'Fib', 'Text', 'Manage']) {
+      expect(within(categories).getByRole('button', { name })).toBeTruthy()
+    }
+
+    expect(tool('Trend line')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Rectangle' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Fib retracement' })).toBeNull()
+
+    await userEvent.click(within(categories).getByRole('button', { name: 'Fib' }))
+    expect(tool('Fib retracement')).toBeTruthy()
+    expect(tool('Trend-based Fib extension')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Trend line' })).toBeNull()
+
+    await userEvent.click(within(categories).getByRole('button', { name: 'Manage' }))
+    expect(tool('Paste')).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'Keep drawing' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Fib retracement' })).toBeNull()
+  })
+
   it('cannot start a drawing before the chart exists', async () => {
     mockApi({ 'GET /api/v1/drawings': { status: 200, body: { drawings: [] } } })
     const client = new QueryClient()
@@ -187,6 +271,8 @@ describe('DrawingLayer: the toolbar (M7.91-M7.99)', () => {
           port={null}
           container={null}
           instrumentId={INSTRUMENT}
+          layoutId={null}
+          chartSlotId={null}
           timeframeSeconds={86_400}
         />
       </QueryClientProvider>,
@@ -490,6 +576,35 @@ describe('DrawingLayer: placing a drawing (M7.5-M7.8)', () => {
     ])
   })
 
+  it('places with a single touch and keeps the touch-specific anchor contract', async () => {
+    const { calls, port } = await mount({
+      'POST /api/v1/drawings': { status: 201, body: dto('touch-line') },
+    })
+    await userEvent.click(tool('Horizontal line'))
+    act(() => {
+      pointer('pointerdown', 50, 50, { pointerId: 7, pointerType: 'touch' })
+      pointer('pointerup', 50, 50, { pointerId: 7, pointerType: 'touch' })
+    })
+    await waitFor(() => expect(posts(calls)).toHaveLength(1))
+    expect(port.anchorAt).toHaveBeenCalledWith({ x: 50, y: 50 }, 'HORIZONTAL_LINE', 'touch', false)
+  })
+
+  it('leaves a two-finger gesture to chart pinch when no drawing handle owns it', async () => {
+    const { calls, port } = await mount({})
+    await userEvent.click(tool('Trend line'))
+    act(() => {
+      pointer('pointerdown', 30, 40, { pointerId: 1, pointerType: 'touch' })
+      pointer('pointerdown', 90, 40, { pointerId: 2, pointerType: 'touch' })
+      pointer('pointermove', 20, 40, { pointerId: 1, pointerType: 'touch' })
+      pointer('pointermove', 100, 40, { pointerId: 2, pointerType: 'touch' })
+      pointer('pointerup', 20, 40, { pointerId: 1, pointerType: 'touch' })
+      pointer('pointerup', 100, 40, { pointerId: 2, pointerType: 'touch' })
+    })
+    expect(posts(calls)).toHaveLength(0)
+    expect(port.setInteractive).not.toHaveBeenCalledWith(false)
+    expect(screen.getByText(/place the first of 2 points/)).toBeTruthy()
+  })
+
   it('a click while the chart cannot answer (no anchor) places nothing', async () => {
     const port = makePort()
     port.anchorAt.mockReturnValue(null)
@@ -582,7 +697,7 @@ describe('DrawingLayer: placing a drawing (M7.5-M7.8)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Could not save the drawing. Nothing was changed.',
     )
-    expect(screen.queryByRole('list', { name: 'Drawings on this chart' })).toBeNull()
+    expect(screen.queryByRole('tree', { name: 'Drawings on this chart' })).toBeNull()
   })
 })
 
@@ -845,6 +960,50 @@ describe('DrawingLayer: selecting and deleting (M7.9-M7.10, M7.75)', () => {
     await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith(null))
   })
 
+  it('reprojects the selected context toolbar and never leaves stale offscreen coordinates', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValueOnce({ id: 'a', kind: 'BODY', handle: null })
+    await mount(existing, port)
+
+    click(30, 30)
+    const selectedActions = await screen.findByRole('toolbar', {
+      name: 'Selected drawing actions',
+    })
+    const overlay = selectedActions.parentElement!
+    expect(overlay.dataset.anchorX).toBe('0.00')
+
+    port.projectAnchor.mockImplementation((anchor) => {
+      const projected = projectFor(anchor)
+      return projected === null ? null : { x: projected.x + 40, y: projected.y + 80 }
+    })
+    act(() => port.emitDrawingView())
+    await waitFor(() => expect(overlay.dataset.anchorX).toBe('45.00'))
+    expect(overlay.dataset.anchorY).toBe('70.00')
+
+    port.projectAnchor.mockImplementation((anchor) => {
+      const projected = projectFor(anchor)
+      return projected === null ? null : { x: projected.x + 500, y: projected.y + 80 }
+    })
+    act(() => port.emitDrawingView())
+    await waitFor(() =>
+      expect(screen.queryByRole('toolbar', { name: 'Selected drawing actions' })).toBeNull(),
+    )
+
+    port.projectAnchor.mockImplementation((anchor) => {
+      const projected = projectFor(anchor)
+      return projected === null ? null : { x: projected.x + 80, y: projected.y + 100 }
+    })
+    act(() => port.emitDrawingView())
+    const returned = await screen.findByRole('toolbar', { name: 'Selected drawing actions' })
+    expect(returned.parentElement!.dataset.anchorX).toBe('85.00')
+    expect(returned.parentElement!.dataset.anchorX).not.toBe('45.00')
+
+    await userEvent.click(within(returned).getByRole('button', { name: 'Deselect drawing' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('toolbar', { name: 'Selected drawing actions' })).toBeNull(),
+    )
+  })
+
   it('Delete removes the selected drawing at once and asks the server with its version', async () => {
     const port = makePort()
     port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'BODY', handle: null })
@@ -989,6 +1148,49 @@ describe('DrawingLayer: dragging the selected drawing (M7.9)', () => {
     ])
   })
 
+  it('uses touch hit testing and touch anchors while dragging a handle', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'HANDLE', handle: 1 })
+    const { calls } = await mount(
+      { ...existing, 'PATCH /api/v1/drawings/a': { status: 200, body: dto('a', { version: 7 }) } },
+      port,
+    )
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
+    port.hitTestDrawing.mockClear()
+    act(() => {
+      pointer('pointerdown', 40, 40, { pointerId: 9, pointerType: 'touch' })
+      pointer('pointermove', 50, 60, { pointerId: 9, pointerType: 'touch' })
+      pointer('pointerup', 50, 60, { pointerId: 9, pointerType: 'touch' })
+    })
+    expect(port.hitTestDrawing).toHaveBeenCalledWith({ x: 40, y: 40 }, 'touch')
+    expect(port.anchorAt).toHaveBeenCalledWith({ x: 50, y: 60 }, 'TREND_LINE', 'touch', false)
+    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true))
+  })
+
+  it('returns a selected-body drag to chart pinch when a second finger arrives', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'BODY', handle: null })
+    const { calls } = await mount(existing, port)
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
+
+    act(() => {
+      pointer('pointerdown', 5, 5, { pointerId: 1, pointerType: 'touch' })
+      pointer('pointermove', 25, 15, { pointerId: 1, pointerType: 'touch' })
+    })
+    expect(port.setInteractive).toHaveBeenLastCalledWith(false)
+    act(() => {
+      pointer('pointerdown', 80, 15, { pointerId: 2, pointerType: 'touch' })
+    })
+    expect(port.setInteractive).toHaveBeenLastCalledWith(true)
+    act(() => {
+      pointer('pointerup', 25, 15, { pointerId: 1, pointerType: 'touch' })
+      pointer('pointerup', 80, 15, { pointerId: 2, pointerType: 'touch' })
+    })
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+  })
+
   it('dragging a handle moves only that one anchor', async () => {
     const port = makePort()
     port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'HANDLE', handle: 1 })
@@ -1019,6 +1221,95 @@ describe('DrawingLayer: dragging the selected drawing (M7.9)', () => {
         pane_role: 'PRICE',
       },
     ])
+  })
+
+  it('dragging a Fibonacci retracement handle moves only that anchor (M7.121 item 52)', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'fib', kind: 'HANDLE', handle: 1 })
+    const fib = dto('fib', { drawing_type: 'FIB_RETRACEMENT', version: 6 })
+    const { calls } = await mount(
+      {
+        'GET /api/v1/drawings': { status: 200, body: { drawings: [fib] } },
+        'PATCH /api/v1/drawings/fib': { status: 200, body: { ...fib, version: 7 } },
+      },
+      port,
+    )
+    await waitFor(() => expect(port.setDrawings.mock.calls.length).toBeGreaterThan(0))
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('fib'))
+
+    act(() => {
+      pointer('pointerdown', 40, 40)
+      pointer('pointermove', 50, 60)
+      pointer('pointerup', 50, 60)
+    })
+    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true))
+    const body = await calls
+      .find((call) => call.method === 'PATCH')!
+      .request.clone()
+      .json()
+    expect(body.anchors).toEqual([
+      { time_ns: T0.toString(), price: '100', logical_bar_key: null, pane_role: 'PRICE' },
+      {
+        time_ns: (T0 + 5n * DAY).toString(),
+        price: '70',
+        logical_bar_key: null,
+        pane_role: 'PRICE',
+      },
+    ])
+  })
+
+  it('dragging Fibonacci extension anchor 3 persists the new level origin (M7.122 item 64)', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'ext', kind: 'HANDLE', handle: 2 })
+    const ext = dto('ext', {
+      drawing_type: 'FIB_EXTENSION',
+      version: 6,
+      anchors: [
+        { time_ns: T0.toString(), price: '100', logical_bar_key: null, pane_role: 'PRICE' },
+        {
+          time_ns: (T0 + DAY).toString(),
+          price: '110',
+          logical_bar_key: null,
+          pane_role: 'PRICE',
+        },
+        {
+          time_ns: (T0 + 2n * DAY).toString(),
+          price: '105',
+          logical_bar_key: null,
+          pane_role: 'PRICE',
+        },
+      ],
+    })
+    const { calls } = await mount(
+      {
+        'GET /api/v1/drawings': { status: 200, body: { drawings: [ext] } },
+        'PATCH /api/v1/drawings/ext': { status: 200, body: { ...ext, version: 7 } },
+      },
+      port,
+    )
+    await waitFor(() => expect(port.setDrawings.mock.calls.length).toBeGreaterThan(0))
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('ext'))
+
+    act(() => {
+      pointer('pointerdown', 40, 40)
+      pointer('pointermove', 50, 60)
+      pointer('pointerup', 50, 60)
+    })
+    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true))
+    const body = await calls
+      .find((call) => call.method === 'PATCH')!
+      .request.clone()
+      .json()
+    expect(body.anchors[0].price).toBe('100')
+    expect(body.anchors[1].price).toBe('110')
+    expect(body.anchors[2]).toEqual({
+      time_ns: (T0 + 5n * DAY).toString(),
+      price: '70',
+      logical_bar_key: null,
+      pane_role: 'PRICE',
+    })
   })
 
   it('a locked drawing cannot be dragged: no interactivity change, nothing saved', async () => {
@@ -1216,17 +1507,121 @@ describe('DrawingLayer: undo/redo (M7.72-M7.73)', () => {
     expect(undone.text).toBeNull() // dto('a')'s default text
   })
 
-  it('placing or deleting a drawing is not undoable (a scope decision, not an oversight)', async () => {
+  it('undoes and redoes CREATE while following each new server-assigned id', async () => {
+    let creates = 0
     const { calls } = await mount({
       'GET /api/v1/drawings': { status: 200, body: { drawings: [] } },
-      'POST /api/v1/drawings': {
-        status: 201,
-        body: dto('new', { drawing_type: 'HORIZONTAL_LINE' }),
+      'POST /api/v1/drawings': () => {
+        creates += 1
+        return {
+          status: 201,
+          body: dto(creates === 1 ? 'new' : 'newer', { drawing_type: 'HORIZONTAL_LINE' }),
+        }
       },
+      'DELETE /api/v1/drawings/new': { status: 204 },
+      'DELETE /api/v1/drawings/newer': { status: 204 },
     })
     await userEvent.click(screen.getByRole('button', { name: 'Horizontal line' }))
     click(30, 30)
     await waitFor(() => expect(posts(calls)).toHaveLength(1))
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(
+        false,
+      ),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/new')),
+      ).toHaveLength(1),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await waitFor(() => expect(posts(calls)).toHaveLength(2))
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/newer')),
+      ).toHaveLength(1),
+    )
+  })
+
+  it('undoes DELETE with the original persistence metadata and redoes it under the new id', async () => {
+    const original = dto('a', {
+      scope: 'LAYOUT_SYMBOL',
+      layout_id: 'layout-1',
+      price_basis: 'SPLIT_ADJUSTED',
+      visibility: { explicit_timeframes: [60, 300] },
+      geometry_options: { reverse: true },
+      version: 6,
+    })
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'BODY', handle: null })
+    const { calls } = await mount(
+      {
+        'GET /api/v1/drawings': { status: 200, body: { drawings: [original] } },
+        'DELETE /api/v1/drawings/a': { status: 204 },
+        'POST /api/v1/drawings': {
+          status: 201,
+          body: dto('restored', { ...original, drawing_id: 'restored' }),
+        },
+        'DELETE /api/v1/drawings/restored': { status: 204 },
+      },
+      port,
+      86_400,
+      'layout-1',
+    )
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete selected drawing' }))
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/a')),
+      ).toHaveLength(1),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(posts(calls)).toHaveLength(1))
+    const recreated = await posts(calls)[0]!.request.clone().json()
+    expect(recreated).toMatchObject({
+      scope: 'LAYOUT_SYMBOL',
+      layout_id: 'layout-1',
+      price_basis: 'SPLIT_ADJUSTED',
+      visibility: { explicit_timeframes: [60, 300] },
+      geometry_options: { reverse: true },
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.method === 'DELETE' && call.path.endsWith('/restored')),
+      ).toHaveLength(1),
+    )
+  })
+
+  it('does not create an undo entry when DELETE fails on the server', async () => {
+    const port = makePort()
+    port.hitTestDrawing.mockReturnValue({ id: 'a', kind: 'BODY', handle: null })
+    await mount(
+      {
+        ...existing,
+        'DELETE /api/v1/drawings/a': {
+          status: 409,
+          body: {
+            error: {
+              code: 'DRAWING_VERSION_CONFLICT',
+              message: 'stale',
+              details: { current_version: 7 },
+            },
+          },
+        },
+      },
+      port,
+    )
+    click(30, 30)
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete selected drawing' }))
+    await screen.findByText('This drawing was changed elsewhere. It was reloaded.')
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -1300,19 +1695,42 @@ describe('DrawingLayer: the object list, the keyboard route to drawings (M7.100)
     await mount(two)
     const summary = await screen.findByText('Drawings on this chart (2)')
     await userEvent.click(summary)
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const items = within(list).getAllByRole('listitem')
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const items = within(list).getAllByRole('treeitem')
     expect(items).toHaveLength(2)
     expect(items[0]!.textContent).toMatch(/^Trend line\. Point 1:/) // a list entry never claims to be selected
     expect(items[1]!.textContent).toContain('Text: Zone.')
+  })
+
+  it('provides tree navigation, keyboard selection, a live summary and keyboard-reachable actions', async () => {
+    const port = makePort()
+    await mount(two, port)
+    await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
+    const tree = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const items = within(tree).getAllByRole('treeitem')
+    expect(items[0]!.getAttribute('aria-selected')).toBe('false')
+    expect(items[1]!.getAttribute('aria-selected')).toBe('false')
+
+    items[0]!.focus()
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('b'))
+    expect(items[1]!.getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByText(/^Selected Rectangle\./)).toBeTruthy()
+
+    items[1]!.focus()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(within(items[1]!).getByRole('button', { name: 'Deselect' }))
+    for (const name of ['Hide', 'Lock', 'Fwd', 'Bwd', 'Front', 'Back', 'Delete']) {
+      expect(within(items[1]!).getByRole('button', { name })).toBeTruthy()
+    }
   })
 
   it('Select and Delete work without a pointer', async () => {
     const port = makePort()
     const { calls } = await mount({ ...two, 'DELETE /api/v1/drawings/b': { status: 204 } }, port)
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const second = within(list).getAllByRole('listitem')[1]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const second = within(list).getAllByRole('treeitem')[1]!
     await userEvent.click(within(second).getByRole('button', { name: 'Select' }))
     await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('b'))
     expect(
@@ -1346,8 +1764,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
     click(30, 30)
     await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const first = within(list).getAllByRole('listitem')[0]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const first = within(list).getAllByRole('treeitem')[0]!
     await userEvent.click(within(first).getByRole('button', { name: 'Hide' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true))
     const body = await calls
@@ -1370,8 +1788,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
     click(30, 30)
     await waitFor(() => expect(port.setSelectedDrawing).toHaveBeenLastCalledWith('a'))
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const first = within(list).getAllByRole('listitem')[0]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const first = within(list).getAllByRole('treeitem')[0]!
     await userEvent.click(within(first).getByRole('button', { name: 'Lock' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true))
     expect(
@@ -1398,8 +1816,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
       },
     })
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const first = within(list).getAllByRole('listitem')[0]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const first = within(list).getAllByRole('treeitem')[0]!
     await userEvent.click(within(first).getByRole('button', { name: 'Lock' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true))
     await waitFor(() => expect(within(first).getByRole('button', { name: 'Unlock' })).toBeTruthy())
@@ -1424,8 +1842,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
       'PATCH /api/v1/drawings/a': { status: 200, body: dto('a', { z_index: 1 }) },
     })
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const first = within(list).getAllByRole('listitem')[0]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const first = within(list).getAllByRole('treeitem')[0]!
     await userEvent.click(within(first).getByRole('button', { name: 'Fwd' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true))
     const patches = calls.filter((c) => c.method === 'PATCH')
@@ -1437,8 +1855,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
   it('Forward on the drawing already at the front sends nothing', async () => {
     const { calls } = await mount(two) // fresh mount: 'b' is already the front-most by the id tiebreak
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const second = within(list).getAllByRole('listitem')[1]!
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const second = within(list).getAllByRole('treeitem')[1]!
     await userEvent.click(within(second).getByRole('button', { name: 'Fwd' }))
     await new Promise((resolve) => setTimeout(resolve, 10)) // let any (unwanted) request start
     expect(calls.some((c) => c.method === 'PATCH')).toBe(false)
@@ -1460,8 +1878,8 @@ describe('DrawingLayer: hide, lock and z-order (M7.50-M7.51, M7.78)', () => {
       'PATCH /api/v1/drawings/c': { status: 200, body: dto('c', { z_index: 0 }) },
     })
     await userEvent.click(await screen.findByText('Drawings on this chart (3)'))
-    const list = screen.getByRole('list', { name: 'Drawings on this chart' })
-    const third = within(list).getAllByRole('listitem')[2]! // 'c', currently on top (z-index 2)
+    const list = screen.getByRole('tree', { name: 'Drawings on this chart' })
+    const third = within(list).getAllByRole('treeitem')[2]! // 'c', currently on top (z-index 2)
     await userEvent.click(within(third).getByRole('button', { name: 'Back' }))
     await waitFor(() => expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(3))
     const byPath = new Map(
@@ -1532,6 +1950,30 @@ describe('DrawingLayer: cross-tab sync (M7.87)', () => {
     )
     await userEvent.click(await screen.findByText('Drawings on this chart (1)'))
     expect(screen.getByText(/Locked\./)).toBeTruthy() // the refetched (locked) copy replaced it
+  })
+
+  it('processes every distinct drawing event in one same-tick burst', async () => {
+    const { calls } = await mount({
+      'GET /api/v1/drawings': { status: 200, body: { drawings: [] } },
+      'GET /api/v1/drawings/a': { status: 200, body: dto('a', { version: 1 }) },
+      'GET /api/v1/drawings/b': { status: 200, body: dto('b', { version: 1 }) },
+    })
+    act(() => {
+      for (const id of ['a', 'b']) {
+        socket().emit(
+          wsEnvelope('drawing.changed', {
+            drawing_id: id,
+            instrument_id: INSTRUMENT,
+            version: 1,
+            operation: 'CREATE',
+          }),
+        )
+      }
+    })
+    await waitFor(() => {
+      expect(calls.some((call) => call.path === '/api/v1/drawings/a')).toBe(true)
+      expect(calls.some((call) => call.path === '/api/v1/drawings/b')).toBe(true)
+    })
   })
 
   it('an event at a version we already hold (our own echoed save) is ignored', async () => {
@@ -1654,6 +2096,8 @@ describe('DrawingLayer: what the chart is told to draw (M7.50-M7.56)', () => {
           port={port}
           container={container}
           instrumentId={INSTRUMENT}
+          layoutId={null}
+          chartSlotId={null}
           timeframeSeconds={86_400}
         />
       </QueryClientProvider>,
@@ -1661,6 +2105,126 @@ describe('DrawingLayer: what the chart is told to draw (M7.50-M7.56)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Your drawings could not be loaded. Nothing was changed.',
     )
+  })
+})
+
+describe('DrawingLayer: Fibonacci level settings (M7.70-M7.72)', () => {
+  const level = (ratio: string, over: Record<string, unknown> = {}) => ({
+    ratio,
+    visible: true,
+    color_token: 'fib-default',
+    line_width: 1,
+    line_style: 'solid',
+    label: null,
+    ...over,
+  })
+  const originalOptions = {
+    reverse: false,
+    calculation_mode: 'LINEAR',
+    levels: [level('0'), level('0.618'), level('1')],
+  }
+  const fib = dto('fib', {
+    drawing_type: 'FIB_RETRACEMENT',
+    geometry_options: originalOptions,
+  })
+
+  async function openLevels(routes: Parameters<typeof mount>[0]) {
+    const mounted = await mount({
+      'GET /api/v1/drawings': { status: 200, body: { drawings: [fib] } },
+      ...routes,
+    })
+    await userEvent.click(await screen.findByText('Drawings on this chart (1)'))
+    await userEvent.click(screen.getByRole('button', { name: 'Levels' }))
+    return mounted
+  }
+
+  it('applies the whole table as one command, then undoes and redoes every level together', async () => {
+    const changedOptions = {
+      ...originalOptions,
+      levels: [
+        level('-0.5', { visible: false, color_token: '#ff0000', label: 'support' }),
+        level('0.618'),
+        level('1'),
+        level('1.618'),
+      ],
+    }
+    let attempt = 0
+    const responses = [
+      dto('fib', { drawing_type: 'FIB_RETRACEMENT', version: 2, geometry_options: changedOptions }),
+      dto('fib', {
+        drawing_type: 'FIB_RETRACEMENT',
+        version: 3,
+        geometry_options: originalOptions,
+      }),
+      dto('fib', { drawing_type: 'FIB_RETRACEMENT', version: 4, geometry_options: changedOptions }),
+    ]
+    const { calls } = await openLevels({
+      'PATCH /api/v1/drawings/fib': () => {
+        const body = responses[attempt]!
+        attempt += 1
+        return { status: 200, body }
+      },
+    })
+    const ratio = screen.getByLabelText('Level 1 ratio')
+    await userEvent.clear(ratio)
+    await userEvent.type(ratio, '-0.5')
+    await userEvent.click(screen.getByLabelText('Level 1 visible'))
+    const color = screen.getByLabelText('Level 1 color')
+    await userEvent.clear(color)
+    await userEvent.type(color, '#ff0000')
+    await userEvent.type(screen.getByLabelText('Level 1 label'), 'support')
+    await userEvent.click(screen.getByRole('button', { name: 'Add level' }))
+    const fourth = screen.getByLabelText('Level 4 ratio')
+    await userEvent.clear(fourth)
+    await userEvent.type(fourth, '1.618')
+    await userEvent.click(screen.getByRole('button', { name: 'Apply levels' }))
+
+    const patches = () => calls.filter((call) => call.method === 'PATCH')
+    await waitFor(() => expect(patches()).toHaveLength(1))
+    expect(await patches()[0]!.request.clone().json()).toEqual({
+      expected_version: 1,
+      geometry_options: changedOptions,
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(patches()).toHaveLength(2))
+    expect((await patches()[1]!.request.clone().json()).geometry_options).toEqual(originalOptions)
+    await userEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    await waitFor(() => expect(patches()).toHaveLength(3))
+    expect((await patches()[2]!.request.clone().json()).geometry_options).toEqual(changedOptions)
+  })
+
+  it('sorts exact ratios, resets project defaults, and never removes the final level', async () => {
+    await openLevels({})
+    const first = screen.getByLabelText('Level 1 ratio')
+    await userEvent.clear(first)
+    await userEvent.type(first, '2')
+    await userEvent.click(screen.getByRole('button', { name: 'Sort by ratio' }))
+    expect((screen.getByLabelText('Level 1 ratio') as HTMLInputElement).value).toBe('0.618')
+    await userEvent.click(screen.getByRole('button', { name: 'Reset project defaults' }))
+    expect(screen.getAllByLabelText(/Level \d+ ratio/)).toHaveLength(7)
+    for (let index = 0; index < 6; index += 1) {
+      await userEvent.click(screen.getAllByRole('button', { name: /Delete level/ })[0]!)
+    }
+    expect(screen.getAllByLabelText(/Level \d+ ratio/)).toHaveLength(1)
+    expect(
+      (screen.getByRole('button', { name: 'Delete level 1' }) as HTMLButtonElement).disabled,
+    ).toBe(true)
+  })
+
+  it('rejects NaN and Infinity locally without sending a partial change', async () => {
+    const { calls } = await openLevels({})
+    const ratio = screen.getByLabelText('Level 1 ratio')
+    await userEvent.clear(ratio)
+    await userEvent.type(ratio, 'NaN')
+    await userEvent.click(screen.getByRole('button', { name: 'Apply levels' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('not a decimal number')
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+
+    await userEvent.clear(ratio)
+    await userEvent.type(ratio, 'Infinity')
+    await userEvent.click(screen.getByRole('button', { name: 'Apply levels' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('not a decimal number')
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
   })
 })
 
@@ -1690,8 +2254,8 @@ describe('DrawingLayer: price basis (M7.57-M7.58)', () => {
   it('lists it with a badge and only a Delete action, and changes nothing stored', async () => {
     const { calls } = await mount({ ...mixed, 'DELETE /api/v1/drawings/adj': { status: 204 } })
     await userEvent.click(await screen.findByText('Drawings on this chart (2)'))
-    const rows = within(screen.getByRole('list', { name: 'Drawings on this chart' })).getAllByRole(
-      'listitem',
+    const rows = within(screen.getByRole('tree', { name: 'Drawings on this chart' })).getAllByRole(
+      'treeitem',
     )
     const hidden = rows[1]!
     expect(hidden.textContent).toContain(

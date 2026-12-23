@@ -18,6 +18,7 @@ export interface IndicatorLegendProps {
   // True once any indicator is chosen: the legend's line is held open (empty) while the
   // calculation is still on its way, so the chart does not jump down when the values arrive.
   reserveSpace: boolean
+  priceDecimals?: number // of the instrument's price, for the lines on its scale
 }
 
 function Swatch({
@@ -44,13 +45,14 @@ export function IndicatorLegend({
   palette,
   crosshair,
   reserveSpace,
+  priceDecimals = 2,
 }: IndicatorLegendProps): JSX.Element | null {
   const [time, setTime] = useState<number | null>(null)
   useEffect(() => {
     if (crosshair === null) return undefined
     return crosshair.subscribeCrosshair(setTime)
   }, [crosshair])
-  const rows = useMemo(() => legendRows(plots, time), [plots, time])
+  const rows = useMemo(() => legendRows(plots, time, priceDecimals), [plots, time, priceDecimals])
   if (rows.length === 0) {
     return reserveSpace ? <div aria-hidden="true" className="min-h-5" /> : null
   }

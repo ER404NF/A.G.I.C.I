@@ -141,6 +141,7 @@ def test_invalid_settings_are_a_422_with_per_field_details(client_and_stub) -> N
         {"start_ns": "10", "end_ns": "10"},
         {"indicators": []},
         {"provider": "yahoo"},  # a browser can never name a provider
+        {"adjustment_mode": "SPLIT_ADJUSTED"},  # the bars are RAW: no other lineage can be claimed
         {"indicators": [{"instance_id": "a", "indicator_id": "rsi", "source": "VOLUME"}]},
     ],
 )

@@ -168,7 +168,7 @@ export function ScheduledEvents(): JSX.Element {
         <EmptyState
           icon={<CalendarClock aria-hidden="true" className="h-10 w-10" />}
           title={scope === 'upcoming' ? 'Nothing is scheduled' : 'Nothing scheduled or recent'}
-          description="Entries appear once someone records them with “trading-platform news schedule add”. Nothing is guessed or fetched."
+          description="This version does not collect a calendar by itself. Nothing is guessed."
         />
       )}
       {entries.length > 0 && (

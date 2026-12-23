@@ -38,6 +38,8 @@ const state = vi.hoisted(() => {
     rangeListener: null as ((range: unknown) => void) | null,
     rangeSubscribed: null as ((range: unknown) => void) | null,
     rangeUnsubscribed: null as ((range: unknown) => void) | null,
+    sizeListener: null as (() => void) | null,
+    sizeUnsubscribed: null as (() => void) | null,
     visibleRange: { from: 100, to: 200 } as { from: number; to: number } | null,
     barsInRange: { barsBefore: 5, barsAfter: 2 } as {
       barsBefore: number
@@ -148,8 +150,13 @@ vi.mock('lightweight-charts', () => ({
         fitContent: () => (state.fitted += 1),
         applyOptions: (o: Record<string, unknown>) => state.timeScaleApplied.push(o),
         width: () => state.paneWidth,
-        subscribeSizeChange: () => undefined,
-        unsubscribeSizeChange: () => undefined,
+        subscribeSizeChange: (listener: () => void) => {
+          state.sizeListener = listener
+        },
+        unsubscribeSizeChange: (listener: () => void) => {
+          state.sizeUnsubscribed = listener
+          if (state.sizeListener === listener) state.sizeListener = null
+        },
         resetTimeScale: () => (state.resets += 1),
         setVisibleLogicalRange: (range: unknown) => (state.logicalRangeSet = range),
         // 10 px per bar: enough for the drawings layer to place things
@@ -192,13 +199,12 @@ function bar(second: number, close = '10.5', volume: string | null = '1000'): Ca
 
 function make() {
   const reports: unknown[] = []
-  const controller = new LwcChartController(
-    document.createElement('div'),
-    FALLBACK_COLORS,
-    (report) => reports.push(report),
+  const container = document.createElement('div')
+  const controller = new LwcChartController(container, FALLBACK_COLORS, (report) =>
+    reports.push(report),
   )
   const [candles, volume] = state.series.slice(-2) as [FakeSeries, FakeSeries]
-  return { controller, candles, volume, reports }
+  return { controller, candles, volume, reports, container }
 }
 
 function plot(over: Partial<IndicatorPlot> = {}): IndicatorPlot {
@@ -237,6 +243,8 @@ beforeEach(() => {
   state.rangeListener = null
   state.rangeSubscribed = null
   state.rangeUnsubscribed = null
+  state.sizeListener = null
+  state.sizeUnsubscribed = null
 })
 
 describe('LwcChartController (M5.11, M5.36)', () => {
@@ -254,6 +262,27 @@ describe('LwcChartController (M5.11, M5.36)', () => {
     controller.dispose()
     expect(state.rangeUnsubscribed).toBe(state.rangeSubscribed)
     controller.dispose() // a second dispose does not unsubscribe again or throw
+  })
+
+  it('invalidates projected drawing overlays on range, size, scale and drawing changes', () => {
+    const { controller, container } = make()
+    const changed = vi.fn()
+    const release = controller.subscribeDrawingView(changed)
+
+    state.rangeListener?.({ from: 10, to: 20 })
+    state.sizeListener?.()
+    container.dispatchEvent(new Event('touchmove'))
+    container.dispatchEvent(new Event('touchend'))
+    controller.setScaleMode('LOG')
+    controller.setDrawings([])
+    controller.setSelectedDrawing('drawing-a')
+    expect(changed).toHaveBeenCalledTimes(7)
+
+    release()
+    state.rangeListener?.({ from: 20, to: 30 })
+    expect(changed).toHaveBeenCalledTimes(7)
+    controller.dispose()
+    expect(state.sizeUnsubscribed).not.toBeNull()
   })
 
   it('keeps the volume strip and price margins when another instrument is loaded (M5.239 item 40)', () => {
@@ -682,5 +711,19 @@ describe('event markers (M9.25)', () => {
     const before = state.markerSets.length
     controller.setEventMarkers([{ id: 'a', availableAt: at(10) }])
     expect(state.markerSets.length).toBe(before)
+  })
+})
+
+describe('price axis decimals (M5.96)', () => {
+  it('shows the digits the prices have, also when a live bar brings more', () => {
+    const { controller, candles } = make()
+    controller.setData([bar(60, '10.5')])
+    expect(candles.options.priceFormat).toBeUndefined() // the library's own two decimals
+    controller.update(bar(120, '1.06767'), false)
+    expect(candles.options.priceFormat).toMatchObject({ type: 'price', precision: 5 })
+    controller.update(bar(180, '1.07'), false)
+    expect(candles.options.priceFormat).toMatchObject({ precision: 5 })
+    controller.setData([bar(60, '10.5')])
+    expect(candles.options.priceFormat).toMatchObject({ precision: 2 })
   })
 })

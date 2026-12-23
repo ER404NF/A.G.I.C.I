@@ -91,7 +91,7 @@ describe('the events feed', () => {
     mockApi({ 'GET /api/v1/events': page([]) })
     renderFeed()
     expect(await screen.findByText('No events have been recorded yet')).toBeTruthy()
-    expect(screen.getByText(/trading-platform news classify/)).toBeTruthy()
+    expect(screen.getByText(/does not collect events by itself/)).toBeTruthy()
     await user.selectOptions(screen.getByLabelText('Type of event'), 'EARNINGS')
     expect(await screen.findByText('No events of this type')).toBeTruthy()
   })

@@ -34,6 +34,9 @@ def dotenv(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     monkeypatch.setitem(Settings.model_config, "env_file", str(path))
     for name in NAMES:
         monkeypatch.delenv(name, raising=False)
+    password = tmp_path / "postgres_password"  # the settings need one to load; never used
+    password.write_text("x", encoding="utf-8")
+    monkeypatch.setenv("POSTGRES_PASSWORD_FILE", str(password))
     return path
 
 
@@ -71,6 +74,7 @@ class TestWithoutKeys:
         monkeypatch.setenv("ALPACA_API_KEY_ID", KEY_ID)
         assert KEY_ID not in (registry.unavailable_reason("alpaca") or "")
 
+    @pytest.mark.usefixtures("coinbase_on")
     def test_coinbase_needs_no_keys(self, dotenv: Path) -> None:
         assert registry.unavailable_reason("coinbase_exchange") is None
         assert registry.has_adapter("coinbase_exchange")
@@ -127,6 +131,7 @@ class TestWithKeys:
         assert isinstance(built, AlpacaMarketDataProvider)
         assert built._classify is classify
 
+    @pytest.mark.usefixtures("coinbase_on")
     def test_coinbase_ignores_a_classifier(self, dotenv: Path) -> None:
         built = registry.build_adapter(
             "coinbase_exchange", session_classifier=lambda ns: SessionKind.REGULAR

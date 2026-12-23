@@ -46,7 +46,13 @@ def list_capabilities(
         raise ApiError(
             ErrorCode.SERVICE_UNAVAILABLE, "Data-source status is temporarily unavailable."
         ) from exc
-    service = CapabilityService(registry, credential_lookup, ai_configured=settings.ai.configured)
+    service = CapabilityService(
+        registry,
+        credential_lookup,
+        ai_configured=settings.ai.configured,
+        installed_app=settings.desktop_mode,
+        switched_off=() if settings.market_data_coinbase_enabled else ("coinbase",),
+    )
     return CapabilitiesResponse(capabilities=service.list_public_capabilities())
 
 

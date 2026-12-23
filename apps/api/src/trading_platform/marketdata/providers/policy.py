@@ -65,8 +65,23 @@ _BOTH = frozenset(DeploymentMode)
 
 DEFAULT_RULES: Mapping[str, ProviderRule] = {
     "alpaca": ProviderRule("alpaca", MarketDataQuality.FREE_EXCHANGE_LIMITED, _DISPLAY, _BOTH),
+    # Tiingo's free plan is licensed for the account holder's own use, so never in PUBLIC mode
+    "tiingo": ProviderRule(
+        "tiingo",
+        MarketDataQuality.FREE_EXCHANGE_LIMITED,
+        # nothing that keeps a price or judges a model on it (its terms, 1.6 and 1.7)
+        frozenset({MarketDataPurpose.CHART, MarketDataPurpose.LATEST_UI}),
+        frozenset({DeploymentMode.LOCAL_PERSONAL}),
+        enabled=False,  # adding the token is how a person turns it on (source_policy)
+    ),
+    # its terms do not cover an app given to other people: one setting turns it on for a checkout
+    # run from source, and the installed app cannot (source_policy, data_sources/coinbase_gate.py)
     "coinbase_exchange": ProviderRule(
-        "coinbase_exchange", MarketDataQuality.EXCHANGE_PUBLIC_LIVE, _DISPLAY, _BOTH
+        "coinbase_exchange",
+        MarketDataQuality.EXCHANGE_PUBLIC_LIVE,
+        _DISPLAY,
+        _BOTH,
+        enabled=False,
     ),
     "yahoo_yfinance": ProviderRule(
         "yahoo_yfinance",

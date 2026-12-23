@@ -1,7 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import type { JSX, ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { PriceChart } from '../../features/chart/components/price-chart'
 import { ReferenceChart } from '../../features/chart/components/reference-chart'
 import { chartModeFor } from '../../features/chart/chart-engine/chart-mode'
@@ -20,6 +20,14 @@ import { FundamentalsPanel } from '../../features/fundamentals/components/fundam
 import { EmptyState } from '../../components/ui/empty-state'
 import { ErrorState } from '../../components/ui/error-state'
 import { Skeleton } from '../../components/ui/skeleton'
+import {
+  PriceKeyNotice,
+  ReferenceMissingNotice,
+  priceKindOf,
+  TiingoCredit,
+  usePriceKey,
+} from '../../features/setup/price-keys'
+import { useSetupKeys } from '../../services/setup.service'
 import { usePageTitle } from '../../hooks/use-page-title'
 import { ROUTES } from '../../router/routes'
 import {
@@ -56,7 +64,7 @@ export function InstrumentPage(): JSX.Element {
         {isNotFound(query.error) ? (
           <EmptyState
             title="Instrument not found"
-            description="It is not in your instrument master. Search for it again."
+            description="It is not in your instrument list. Search for it again."
             primaryAction={<BackLink />}
           />
         ) : (
@@ -87,9 +95,21 @@ export function InstrumentPage(): JSX.Element {
 function ChartWithRoute({ detail }: { detail: InstrumentDetail }): JSX.Element {
   // a dated reference series (ECB rate, Treasury yield) is a line, never candles (M5.119-M5.122)
   if (chartModeFor(detail.instrument_type) === 'REFERENCE_LINE') {
-    return <ReferenceChart symbol={detail.symbol} instrumentType={detail.instrument_type} />
+    return <ReferenceSeries detail={detail} />
   }
   return <MarketChartWithRoute detail={detail} />
+}
+
+function ReferenceSeries({ detail }: { detail: InstrumentDetail }): JSX.Element {
+  const desktop = useSetupKeys().data?.desktop === true
+  const pair = detail.instrument_type === 'FX_REFERENCE_PAIR'
+  return (
+    <ReferenceChart
+      symbol={detail.symbol}
+      instrumentType={detail.instrument_type}
+      missing={desktop ? <ReferenceMissingNotice pair={pair} /> : null}
+    />
+  )
 }
 
 function MarketChartWithRoute({ detail }: { detail: InstrumentDetail }): JSX.Element {
@@ -104,25 +124,43 @@ function MarketChartWithRoute({ detail }: { detail: InstrumentDetail }): JSX.Ele
       ),
     [route.timeframe, detail.instrument_type],
   )
+  // The newest address this page knows of. A second chart change made before React has re-rendered
+  // with the first one must build on that first change, not on the `search` of the last render, or
+  // the first change is silently lost (`?tf=5m` then `scale=log` came out as `?scale=log`).
+  const latestSearch = useRef(search)
+  useEffect(() => {
+    latestSearch.current = search
+  }, [search])
   const onRouteChange = useCallback(
     (change: Partial<ChartRouteState>) => {
-      const next = buildChartQuery({ ...parseChartQuery(search), ...change })
-      setSearch(new URLSearchParams(next), { replace: true })
+      const next = new URLSearchParams(
+        buildChartQuery({ ...parseChartQuery(latestSearch.current), ...change }),
+      )
+      latestSearch.current = next
+      setSearch(next, { replace: true })
     },
-    [search, setSearch],
+    [setSearch],
   )
+  // Without the key there is nothing to load. A chart with bars already stored stays on the page.
+  const kind = priceKindOf(detail.instrument_type)
+  const priceKey = usePriceKey(kind)
+  const locked = priceKey === 'needs_key' || priceKey === 'no_source'
   return (
-    <PriceChart
-      key={detail.instrument_id}
-      instrumentId={detail.instrument_id}
-      symbol={detail.symbol}
-      instrumentType={detail.instrument_type}
-      venueMic={detail.venue?.mic ?? null}
-      instrumentStatus={detail.status}
-      initialTimeframe={initialTimeframe}
-      route={route}
-      onRouteChange={onRouteChange}
-    />
+    <>
+      <PriceChart
+        key={detail.instrument_id}
+        instrumentId={detail.instrument_id}
+        symbol={detail.symbol}
+        instrumentType={detail.instrument_type}
+        venueMic={detail.venue?.mic ?? null}
+        instrumentStatus={detail.status}
+        initialTimeframe={initialTimeframe}
+        route={route}
+        onRouteChange={onRouteChange}
+        locked={locked ? <PriceKeyNotice kind={kind} /> : null}
+      />
+      {kind === 'currencies' && !locked && <TiingoCredit />}
+    </>
   )
 }
 
@@ -138,6 +176,7 @@ function BackLink(): JSX.Element {
 }
 
 function humanize(value: string): string {
+  if (value === 'FX_SPOT_PAIR') return 'currency pair'
   return value.replaceAll('_', ' ').toLowerCase()
 }
 
@@ -295,7 +334,7 @@ function Details({ detail }: { detail: InstrumentDetail }): JSX.Element {
       <Section title="Data availability">
         {detail.providers.length === 0 ? (
           <p className="text-sm text-tp-text-2">
-            No market-data provider has confirmed this instrument yet.
+            No price source is linked to this instrument, so there may be no chart for it.
           </p>
         ) : (
           <ul className="text-sm">
@@ -316,12 +355,7 @@ function Details({ detail }: { detail: InstrumentDetail }): JSX.Element {
 
       <Section title="Where this came from">
         <dl>
-          <Row
-            label="Classified by"
-            value={`${humanize(detail.provenance.classification_source)} (confidence ${detail.provenance.classification_confidence.toFixed(
-              2,
-            )}, a rule-strength label, not a probability)`}
-          />
+          <Row label="Type decided by" value={humanize(detail.provenance.classification_source)} />
           <Row label="Sources" value={detail.provenance.sources.join(', ') || 'none recorded'} />
           {detail.provenance.first_seen_at && (
             <Row

@@ -80,7 +80,7 @@ export function EventsTimeline({ issuerId }: { issuerId: string }): JSX.Element 
   if (query.data.events.length === 0) {
     return (
       <p className="text-sm text-tp-text-2">
-        No events yet. SEC filings show up here once this company&apos;s submissions are loaded.
+        No events. Company filings are not collected in this version.
       </p>
     )
   }

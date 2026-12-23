@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A.G.I.C.I design mockup v2 (sample data)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0b0e13;--panel:#12161d;--panel2:#171c25;--line:#222937;--line2:#2d3647;--text:#e7ebf2;--muted:#8b95a7;--faint:#5d6778;
+--accent:#4f8cff;--accent-bg:rgba(79,140,255,.14);--up:#22c58b;--up-bg:rgba(34,197,139,.14);--dn:#ef5a62;--dn-bg:rgba(239,90,98,.14);
+--warn:#e9b44c;--warn-bg:rgba(233,180,76,.14);--ai:#a98bff;--ai-bg:rgba(169,139,255,.14);--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:0;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}.up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--muted)}.faint{color:var(--faint)}
+/* top bar */
+.top{height:54px;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;margin-right:10px}
+.logo i{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--accent),var(--ai))}
+.tabs{display:flex;gap:2px}
+.tab{padding:7px 13px;border-radius:8px;color:var(--muted);white-space:nowrap}
+.tab:hover{background:var(--panel2);color:var(--text)}.tab.on{background:var(--accent-bg);color:#fff}
+.tab .b{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:var(--warn-bg);color:var(--warn)}
+.sp{flex:1}
+.ibtn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.ibtn:hover,.ibtn.on{background:var(--panel2);color:#fff}
+.srch{position:relative;width:250px}.srch input{width:100%;padding-left:12px}
+.res{position:absolute;top:40px;left:0;right:0;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:6px;display:none;z-index:30}
+.res.on{display:block}
+.res div{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px}
+.res div:hover{background:var(--panel)}
+.res small{color:var(--faint);margin-left:auto}
+.star{color:var(--faint);font-size:16px}.star.on{color:var(--warn)}
+.demo{font-size:11px;letter-spacing:.7px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:3px 7px;margin-left:6px}
+/* strip */
+.strip{height:44px;flex:none;display:none;align-items:center;gap:6px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.strip.on{display:flex}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.chip.on{border-color:var(--accent);color:#fff;background:var(--accent-bg)}
+.chip .v{font-size:12px}
+.plus{width:32px;height:32px;border-radius:8px;border:1px dashed var(--line2);color:var(--muted);display:grid;place-items:center;font-size:18px}
+.plus:hover{border-color:var(--accent);color:var(--accent)}
+/* shell */
+.shell{flex:1;min-height:0;display:flex;position:relative}
+#wl{width:0;overflow:hidden;background:var(--panel);border-right:0 solid var(--line);transition:width .22s ease;flex:none;display:flex;flex-direction:column}
+#wl.on{width:300px;border-right-width:1px}
+#wl .in{width:300px;height:100%;display:flex;flex-direction:column;min-height:0}
+.wlh{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.wlscroll{flex:1;min-height:0;overflow:auto;padding:6px 8px}
+.grp{display:flex;align-items:center;gap:6px;padding:10px 6px 4px;color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.8px;cursor:pointer}
+.row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.row:hover{background:var(--panel2)}.row .s{flex:1}.row .x{color:var(--faint);opacity:0}.row:hover .x{opacity:1}
+.notes{height:44%;min-height:130px;border-top:1px solid var(--line);display:flex;flex-direction:column}
+.notes .scr{flex:1;overflow:auto;padding:4px 12px 10px}
+.note{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.note:hover{color:#fff}.note small{display:block;color:var(--faint)}
+.content{flex:1;min-width:0;overflow:auto;padding:22px 26px 80px}
+h1{font-size:22px;font-weight:600}.sub{margin:2px 0 16px;color:var(--muted)}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:1.5fr 1fr}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v{font-size:26px;font-weight:600;margin:2px 0}.s{font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.pill.up{background:var(--up-bg);color:var(--up)}.pill.dn{background:var(--dn-bg);color:var(--dn)}.pill.w{background:var(--warn-bg);color:var(--warn)}.pill.ai{background:var(--ai-bg);color:var(--ai)}.pill.a{background:var(--accent-bg);color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;font-size:12px;color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}tr:last-child td{border:0}.r{text-align:right}
+.btn{padding:8px 14px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2)}.btn:hover{border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}.btn.d{border-color:var(--dn);color:var(--dn)}
+.page{display:none}.page.on{display:block}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.f label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chartbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tf{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px}
+.tf button{padding:4px 10px;border-radius:6px;color:var(--muted);font-size:13px}.tf button.on{background:var(--accent-bg);color:var(--accent)}
+.term{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px;height:380px}
+.sub2{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:14px 0 6px}.sub2 button{padding:8px 0;color:var(--muted)}.sub2 button.on{color:#fff;border-bottom:2px solid var(--accent)}
+.bs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.bs button{padding:11px;border-radius:8px;font-weight:600}
+.buy{background:var(--up-bg);color:var(--up);border:1px solid var(--up)}.sell{background:var(--dn-bg);color:var(--dn);border:1px solid var(--dn)}
+.go{width:100%;padding:12px;border-radius:8px;background:var(--up);color:#06231a;font-weight:700}
+.est{font-size:12px;color:var(--muted);margin-top:8px;display:grid;gap:3px}.est div{display:flex;justify-content:space-between}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.kv div{background:var(--panel2);border-radius:8px;padding:8px 10px}.kv small{display:block;color:var(--faint);font-size:11px}
+.reason{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:8px;font-size:13px}.reason small{color:var(--faint);display:block;margin-bottom:2px}
+.danger{border-color:rgba(239,90,98,.4);margin-top:26px}
+.chk{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}
+.chk i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px}.ok{background:var(--up-bg);color:var(--up)}.no{background:var(--warn-bg);color:var(--warn)}.lt{background:var(--panel2);color:var(--faint)}
+.chk small{display:block;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.hw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.hw div{background:var(--panel2);border-radius:8px;padding:10px}.hw small{display:block;color:var(--faint);font-size:11px}
+.model{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line2);border-radius:10px;margin-top:8px}
+.model.rec{border-color:var(--accent);background:var(--accent-bg)}.model .t{flex:1}
+/* agent */
+#agentbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;z-index:20;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px var(--up-bg)}
+#agentpanel{position:absolute;left:16px;bottom:56px;width:min(520px,calc(100% - 32px));height:62%;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;display:none;flex-direction:column;z-index:25;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#agentpanel.on{display:flex}
+.ah{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.am{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;background:var(--panel);font-size:13px}.msg.me{align-self:flex-end;background:var(--accent-bg)}
+.ai-in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.ai-in input{flex:1}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
+#modal.on{display:flex}
+.mbox{width:min(640px,92vw);max-height:84vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:22px}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps span{flex:1;height:4px;border-radius:9px;background:var(--line2)}.steps span.on{background:var(--accent)}
+.diff{font-family:Consolas,monospace;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;line-height:1.7}
+.diff .a{color:var(--up)}.diff .d{color:var(--dn)}
+.agentlayout{display:grid;grid-template-columns:240px 1fr;gap:14px;height:calc(100vh - 220px);min-height:380px}
+.browser{background:#fff;border-radius:10px;color:#222;overflow:hidden;display:flex;flex-direction:column}
+.browser .u{background:#e9ecef;padding:7px 12px;font-size:12px;color:#555}
+.browser .pg{flex:1;padding:20px;font-size:13px}
+.toggle{display:flex;align-items:center;gap:10px}.sw{width:38px;height:22px;border-radius:99px;background:var(--accent);position:relative}.sw::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.off{background:var(--line2)}.sw.off::after{right:auto;left:3px}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ibtn" id="wlbtn" title="Watchlist" aria-label="Watchlist">☰</button>
+  <div class="logo"><i></i>A.G.I.C.I</div>
+  <nav class="tabs">
+    <button class="tab on" data-p="home">Home</button>
+    <button class="tab" data-p="chart">Charts</button>
+    <button class="tab" data-p="wallets">Wallets</button>
+    <button class="tab" data-p="ai">AI traders</button>
+    <button class="tab" data-p="news">News</button>
+    <button class="tab" data-p="agent">Agent</button>
+    <button class="tab" data-p="setup">Setup<span class="b">3</span></button>
+  </nav>
+  <div class="sp"></div>
+  <div class="srch"><input id="q" placeholder="Search stocks, forex, crypto" autocomplete="off"><div class="res" id="res"></div></div>
+  <span class="demo">DEMO</span>
+</header>
+<div class="strip" id="strip"></div>
+<div class="shell">
+  <aside id="wl"><div class="in">
+    <div class="wlh"><b>Watchlist</b><span><button class="ibtn" style="display:inline-grid" title="New section" id="addsec">+</button></span></div>
+    <div class="wlscroll" id="wlscroll"></div>
+    <div class="notes"><div class="wlh" style="border-top:0"><b>Market notes</b><span class="pill ai">by agent</span></div><div class="scr" id="notes"></div></div>
+  </div></aside>
+
+  <main class="content" id="content">
+  <!-- HOME -->
+  <section class="page on" id="home">
+    <div class="hd"><div><h1>Good morning</h1><div class="muted">Sat 20 Dec · everything here is demo money</div></div></div>
+    <div class="grid g4">
+      <div class="card"><h3>Total demo equity</h3><div class="v num">$31,482.10</div><div class="s up">+4.9% since start</div></div>
+      <div class="card"><h3>Today</h3><div class="v num up">+$212.40</div><div class="s muted">across 3 wallets</div></div>
+      <div class="card"><h3>AI traders</h3><div class="v">2 running</div><div class="s muted">0 waiting for approval</div></div>
+      <div class="card"><h3>Data sources</h3><div class="v">5 / 8</div><div class="s" style="color:var(--warn)">3 need a key</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3>Wallet performance <span class="pill">30 days</span></h3><svg id="perf" viewBox="0 0 700 200" width="100%" height="200" preserveAspectRatio="none"></svg></div>
+      <div class="card"><h3>Leaderboard <span class="pill ai">demo money</span></h3><table><tr><th>Trader</th><th class="r">Return</th></tr><tr><td>Bot 1 · Momentum</td><td class="r up">+6.4%</td></tr><tr><td>Bot 2 · Forex swing</td><td class="r dn">-1.2%</td></tr><tr><td class="muted">You</td><td class="r up">+2.1%</td></tr></table></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3>Recent activity</h3><table><tr><td>09:15</td><td>Bot 1 bought BTC-USD 0.05</td><td class="r up">open</td></tr><tr><td>08:40</td><td>You closed AAPL 5 shares</td><td class="r up">+$12.10</td></tr><tr><td>08:00</td><td>Bot 1 order rejected by risk limit</td><td class="r muted">blocked</td></tr></table></div>
+      <div class="card"><h3>Open the watchlist</h3><p class="muted">Press the menu button at the top left. It slides open and pushes the page, so your chart gets smaller instead of being covered.</p></div>
+    </div>
+  </section>
+
+  <!-- CHART -->
+  <section class="page" id="chart">
+    <div class="chartbar"><b style="font-size:20px">EUR/USD</b><button class="star on" id="cstar" title="Add or remove from watchlist" style="font-size:20px">★</button><span class="num" style="font-size:20px">1.0842</span><span class="pill up">+0.12%</span><span class="pill">Forex · Tiingo</span>
+      <div class="tf" style="margin-left:auto"><button>1m</button><button>5m</button><button class="on">15m</button><button>1h</button><button>4h</button><button>1D</button></div><button class="btn">Indicators</button><button class="btn">Draw</button></div>
+    <div class="term"><div>
+      <div class="chartbox"><svg id="candles" viewBox="0 0 900 360" width="100%" height="100%" preserveAspectRatio="none"></svg></div>
+      <div class="sub2"><button class="on">Positions (2)</button><button>Open orders (1)</button><button>Order history</button><button>AI activity</button></div>
+      <table><tr><th>Placed</th><th>Symbol</th><th>Side</th><th class="r">Amount</th><th class="r">Entry</th><th class="r">P&amp;L</th><th>By</th><th></th></tr>
+      <tr><td>09:15</td><td>EUR/USD</td><td class="up">Buy</td><td class="r num">10,000</td><td class="r num">1.0821</td><td class="r up num">+$21.00</td><td>You</td><td class="r"><button class="btn">Close</button></td></tr>
+      <tr><td>09:02</td><td>BTC-USD</td><td class="up">Buy</td><td class="r num">0.05</td><td class="r num">97,420</td><td class="r dn num">-$38.50</td><td>Bot 1</td><td class="r"><button class="btn">Close</button></td></tr></table></div>
+      <div class="card" style="align-self:start"><h3>Order ticket <span class="pill w">Demo wallet</span></h3>
+        <div class="f"><label>Wallet</label><select><option>Main demo · $10,000</option><option>Bot 1 · $10,640</option></select></div>
+        <div class="bs"><button class="buy">Buy 1.0843</button><button class="sell">Sell 1.0841</button></div>
+        <div class="f"><label>Amount <span>units</span></label><input value="10,000"></div>
+        <div class="two"><div class="f"><label>Leverage</label><input value="1:10"></div><div class="f"><label>Stop loss</label><input value="1.0790"></div></div>
+        <div class="f"><label>Stop-limit <span>optional</span></label><input placeholder="trigger / limit price"></div>
+        <button class="go">Place buy order</button>
+        <div class="est"><div><span>Margin needed</span><span class="num">$1,084.30</span></div><div><span>Risk at stop</span><span class="num dn">-$53.00 (0.5%)</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- WALLETS -->
+  <section class="page" id="wallets"></section>
+  <!-- AI -->
+  <section class="page" id="ai"></section>
+
+  <!-- NEWS -->
+  <section class="page" id="news">
+    <div class="hd"><div><h1>News and events</h1><div class="muted">Rewritten by the news agent. Click a row to read it here.</div></div></div>
+    <div class="grid g2">
+      <div class="card"><h3>Table <span class="pill">updated 10:42</span></h3><table id="ntab"></table></div>
+      <div class="card" style="display:flex;flex-direction:column;height:430px"><h3>News agent <span class="pill ai">researching</span></h3>
+        <div class="am" style="padding:0"><div class="msg">I read 14 sources since 08:00. Want a different focus?</div><div class="msg me">Only forex and the Fed. Update the table.</div><div class="msg">Done. Table updated: 6 forex items, 2 Fed events.</div></div>
+        <div class="ai-in" style="padding:10px 0 0;border:0"><input placeholder="Ask or say: update the table"><button class="btn p">Send</button></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Storage</h3>
+      <div class="toggle" style="margin-bottom:8px"><div class="sw off"></div><span>Keep full articles</span><span class="muted">(off: after 2 days each article shrinks to a two-line summary and is saved in one small file)</span></div>
+      <div class="muted s">Now: 214 full articles (38 MB) · 1,930 summaries (1.1 MB)</div></div>
+  </section>
+
+  <!-- AGENT -->
+  <section class="page" id="agent">
+    <div class="hd"><div><h1>Agent</h1><div class="muted">Your general assistant. It has one browser of its own.</div></div><span class="pill up" style="margin-left:auto">Online</span></div>
+    <div class="agentlayout">
+      <div class="card" style="overflow:auto"><h3>Past chats <button class="btn" style="padding:3px 9px">New</button></h3>
+        <div class="row" style="background:var(--panel2)">EUR/USD outlook<span class="muted s" style="margin-left:auto">now</span></div><div class="row">Why did BTC drop?<span class="muted s" style="margin-left:auto">Fri</span></div><div class="row">Explain stop-limit<span class="muted s" style="margin-left:auto">Thu</span></div><div class="row">Fed meeting summary<span class="muted s" style="margin-left:auto">Wed</span></div>
+        <div class="muted s" style="margin-top:12px">Chats open: 2 of 3 · Browser: 1 of 1</div></div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="browser" style="flex:1"><div class="u">Agent browser · reuters.com/markets · <span style="color:#c00">controlled by the agent</span></div><div class="pg"><b>Markets: euro steadies ahead of Fed</b><p style="margin-top:8px;color:#555">The agent is reading this page. You can click or scroll in it.</p></div></div>
+        <div class="card" style="padding:10px"><div class="ai-in" style="padding:0;border:0"><input placeholder="Ask the agent" style="flex:1"><button class="btn p">Send</button></div></div></div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="page" id="setup">
+    <div class="hd"><div><h1>Setup check</h1><div class="muted">3 things to do</div></div></div>
+    <div class="card"><h3>Your computer <span class="pill">detected just now</span></h3>
+      <div class="hw"><div><small>Memory (RAM)</small>8 GB</div><div><small>Graphics memory (VRAM)</small>8 GB</div><div><small>Processor</small>8 cores</div><div><small>Free disk (SSD)</small>212 GB</div></div>
+      <div class="muted s" style="margin-top:8px">On Macs and some laptops, graphics and processor share one memory. The app shows that as one pool (for example "16 GB unified") and sizes the models to it.</div>
+      <h3 style="margin-top:16px">Recommended AI model</h3>
+      <div class="model rec"><div class="t"><b>Qwen 3 8B (4-bit)</b> <span class="pill a">Best for your computer</span><div class="muted s">Fits 8 GB graphics memory, answers fast, good at following instructions and staying on topic. 5.2 GB download.</div></div><button class="btn p" id="dl">Download</button></div>
+      <div class="model"><div class="t"><b>Llama 3.2 3B</b><div class="muted s">Faster and lighter, less careful with long answers. 2.0 GB.</div></div><button class="btn">Download</button></div>
+      <div class="bar" style="margin-top:12px;display:none" id="dlbar"><i style="width:0%"></i></div>
+      <h3 style="margin-top:16px">What your computer can run at the same time</h3>
+      <div class="hw" style="grid-template-columns:repeat(3,1fr)"><div><small>Agent chats</small>3</div><div><small>Agent browsers</small>1</div><div><small>AI traders</small>2</div></div>
+      <div class="muted s" style="margin-top:6px">Chosen automatically so trading never stalls. A stronger computer gets higher limits (for example 20 chats and 3 browsers).</div></div>
+    <div class="card" style="margin-top:14px"><h3>Connections</h3>
+      <div class="chk"><i class="ok">✓</i><div>Database<small>Running on your computer</small></div><span class="pill up">Ready</span></div>
+      <div class="chk"><i class="ok">✓</i><div>Crypto prices (Coinbase)<small>Unlocks: coins, live and history</small></div><span class="pill up">Ready</span></div>
+      <div class="chk"><i class="no">!</i><div>Forex prices (Tiingo)<small>Unlocks: EUR/USD, USD/JPY, AUD/USD with intraday candles</small></div><button class="btn p">How to add it</button></div>
+      <div class="chk"><i class="no">!</i><div>US stock prices (Alpaca)<small>Unlocks: live US stocks</small></div><button class="btn p">How to add it</button></div>
+      <div class="chk"><i class="no">!</i><div>AI model<small>Unlocks: agent and AI traders. Download one above</small></div><span class="pill w">To do</span></div>
+      <div class="chk"><i class="lt">·</i><div>Turkey (Matriks)<small>Coming later</small></div><span class="pill">Later</span></div>
+    </div>
+  </section>
+  </main>
+
+  <div id="agentpanel"><div class="ah"><span class="dot"></span><b>Agent</b><span class="muted s">online · browser idle</span><span style="margin-left:auto"></span><button class="btn" id="goagent" style="padding:3px 9px">Open full view</button><button class="ibtn" id="closeag">✕</button></div>
+    <div class="am"><div class="msg">Hi. Ask me anything about markets, your wallets or the news.</div><div class="msg me">Why is EUR/USD up today?</div><div class="msg">The ECB held rates and sounded less dovish than expected. I checked two sources. Want the links?</div></div>
+    <div class="ai-in"><input placeholder="Ask the agent"><button class="btn p">Send</button></div></div>
+  <div id="agentbar"><span class="dot"></span><b>Agent</b><span class="muted">online · click to ask a question</span><span style="margin-left:auto" class="muted s">▲</span></div>
+</div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let page='home',wallet='Main demo',bot='Bot 1';
+const S={wl:{'Favorites':['EUR/USD','BTC-USD'],'US stocks':['AAPL'],'Forex':['USD/JPY','AUD/USD']},collapsed:{}};
+const price={'EUR/USD':['1.0842','+0.12',1],'BTC-USD':['97,310','+2.1',1],'AAPL':['241.10','-0.4',0],'USD/JPY':['156.82','+0.2',1],'AUD/USD':['0.6431','-0.1',0],'MSFT':['431.20','+0.3',1],'ETH-USD':['3,640','+1.4',1],'GBP/USD':['1.2650','-0.05',0]};
+const inWl=s=>Object.values(S.wl).some(a=>a.includes(s));
+const news=[['ECB holds rates, euro edges higher','EUR/USD up','Full','24 min'],['Fed speakers due at 15:00 UTC','USD volatile','Full','1 h'],['Apple supplier reports strong holiday demand','AAPL up','Full','2 h'],['Bitcoin ETF flows turn positive','BTC-USD up','Summary','Yesterday'],['Japan wage data beats forecasts','USD/JPY down','Summary','2 days']];
+const nbody={0:'The European Central Bank left interest rates unchanged and said it will keep watching inflation. Traders had expected a softer tone, so the euro rose against the dollar.\n\nWhy it matters: higher rates for longer usually support the euro. Watch the 1.0860 level.',1:'Several Federal Reserve officials speak this afternoon. Their comments can move the dollar quickly.',2:'A key Apple supplier reported strong demand for the holiday quarter, which is good news for Apple\'s next results.'};
+function openNews(i){modal(`<h2 style="margin-bottom:4px">${news[i][0]}</h2><div class="muted s" style="margin-bottom:12px">Rewritten by the agent · ${news[i][3]} ago · Effect: ${news[i][1]}</div><p style="white-space:pre-line">${nbody[i]||'Short summary only (older than 2 days).'}</p><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="closeM()">Close</button><button class="btn">Save full article</button></div>`)}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}function closeM(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+/* watchlist */
+function renderWl(){let h='';for(const g in S.wl){h+=`<div class="grp" data-g="${g}">${S.collapsed[g]?'▸':'▾'} ${g}</div>`;if(!S.collapsed[g])h+=S.wl[g].map(s=>{const p=price[s]||['—','',1];return `<div class="row" data-s="${s}"><span class="s">${s}</span><span class="num">${p[0]}</span><span class="num ${p[2]?'up':'dn'}" style="width:52px;text-align:right">${p[1]}%</span><span class="x" data-rm="${s}">✕</span></div>`}).join('')}
+ $('#wlscroll').innerHTML=h;$('#notes').innerHTML=news.slice(0,5).map((n,i)=>`<div class="note" data-n="${i}">${n[0].replace(/,.*/,'')}: ${n[1]}<small>${n[3]} ago</small></div>`).join('');
+ $$('[data-g]').forEach(e=>e.onclick=()=>{S.collapsed[e.dataset.g]=!S.collapsed[e.dataset.g];renderWl()});
+ $$('[data-rm]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const s=e.dataset.rm;for(const g in S.wl)S.wl[g]=S.wl[g].filter(x=>x!==s);renderWl();star()});
+ $$('.row[data-s]').forEach(e=>e.onclick=()=>go('chart'));$$('[data-n]').forEach(e=>e.onclick=()=>openNews(+e.dataset.n));}
+function star(){const on=inWl('EUR/USD');$('#cstar').className='star'+(on?' on':'');}
+$('#cstar').onclick=()=>{if(inWl('EUR/USD')){for(const g in S.wl)S.wl[g]=S.wl[g].filter(x=>x!=='EUR/USD')}else S.wl['Favorites'].push('EUR/USD');renderWl();star()};
+$('#wlbtn').onclick=()=>{$('#wl').classList.toggle('on');$('#wlbtn').classList.toggle('on')};
+$('#addsec').onclick=()=>{S.wl['New section']=S.wl['New section']||[];renderWl()};
+/* search */
+const all=Object.keys(price);
+$('#q').oninput=$('#q').onfocus=()=>{const v=$('#q').value.toLowerCase();const m=all.filter(s=>s.toLowerCase().includes(v));
+ $('#res').innerHTML=m.map(s=>`<div data-s="${s}"><b>${s}</b><small>${price[s][0]}</small><span class="star ${inWl(s)?'on':''}" data-st="${s}">★</span></div>`).join('')||'<div class="muted">No match</div>';$('#res').classList.add('on');
+ $$('#res [data-st]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const s=e.dataset.st;if(inWl(s)){for(const g in S.wl)S.wl[g]=S.wl[g].filter(x=>x!==s)}else S.wl['Favorites'].push(s);renderWl();star();$('#q').oninput()});
+ $$('#res div[data-s]').forEach(e=>e.onclick=()=>{go('chart');$('#res').classList.remove('on')})};
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#res').classList.remove('on')});
+/* nav + strips */
+function go(p){page=p;$$('.page').forEach(x=>x.classList.toggle('on',x.id===p));$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));strip();render();$('#content').scrollTop=0;$('#agentpanel').classList.remove('on')}
+$$('.tab').forEach(t=>t.onclick=()=>go(t.dataset.p));
+function strip(){const s=$('#strip');s.className='strip';let h='';
+ if(page==='wallets'){h=['Main demo|$10,212','Bot 1|$10,640','Bot 2|$9,880'].map(x=>{const[a,b]=x.split('|');return `<button class="chip ${a===wallet?'on':''}" data-w="${a}">${a} <span class="v">${b}</span></button>`}).join('')+'<button class="plus" title="New wallet">+</button>'}
+ else if(page==='ai'){h=['Bot 1','Bot 2','Bot 3'].map(a=>`<button class="chip ${a===bot?'on':''}" data-b="${a}"><span class="dot" style="width:7px;height:7px;box-shadow:none;background:${a==='Bot 2'?'var(--warn)':'var(--up)'}"></span>${a}</button>`).join('')+'<button class="plus" title="New AI trader">+</button>'}
+ else if(page==='chart'){h=['EUR/USD','BTC-USD','AAPL'].map((a,i)=>`<button class="chip ${i===0?'on':''}">${a}</button>`).join('')+'<button class="plus" title="Open another chart">+</button>'}
+ if(h){s.classList.add('on');s.innerHTML=h;$$('[data-w]').forEach(e=>e.onclick=()=>{wallet=e.dataset.w;strip();render()});$$('[data-b]').forEach(e=>e.onclick=()=>{bot=e.dataset.b;strip();render()})}}
+function render(){
+ if(page==='wallets'){const d={'Main demo':['You',10212,'+2.1%'],'Bot 1':['Bot 1',10640,'+6.4%'],'Bot 2':['Bot 2',9880,'-1.2%']}[wallet];
+  $('#wallets').innerHTML=`<div class="hd"><h1>${wallet}</h1><span class="pill ${d[2][0]==='+'?'up':'dn'}">${d[2]}</span></div><div class="grid g2">
+  <div class="card"><h3>Settings</h3><div class="two"><div class="f"><label>Name</label><input value="${wallet}"></div><div class="f"><label>Who uses this wallet</label><select><option ${d[0]==='You'?'selected':''}>You</option><option ${d[0]==='Bot 1'?'selected':''}>Bot 1</option><option ${d[0]==='Bot 2'?'selected':''}>Bot 2</option></select></div>
+  <div class="f"><label>Money in wallet <span>virtual</span></label><input value="$${d[1].toLocaleString()}"></div><div class="f"><label>Max position size</label><input value="5% of wallet"></div>
+  <div class="f"><label>Daily loss limit</label><input value="$300"></div><div class="f"><label>Max leverage</label><input value="1:10"></div></div><div style="display:flex;gap:8px"><button class="btn p">Save</button><button class="btn">Add money</button><button class="btn">Reset to start</button></div></div>
+  <div class="card"><h3>Summary</h3><div class="kv"><div><small>Equity</small>$${d[1].toLocaleString()}</div><div><small>Trades</small>${wallet==='Main demo'?9:wallet==='Bot 1'?38:12}</div><div><small>Win rate</small>58%</div></div><svg id="wchart" viewBox="0 0 400 110" width="100%" height="110" preserveAspectRatio="none"></svg></div></div>
+  <div class="card" style="margin-top:14px"><h3>History: what was traded <span class="pill">${wallet}</span></h3><table><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="r">Amount</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">P&amp;L</th><th>By</th></tr>
+  <tr><td>Dec 20 09:15</td><td>EUR/USD</td><td class="up">Buy</td><td class="r num">10,000</td><td class="r num">1.0821</td><td class="r muted">open</td><td class="r up num">+$21.00</td><td>${d[0]}</td></tr>
+  <tr><td>Dec 19 16:30</td><td>BTC-USD</td><td class="dn">Sell</td><td class="r num">0.03</td><td class="r num">98,100</td><td class="r num">97,400</td><td class="r up num">+$21.00</td><td>${d[0]}</td></tr>
+  <tr><td>Dec 19 11:05</td><td>AAPL</td><td class="up">Buy</td><td class="r num">5</td><td class="r num">243.20</td><td class="r num">241.10</td><td class="r dn num">-$10.50</td><td>${d[0]}</td></tr></table></div>`;
+  line($('#wchart'),400,110,30,.08,'#22c58b')}
+ if(page==='ai'){const b={'Bot 1':['Running','up','Momentum','llama3.1 8b','Trend following v2','$10,640','+6.4%',2],'Bot 2':['Paused','w','Forex swing','qwen2.5 7b','Range reversal v1','$9,880','-1.2%',0],'Bot 3':['Draft','','Not set up','—','No playbook yet','$10,000','—',0]}[bot];
+  $('#ai').innerHTML=`<div class="hd"><h1>${bot} · ${b[2]}</h1><span class="pill ${b[1]}">${b[0]}</span><span class="pill ai">demo money only</span><div style="margin-left:auto;display:flex;gap:8px"><button class="btn">${b[0]==='Running'?'Pause':'Resume'}</button><button class="btn">Edit playbook</button><button class="btn" onclick="go('wallets')">Wallet</button></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="muted s">Real-money trading is off. The trader only proposes orders. Your risk limits approve or reject each one.</div></div>
+  <div class="grid g2"><div class="card"><h3>Performance</h3><div class="kv"><div><small>Wallet</small>${b[5]}</div><div><small>Return</small>${b[6]}</div><div><small>Open positions</small>${b[7]}</div></div><svg id="bchart" viewBox="0 0 400 100" width="100%" height="100" preserveAspectRatio="none"></svg><div class="muted s" style="margin-top:8px">Model ${b[3]} · Playbook ${b[4]}</div></div>
+  <div class="card"><h3>Latest decisions and reasons</h3><div class="reason"><small>09:15 · Bought BTC-USD 0.05 · approved</small>Price broke above the 20-day high on rising volume. Stop below last swing low.</div><div class="reason"><small>08:45 · Waited on EUR/USD</small>Trend is flat and ECB news is due. No edge.</div><div class="reason"><small>08:00 · Rejected by risk limit</small>Position would be over 5% of the wallet.</div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Trades</h3><table><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="r">P&amp;L</th><th>Reason</th></tr><tr><td>Dec 20</td><td>BTC-USD</td><td class="up">Buy</td><td class="r muted">open</td><td>Breakout</td></tr><tr><td>Dec 19</td><td>ETH-USD</td><td class="up">Buy</td><td class="r up">+$44.00</td><td>Trend continuation</td></tr></table></div>
+  <div class="card danger"><h3 style="color:var(--dn)">Retire this trader</h3><p class="muted">Nothing is thrown away. First you review what it did and learned, then the lessons are saved into the playbook for the next trader with this strategy.</p><button class="btn d" style="margin-top:10px" onclick="retire(1)">Retire ${bot}…</button></div>`;
+  line($('#bchart'),400,100,30,.1,'#a98bff')}
+ if(page==='news'){$('#ntab').innerHTML='<tr><th>What happened</th><th>Effect</th><th>Kept as</th><th class="r">Age</th></tr>'+news.map((n,i)=>`<tr data-n="${i}" style="cursor:pointer"><td>${n[0]}</td><td class="${n[1].includes('up')?'up':'dn'}">${n[1]}</td><td><span class="pill">${n[2]}</span></td><td class="r muted">${n[3]}</td></tr>`).join('');$$('#ntab [data-n]').forEach(e=>e.onclick=()=>openNews(+e.dataset.n))}
+ if(page==='chart')star();
+}
+function retire(n){const st=`<div class="steps">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`;
+ if(n===1)modal(st+`<h2>Step 1 of 3: review what ${bot} did</h2><p class="muted" style="margin:6px 0 12px">38 trades, 22 wins, +6.4%. All history stays saved and readable.</p><div class="reason"><small>Best decision</small>Bought ETH-USD on trend continuation: +$44.</div><div class="reason"><small>Worst decision</small>Bought AAPL before earnings: -$61.</div><div class="reason"><small>Most common reason for waiting</small>News events due within 2 hours.</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="retire(2)">Next</button></div>`);
+ if(n===2)modal(st+`<h2>Step 2 of 3: what it learned</h2><div class="reason"><small>Lesson 1</small>Breakouts on high volume worked 7 of 9 times.</div><div class="reason"><small>Lesson 2</small>Trades opened right before news lost money 4 of 5 times.</div><div class="reason"><small>Lesson 3</small>Stops placed tighter than 0.4% were hit by noise.</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="retire(1)">Back</button><button class="btn p" onclick="retire(3)">Next</button></div>`);
+ if(n===3)modal(st+`<h2>Step 3 of 3: update the playbook</h2><p class="muted" style="margin:6px 0 12px">Changes to "Trend following v2", saved as v3. You approve the wording.</p><div class="diff"><div class="a">+ Prefer breakouts with volume above the 20-day average.</div><div class="a">+ Do not open trades within 2 hours of scheduled news.</div><div class="a">+ Keep stops at least 0.4% away.</div><div class="d">- Open on any close above the 20-day high.</div></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="retire(2)">Back</button><button class="btn d" onclick="closeM()">Save playbook and retire ${bot}</button></div>`)}
+/* agent */
+$('#agentbar').onclick=()=>$('#agentpanel').classList.toggle('on');$('#closeag').onclick=()=>$('#agentpanel').classList.remove('on');$('#goagent').onclick=()=>go('agent');
+$('#dl').onclick=()=>{const b=$('#dlbar');b.style.display='block';let w=0;const t=setInterval(()=>{w+=7;b.firstElementChild.style.width=Math.min(w,100)+'%';$('#dl').textContent=w>=100?'Installed':'Downloading '+Math.min(w,100)+'%';if(w>=100)clearInterval(t)},180)};
+/* charts */
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+function line(el,w,h,n,drift,color){if(!el)return;let y=h*.6,pts=[];for(let i=0;i<n;i++){y-=(rnd()-.5+drift)*h*.09;y=Math.max(8,Math.min(h-8,y));pts.push([i*w/(n-1),y])}
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ el.innerHTML=`${[.33,.66].map(f=>`<line x1="0" x2="${w}" y1="${h*f}" y2="${h*f}" stroke="#222937"/>`).join('')}<path d="${d} L${w} ${h} L0 ${h}Z" fill="${color}" fill-opacity=".14"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+line($('#perf'),700,200,40,.12,'#22c58b');
+(function(){let p=180,o='';for(let i=1;i<4;i++)o+=`<line x1="0" x2="900" y1="${i*90}" y2="${i*90}" stroke="#222937"/>`;
+ for(let i=0;i<64;i++){const op=p,c=p+(rnd()-.46)*24,hi=Math.max(op,c)+rnd()*11,lo=Math.min(op,c)-rnd()*11;p=Math.max(40,Math.min(320,c-.7));const x=10+i*13.8,col=c>=op?'#22c58b':'#ef5a62';o+=`<line x1="${x}" x2="${x}" y1="${hi}" y2="${lo}" stroke="${col}"/><rect x="${x-4}" y="${Math.min(op,c)}" width="8" height="${Math.max(2,Math.abs(c-op))}" fill="${col}"/>`}
+ o+=`<line x1="0" x2="900" y1="300" y2="300" stroke="#ef5a62" stroke-dasharray="2 5"/><text x="8" y="294" fill="#ef5a62" font-size="12">Stop loss 1.0790</text>`;$('#candles').innerHTML=o})();
+renderWl();strip();render();
+</script>
+</body>
+</html>

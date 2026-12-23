@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFixtureModeForTests } from '../../services/saved.service'
 import { mockApi, SIGNED_IN, type MockResponder } from '../../test/mock-api'
@@ -29,6 +30,7 @@ vi.mock('../../features/chart/components/price-chart', () => ({
     initialTimeframe?: string
     route?: { timeframe: string | null; session: string | null; scale: string | null }
     onRouteChange?: (change: Record<string, string>) => void
+    locked?: ReactNode
   }) => (
     <>
       <div
@@ -42,8 +44,18 @@ vi.mock('../../features/chart/components/price-chart', () => ({
       >
         {props.symbol}
       </div>
+      {props.locked}
       <button onClick={() => props.onRouteChange?.({ timeframe: '5m' })}>route-5m</button>
       <button onClick={() => props.onRouteChange?.({ scale: 'LOG' })}>route-log</button>
+      <button
+        onClick={() => {
+          // two changes in one moment: the second runs before React re-renders with the first
+          props.onRouteChange?.({ timeframe: '5m' })
+          props.onRouteChange?.({ scale: 'LOG' })
+        }}
+      >
+        route-5m-and-log
+      </button>
     </>
   ),
 }))
@@ -170,7 +182,9 @@ describe('instrument page (M3.11.7)', () => {
     expect(main.getByText('037833100')).toBeTruthy()
     expect(main.getByText('0000320193')).toBeTruthy()
     expect(main.getByText(/data available · tradable/)).toBeTruthy()
-    expect(main.getByText(/a rule-strength label, not a probability/)).toBeTruthy()
+    expect(main.getByText('Type decided by')).toBeTruthy()
+    // no score is shown that could be read as a probability
+    expect(main.queryByText(/confidence/i)).toBeNull()
     expect(main.getByTestId('price-chart').textContent).toBe('AAPL')
     // news and events are asked for this instrument, under their own heading
     expect(main.getByRole('heading', { name: 'News and events' })).toBeTruthy()
@@ -398,6 +412,26 @@ describe('chart route state (05-B3, 05-B17)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?tf=5m&scale=log'))
     expect(router.state.historyAction).toBe('REPLACE')
     expect(entries).not.toBe('REPLACE') // the first navigation was a push; the chart only replaced
+  })
+
+  it('keeps both of two chart changes made in the same moment', async () => {
+    mockApi({ ...BASE, [`GET /api/v1/instruments/${ID}`]: { status: 200, body: detail() } })
+    const { router } = renderApp(`/app/instrument/${ID}`)
+    await screen.findByTestId('price-chart')
+    await userEvent.click(screen.getByRole('button', { name: 'route-5m-and-log' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?tf=5m&scale=log'))
+  })
+
+  it('builds a later change on the address the user navigated to meanwhile', async () => {
+    mockApi({ ...BASE, [`GET /api/v1/instruments/${ID}`]: { status: 200, body: detail() } })
+    const { router } = renderApp(`/app/instrument/${ID}?tf=15m`)
+    await screen.findByTestId('price-chart')
+    await userEvent.click(screen.getByRole('button', { name: 'route-log' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?tf=15m&scale=log'))
+    await router.navigate(`/app/instrument/${ID}?tf=1h`) // Back, a link, a pasted address...
+    await waitFor(() => expect(chartProps().route).toMatchObject({ timeframe: '1h' })) // rendered
+    await userEvent.click(screen.getByRole('button', { name: 'route-log' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?tf=1h&scale=log'))
   })
 })
 

@@ -38,6 +38,7 @@ from trading_platform.marketdata.parquet_store import (
     HistoricalBarStore,
     market_data_build_id,
 )
+from trading_platform.marketdata.session_memory import assert_storable
 
 NORMALIZATION_VERSION = "1"
 REVISION_POLICY = "highest-revision"
@@ -93,6 +94,7 @@ async def ingest_bars(
     if not latest:
         raise ValueError("nothing to ingest")
     first = latest[0]
+    assert_storable(first.provider_id)
     if len({(b.provider_id, b.feed_id) for b in latest}) != 1:
         raise ValueError("one ingest run stores one provider/feed; sources are never blended")
 

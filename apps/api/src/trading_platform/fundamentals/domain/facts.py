@@ -49,6 +49,7 @@ class RawFinancialFact:
     fiscal_year: int | None = None
     fiscal_period: str | None = None
     frame: str | None = None
+    taxonomy_version: str | None = None  # from an instance namespace; company facts carry none
 
     @property
     def period_type(self) -> PeriodType:

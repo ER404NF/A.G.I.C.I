@@ -205,6 +205,25 @@ describe('projectDrawing: shapes (M7.23-M7.25)', () => {
     expect(empty.shapes).toEqual([])
     expect(empty.hit).toHaveLength(1)
   })
+
+  it('reprojects a text market anchor when the chart pans, without changing the anchor (M7.120 item 11)', () => {
+    const stored = anchor(5, '50')
+    const before = projectDrawing(
+      drawing('TEXT', [stored], { text: 'Pinned' }),
+      NO_OPTIONS,
+      projector(),
+    )!
+    const after = projectDrawing(
+      drawing('TEXT', [stored], { text: 'Pinned' }),
+      NO_OPTIONS,
+      projector({ x: (time) => Number((time - T0) / (DAY / 100n)) / 10 - 120 }),
+    )!
+
+    expect((texts(after.shapes)[0] as Extract<Shape, { kind: 'text' }>).at.x).toBe(
+      (texts(before.shapes)[0] as Extract<Shape, { kind: 'text' }>).at.x - 120,
+    )
+    expect(stored).toEqual(anchor(5, '50'))
+  })
 })
 
 describe('projectDrawing: ranges (M7.26-M7.28)', () => {
@@ -381,6 +400,13 @@ describe('projectDrawing: Fibonacci (M7.29-M7.42)', () => {
       projector(),
     )
     expect(two).toBeNull()
+  })
+
+  it('the three-point extension has no reverse: the flag changes nothing (ADR-0098)', () => {
+    const anchors = [anchor(0, '100'), anchor(5, '150'), anchor(10, '120')]
+    const draw = (options: Parameters<typeof projectDrawing>[1]) =>
+      projectDrawing(drawing('FIB_EXTENSION', anchors), options, projector())!.shapes
+    expect(draw({ ...NO_OPTIONS, reverse: true })).toEqual(draw(NO_OPTIONS))
   })
 
   it('a log request on a non-positive price falls back to linear instead of crashing', () => {
