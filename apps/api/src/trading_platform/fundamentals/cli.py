@@ -88,6 +88,9 @@ def register(subparsers: Any) -> None:
     )
     events.set_defaults(func=_cmd_events)
 
+    doctor = commands.add_parser("doctor", help="One PASS/WARN/FAIL line per capability.")
+    doctor.set_defaults(func=_cmd_doctor)
+
     status = commands.add_parser("status", help="Counts, bytes by source and failed parses.")
     status.set_defaults(func=_cmd_status)
 
@@ -372,6 +375,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
         RawFinancialFactRow,
         RegulatoryFiling,
     )
+    from trading_platform.fundamentals.quality import data_quality
     from trading_platform.instruments.enums import IssuerIdentifierType
     from trading_platform.instruments.models import IssuerIdentifier
 
@@ -415,7 +419,9 @@ def _cmd_status(args: argparse.Namespace) -> int:
                     .limit(1)
                 )
             ).first()
+            quality = await data_quality(session)
             return {
+                "quality": quality,
                 "issuer_count": await count(
                     IssuerIdentifier,
                     IssuerIdentifier.id_type == IssuerIdentifierType.SEC_CIK.value,
@@ -445,6 +451,21 @@ def _cmd_status(args: argparse.Namespace) -> int:
         f"last normalization: {report['last_normalization'] or 'never'}",
         f"raw store: {report['raw_store']}",
     ]
+    for source, figures in report["quality"]["sources"].items():
+        lines.append(f"{source}: " + ", ".join(f"{k}={v}" for k, v in figures.items()))
+    lines.append(
+        f"excluded from normalization: {report['quality']['excluded_from_normalization'] or 'none'}"
+        f"   mapping versions: {report['quality']['mapping_versions'] or 'none'}"
+    )
     lines += [f"FAILED PARSE: {f['source_url']}: {f['error']}" for f in report["failed_artifacts"]]
     _print(report, args.json, lines)
     return 1 if report["failed_artifacts"] else 0
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    from trading_platform.fundamentals.doctor import exit_code, run_doctor
+
+    checks = run_doctor()
+    for check in checks:
+        print(f"[{check.state.value}] {check.name}: {check.detail}")
+    return exit_code(checks)

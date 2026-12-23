@@ -1,0 +1,45 @@
+name: Something does not work
+description: Report a mistake in the app, the installer or the website.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Do not paste keys, passwords, your email address or the file `settings.env`. Check screenshots too.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Open BTC-USD
+        2. Choose 1h
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the app
+      description: The number in the name of the installer, for example 0.1.0.
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: ["Windows 11", "Windows 10", "I run it from the source code"]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Last lines of the log (optional)
+      description: "Press Windows + R, open `%LOCALAPPDATA%\\AGICI\\logs`, and copy the last lines of the newest file. Read them first: they must not contain anything private."
+      render: text

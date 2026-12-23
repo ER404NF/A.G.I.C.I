@@ -44,6 +44,7 @@ from trading_platform.marketdata.enums import GapReason, GapStatus, MarketDataQu
 from trading_platform.marketdata.gaps import DetectedGap
 from trading_platform.marketdata.models import MarketBar, MarketQuote, MarketTrade
 from trading_platform.marketdata.parquet_store import FileManifestEntry
+from trading_platform.marketdata.session_memory import assert_storable
 
 if TYPE_CHECKING:
     from trading_platform.marketdata.calendar import SessionCalendar, SessionRow
@@ -398,6 +399,8 @@ async def repairable_gaps(
 async def upsert_latest_quote(session: AsyncSession, quote: MarketQuote) -> bool:
     """True when the row changed; False when ``quote`` was older than what is stored."""
 
+    assert_storable(quote.provider_id)
+
     values = {
         "instrument_id": quote.instrument_id,
         "provider_id": quote.provider_id,
@@ -422,6 +425,7 @@ async def upsert_latest_quote(session: AsyncSession, quote: MarketQuote) -> bool
 
 
 async def upsert_latest_trade(session: AsyncSession, trade: MarketTrade) -> bool:
+    assert_storable(trade.provider_id)
     values = {
         "instrument_id": trade.instrument_id,
         "provider_id": trade.provider_id,
@@ -446,6 +450,8 @@ async def upsert_latest_trade(session: AsyncSession, trade: MarketTrade) -> bool
 
 async def upsert_latest_bar(session: AsyncSession, bar: MarketBar) -> bool:
     """Newer bar start wins; for the same bar the higher revision wins."""
+
+    assert_storable(bar.provider_id)
 
     values = {
         "instrument_id": bar.instrument_id,

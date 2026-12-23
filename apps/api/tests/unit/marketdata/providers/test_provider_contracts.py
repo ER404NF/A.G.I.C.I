@@ -39,6 +39,7 @@ from trading_platform.marketdata.providers.policy import (
     validate_startup,
 )
 from trading_platform.marketdata.providers.resolver import (
+    NO_CRYPTO,
     DataKind,
     InstrumentContext,
     MarketDataResolver,
@@ -331,7 +332,10 @@ def test_a_us_provider_outage_is_never_papered_over_with_yahoo() -> None:
 
 
 def test_crypto_fx_and_treasuries_use_their_own_paths() -> None:
-    crypto = _resolve(InstrumentContext(InstrumentType.CRYPTO_SPOT_PAIR))
+    pair = InstrumentContext(InstrumentType.CRYPTO_SPOT_PAIR)
+    off = _resolve(pair)  # as shipped: its terms do not cover this app
+    assert not off.available and off.reason == NO_CRYPTO
+    crypto = _resolve(pair, coinbase_exchange=True)
     assert crypto.provider_id == "coinbase_exchange"
     fx = InstrumentContext(InstrumentType.FX_REFERENCE_PAIR)
     assert not _resolve(fx).available  # no market bars for a reference pair

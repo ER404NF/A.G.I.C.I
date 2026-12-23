@@ -179,6 +179,8 @@ def parse_feed(content: bytes, *, summary_chars: int = DEFAULT_SUMMARY_CHARS) ->
         root = ET.fromstring(content)  # noqa: S314 - entity declarations are refused above
     except ET.ParseError as exc:
         raise FeedParseError(f"the feed is not well-formed XML: {exc}") from exc
+    except (LookupError, ValueError) as exc:  # an encoding this parser does not have
+        raise FeedParseError(f"the feed's encoding cannot be read: {exc}") from exc
 
     if root.tag == "rss":
         channel = root.find("channel")

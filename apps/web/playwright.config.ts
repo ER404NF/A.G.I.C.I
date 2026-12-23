@@ -9,6 +9,9 @@ import { defineConfig, devices } from '@playwright/test'
 const CRITICAL_CHART_TESTS =
   /search finds a seeded instrument|backfilled crypto instrument draws real candles|arrow keys read bars aloud|canvas follows its container|browser Back returns to the previous instrument/
 
+// E2E_BASE_URL points the suite at a server you already run, for example one with its own test database.
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173'
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,7 +19,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
   projects: [
@@ -47,7 +50,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: !process.env.CI,
+    url: BASE_URL,
+    reuseExistingServer: !process.env.CI || process.env.E2E_BASE_URL !== undefined,
   },
 })

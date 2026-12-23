@@ -50,7 +50,7 @@ const EXCHANGE_ZONES: Readonly<Record<string, string>> = {
 }
 
 export function exchangeZoneFor(mic: string | null, instrumentType: string): string | null {
-  if (instrumentType === 'CRYPTO_SPOT_PAIR') return 'UTC'
+  if (instrumentType === 'CRYPTO_SPOT_PAIR' || instrumentType === 'FX_SPOT_PAIR') return 'UTC'
   return mic === null ? null : (EXCHANGE_ZONES[mic] ?? null)
 }
 
@@ -82,6 +82,14 @@ export function formatChartTime(seconds: number, zone: string, label: ChartTimeL
     case 'dateTime':
       return formatterFor(zone, { ...date, ...time }).format(moment)
   }
+}
+
+// The label under a tick of the time axis: the time of day, or the date where a day begins. Daily
+// bars always show the date; "00:00" under every tick would say nothing.
+export function formatAxisTick(seconds: number, zone: string, daily: boolean): string {
+  const time = formatChartTime(seconds, zone, 'time')
+  if (!daily && time !== '00:00') return time
+  return formatterFor(zone, { day: 'numeric', month: 'short' }).format(new Date(seconds * 1000))
 }
 
 // The calendar date (YYYY-MM-DD) of an instant in a zone, for daily bars (M5.26).

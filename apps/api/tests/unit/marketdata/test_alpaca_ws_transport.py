@@ -138,7 +138,7 @@ class TestLogin:
         calls = patch_connect(monkeypatch, connection)
         await transport().connect()
         assert calls[0][0] == "wss://stream.data.alpaca.markets/v2/iex"
-        assert calls[0][1] == {"open_timeout": 10}
+        assert calls[0][1] == {"open_timeout": 10, "logger": module._WIRE}
         assert connection.sent == [{"action": "auth", "key": KEY_ID, "secret": SECRET}]
 
     async def test_the_keys_are_not_in_the_url_or_the_connect_arguments(

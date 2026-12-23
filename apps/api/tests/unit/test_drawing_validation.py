@@ -175,6 +175,17 @@ def test_fibonacci_options() -> None:
     validate_geometry_options(DrawingType.FIB_RETRACEMENT, {"levels": [{"ratio": "0.5"}] * 2})
 
 
+def test_the_three_point_extension_has_no_reverse_option() -> None:  # M7 row 63, ADR-0098
+    with pytest.raises(InvalidDrawingError, match="reverse"):
+        validate_geometry_options(DrawingType.FIB_EXTENSION, {"levels": LEVELS, "reverse": True})
+    # what earlier builds stored by default is accepted and dropped, so old drawings stay editable
+    stored = validate_geometry_options(
+        DrawingType.FIB_EXTENSION, {"levels": LEVELS, "reverse": False}
+    )
+    assert "reverse" not in stored
+    assert "reverse" not in validate_geometry_options(DrawingType.FIB_EXTENSION, {"levels": LEVELS})
+
+
 def test_line_and_plain_options() -> None:
     assert validate_geometry_options(DrawingType.TREND_LINE, {"extend_right": True}) == {
         "extend_right": True

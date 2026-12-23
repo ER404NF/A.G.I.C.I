@@ -22,6 +22,7 @@ from trading_platform.indicators.live import LiveIndicatorHub, LiveInstance, Loa
 from trading_platform.indicators.registry import ALGORITHMS
 from trading_platform.indicators.service import IndicatorService, digest_of_bars
 from trading_platform.marketdata.enums import SessionPolicy
+from trading_platform.marketdata.fx_history import FX_HISTORY
 from trading_platform.marketdata.models import NS_PER_SECOND
 from trading_platform.marketdata.query_service import InstrumentNotFoundError
 
@@ -65,7 +66,7 @@ def create_indicator_hub(
         )
         try:
             async with session_factory() as session:
-                market = build_market_data_service(session, settings)
+                market = build_market_data_service(session, settings, fx=FX_HISTORY)
                 service = IndicatorService(market)
                 result = await service.load_bars(
                     instrument_id,
@@ -112,7 +113,9 @@ def create_indicator_hub(
 
         try:
             async with session_factory() as session:
-                service = IndicatorService(build_market_data_service(session, settings))
+                service = IndicatorService(
+                    build_market_data_service(session, settings, fx=FX_HISTORY)
+                )
                 result = await service.load_bars(
                     instrument_id,
                     timeframe_seconds,

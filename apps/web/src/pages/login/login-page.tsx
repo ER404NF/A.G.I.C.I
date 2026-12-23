@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { JSX } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { usePageTitle } from '../../hooks/use-page-title'
-import { PRODUCT_NAME } from '../../lib/product'
+import { ProductHeading } from '../../components/ui/product-heading'
 import { postLoginDestination, RETURN_TO_PARAM } from '../../router/routes'
 import { setSessionState } from '../../services/session.service'
+import { RESET_SHORTCUT } from '../setup/setup-shared'
 import { LoginForm } from './login-form'
 
 // M2.10: the ONLY screen an unauthenticated visitor sees. Deliberately bare:
@@ -18,13 +19,7 @@ export function LoginPage(): JSX.Element {
 
   return (
     <main className="flex min-h-full flex-col items-center justify-center gap-8 bg-tp-app px-4 py-10">
-      <h1 className="flex items-center gap-3 text-2xl font-semibold text-tp-text">
-        <span
-          aria-hidden="true"
-          className="inline-block h-6 w-6 rotate-45 rounded-tp-sm bg-tp-accent"
-        />
-        {PRODUCT_NAME}
-      </h1>
+      <ProductHeading />
 
       <section
         aria-labelledby="sign-in-heading"
@@ -39,6 +34,15 @@ export function LoginPage(): JSX.Element {
             void navigate(postLoginDestination(returnTo), { replace: true })
           }}
         />
+        <details className="mt-4 text-sm text-tp-text-2">
+          <summary className="tp-target flex cursor-pointer items-center font-semibold">
+            Forgot your password?
+          </summary>
+          <p>
+            In the installed app, open “{RESET_SHORTCUT}” from the Start menu on this computer.
+            There is no reset by email.
+          </p>
+        </details>
       </section>
 
       <p className="text-sm text-tp-muted">private research workstation</p>

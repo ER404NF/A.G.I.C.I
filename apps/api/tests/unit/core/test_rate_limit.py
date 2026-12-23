@@ -135,3 +135,55 @@ async def test_peek_never_consumes_budget_and_reset_forgets_key() -> None:
     await limiter.reset("k")
     assert (await limiter.peek("k", rule)).allowed
     await limiter.reset("never-seen")  # no-op, no error
+
+
+async def test_keys_whose_attempts_have_all_aged_out_are_forgotten() -> None:
+    """A failed login for each new email must not grow the table for as long as the process runs."""
+
+    limiter, clock = _limiter()
+    for number in range(50):
+        await limiter.check(f"login:acct:probe{number}@example.com", RULE)
+    assert len(limiter._attempts) == 50
+
+    clock.advance(RULE.window + timedelta(minutes=2))
+    await limiter.check("login:acct:fresh@example.com", RULE)  # the sweep runs inside a check
+    assert set(limiter._attempts) == {"login:acct:fresh@example.com"}
+    assert set(limiter._expires) == set(limiter._attempts)
+
+    # a forgotten key answers as an aged-out one does: allowed, with a full budget
+    again = await limiter.check("login:acct:probe0@example.com", RULE)
+    assert again.allowed is True and again.remaining == RULE.max_attempts - 1
+
+
+async def test_a_key_still_inside_its_window_survives_the_sweep() -> None:
+    limiter, clock = _limiter()
+    for _ in range(RULE.max_attempts):
+        await limiter.check("busy", RULE)
+
+    clock.advance(timedelta(minutes=4))  # past the sweep interval, inside the 5-minute window
+    await limiter.check("someone-else", RULE)
+
+    blocked = await limiter.check("busy", RULE)
+    assert blocked.allowed is False
+    assert blocked.retry_after == timedelta(minutes=1)
+
+
+async def test_reset_leaves_nothing_behind_for_the_sweep() -> None:
+    limiter, _ = _limiter()
+    await limiter.check("k", RULE)
+    await limiter.reset("k")
+    assert "k" not in limiter._attempts and "k" not in limiter._expires
+
+
+async def test_a_shorter_rule_never_shortens_the_cleanup_window_for_an_existing_key() -> None:
+    limiter, clock = _limiter()
+    long_rule = RateLimitRule(max_attempts=1, window=timedelta(hours=1))
+    short_rule = RateLimitRule(max_attempts=5, window=timedelta(minutes=1))
+
+    await limiter.check("mixed", long_rule)
+    await limiter.check("mixed", short_rule)
+    clock.advance(timedelta(minutes=2))
+    await limiter.check("sweep-trigger", RULE)
+
+    assert "mixed" in limiter._attempts
+    assert (await limiter.peek("mixed", long_rule)).allowed is False

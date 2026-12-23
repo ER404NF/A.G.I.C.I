@@ -29,6 +29,12 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
+from trading_platform.data_sources.coinbase_gate import (
+    CoinbaseOffError,
+    NotInInstalledAppError,
+    refuse_coinbase,
+    refuse_in_installed_app,
+)
 from trading_platform.data_sources.retry import parse_retry_after
 from trading_platform.data_sources.url_guard import HostGuard, HostRefused, PublicHostGuard
 
@@ -138,8 +144,10 @@ class HttpDirectoryFetcher:
         for _ in range(MAX_REDIRECTS + 1):
             if self._guard is not None:
                 try:
+                    refuse_coinbase(target)
+                    refuse_in_installed_app(target)
                     await self._guard.check(urlparse(target).hostname or "")
-                except HostRefused as exc:
+                except (CoinbaseOffError, NotInInstalledAppError, HostRefused) as exc:
                     raise FetchError(f"refused: {exc}") from exc
             try:
                 async with self._client.stream(

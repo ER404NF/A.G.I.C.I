@@ -19,17 +19,13 @@ import asyncio
 import json
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from trading_platform.auth.owner import MIN_PASSWORD_LENGTH as _MIN_PASSWORD_LENGTH
+from trading_platform.auth.owner import create_owner as _create_owner
 from trading_platform.core.config import Settings, get_settings
 from trading_platform.data_sources.config_loader import load_registry_from_yaml
-
-if TYPE_CHECKING:
-    from sqlalchemy.ext.asyncio import async_sessionmaker
-
-    from trading_platform.core.clock import Clock
 
 _M0_PROVIDER_CREDENTIAL_ENV_VARS = (
     "ALPACA_API_KEY_ID",
@@ -148,117 +144,6 @@ def _cmd_db_check(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
-# NIST SP 800-63B §5.1.1.2 minimum length for user-chosen memorized
-# secrets. M1.8.3 step 2 says only "validate minimum policy" without a
-# number; this is the standard authority the OWASP references M1.8.2
-# already cites for password handling would point to for the "how
-# long" question specifically (OWASP's Storage cheat sheet, cited
-# there, covers hashing — not length policy).
-_MIN_PASSWORD_LENGTH = 8
-
-
-async def _create_owner(
-    session_factory: async_sessionmaker[AsyncSession],
-    *,
-    email: str,
-    password: str,
-    recover: bool,
-    clock: Clock,
-) -> tuple[bool, str]:
-    """The DB-interacting core of ``create-owner`` (M1.8.3), factored
-    out from ``_cmd_create_owner`` and taking ``session_factory``
-    explicitly — the same dependency-injection shape
-    ``db/session.py``'s own ``get_db_session`` already uses, so this
-    can be exercised with a fake session factory in tests instead of
-    needing a real database, and reused if a future HTTP-free
-    recovery path ever needs the same logic."""
-
-    import uuid
-
-    from sqlalchemy import select, update
-    from sqlalchemy.exc import IntegrityError
-
-    from trading_platform.audit.repository import AuditRepository
-    from trading_platform.audit.service import AuditEventName, build_audit_event
-    from trading_platform.core.security import hash_password
-    from trading_platform.db.models import AuthSession, User
-
-    async with session_factory() as session:
-        existing = await session.execute(select(User.id).where(User.is_owner.is_(True)).limit(1))
-        if existing.first() is not None and not recover:
-            return False, "an owner account already exists (pass --recover to create another)"
-
-        now = clock.now()
-        new_user = User(
-            id=uuid.uuid4(),
-            email=email,
-            password_hash=hash_password(password),
-            is_active=True,
-            is_owner=True,
-            updated_at=now,
-        )
-        session.add(new_user)
-        try:
-            await session.flush()
-        except IntegrityError:
-            await session.rollback()
-            if not recover:
-                return False, f"a user with email {email} already exists"
-            # Recovery for an existing account (e.g. a forgotten password):
-            # reset its password, make sure it is an active owner, and
-            # revoke every session it had — a lost password may mean a
-            # lost/compromised browser too.
-            existing_user = (
-                await session.execute(select(User).where(User.email == email))
-            ).scalar_one_or_none()
-            if existing_user is None:  # vanished between the two statements
-                return False, f"a user with email {email} already exists"
-            existing_user.password_hash = hash_password(password)
-            existing_user.is_owner = True
-            existing_user.is_active = True
-            existing_user.updated_at = now
-            await session.execute(
-                update(AuthSession)
-                .where(AuthSession.user_id == existing_user.id, AuthSession.revoked_at.is_(None))
-                .values(revoked_at=now)
-            )
-            AuditRepository(session).add(
-                build_audit_event(
-                    AuditEventName.OWNER_RECOVERED,
-                    occurred_at=now,
-                    outcome="success",
-                    severity="warning",
-                    actor_type="cli",
-                    actor_user_id=existing_user.id,
-                    resource_type="user",
-                    resource_id=str(existing_user.id),
-                    metadata={"email": email},
-                )
-            )
-            await session.commit()
-            return True, f"owner account recovered ({email}); its sessions were revoked"
-
-        # M1.8.3 step 6: "emit audit event with no password content" —
-        # build_audit_event never receives the password or its hash,
-        # only the new user's id/email.
-        AuditRepository(session).add(
-            build_audit_event(
-                AuditEventName.OWNER_CREATED,
-                occurred_at=now,
-                outcome="success",
-                severity="info",
-                actor_type="cli",
-                actor_user_id=new_user.id,
-                resource_type="user",
-                resource_id=str(new_user.id),
-                metadata={"email": email},
-            )
-        )
-        await session.commit()
-
-    return True, f"owner account created ({email})"
-
-
 def _cmd_create_owner(args: argparse.Namespace) -> int:
     """M1.8.3: no public `/register` endpoint — the only way to create
     the (or an additional recovery) owner account is this command,
@@ -356,7 +241,9 @@ def _cmd_export_openapi(args: argparse.Namespace) -> int:
     schema = app.openapi()
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(schema, indent=2), encoding="utf-8")
+    # newline="\n": Windows text mode would write CRLF, and the drift check compares bytes against
+    # the committed contract, which .gitattributes keeps as LF on every platform
+    out_path.write_text(json.dumps(schema, indent=2), encoding="utf-8", newline="\n")
     print(f"PASS: wrote OpenAPI schema to {out_path}")
     return 0
 
@@ -679,6 +566,14 @@ def build_parser() -> argparse.ArgumentParser:
     from trading_platform.assistant.cli import register as register_assistant
 
     register_assistant(subparsers)
+
+    from trading_platform.drawings.cli import register as register_drawings
+
+    register_drawings(subparsers)
+
+    from trading_platform.indicators.cli import register as register_indicators
+
+    register_indicators(subparsers)
 
     return parser
 

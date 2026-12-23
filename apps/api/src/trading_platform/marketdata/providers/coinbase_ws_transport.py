@@ -21,6 +21,7 @@ import websockets
 from websockets.asyncio.client import ClientConnection
 from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidStatus
 
+from trading_platform.data_sources.coinbase_gate import refuse_coinbase
 from trading_platform.data_sources.providers.coinbase.websocket import (
     WS_URL,
     build_subscribe_message,
@@ -49,6 +50,7 @@ class CoinbaseWsTransport:
         self._connection: ClientConnection | None = None
 
     async def connect(self) -> None:
+        refuse_coinbase(self._url)
         try:
             self._connection = await websockets.connect(self._url, open_timeout=10)
         except InvalidStatus as exc:

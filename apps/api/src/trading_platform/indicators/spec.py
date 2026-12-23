@@ -15,13 +15,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from trading_platform.indicators.kernels import CompatibilityProfile, IndicatorSource
+from trading_platform.indicators.kernels import IndicatorSource
+from trading_platform.indicators.versions import (
+    ENGINE_VERSION,  # noqa: F401 - compatibility re-export for existing callers
+    NUMERIC_TYPE,  # noqa: F401 - compatibility re-export for existing callers
+    CompatibilityProfile,
+)
 
 JsonScalar = str | int | float | bool | None
-
-# Identifies the calculation code as a whole; bumped when any kernel's numbers can change.
-ENGINE_VERSION = "1"
-NUMERIC_TYPE = "float64"
 
 
 @dataclass(frozen=True)

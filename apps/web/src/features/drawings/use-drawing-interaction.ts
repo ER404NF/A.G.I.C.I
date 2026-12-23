@@ -4,7 +4,7 @@
 // translates DOM events into those events, performs the effects the reducer asks for (through the
 // data service) and keeps the chart in step. One click is one event; one gesture is one mutation.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSystemSocket } from '../../api/use-system-socket'
+import { acquireSystemSocket } from '../../api/shared-system-socket'
 import type { DrawingsApi } from '../../services/drawings.service'
 import type {
   Drawing,
@@ -13,17 +13,27 @@ import type {
   DrawingTool,
   Point,
   PointerKind,
+  Rect,
 } from './drawing.types'
 import {
   cloneDrawing,
   copyToClipboard,
+  createCommand,
+  deleteCommand,
   DrawingHistory,
   editCommand,
+  fibLevelCommand,
   pasteFromClipboard,
   reorderCommand,
   type DrawingCommand,
   type ZMove,
 } from './drawing-history'
+import {
+  DEFAULT_EXTENSION_RATIOS,
+  DEFAULT_RETRACEMENT_RATIOS,
+  defaultLevels,
+  type FibLevel,
+} from './drawing-fib'
 import type { MagnetMode } from './drawing-snap'
 import {
   INITIAL_STATE,
@@ -54,6 +64,11 @@ export interface DrawingChartPort {
     modifierHeld?: boolean,
   ): DrawingAnchor | null
   projectAnchor(anchor: DrawingAnchor): Point | null
+  paneRect(): Rect
+  // The chart owns the projection. Range/scale/pane changes therefore invalidate any DOM overlay
+  // that is positioned from that projection, even though the persisted market coordinates did not
+  // change.
+  subscribeDrawingView(listener: () => void): () => void
   hitTestDrawing(point: Point, pointer?: PointerKind): DrawingHit | null
   setDrawings(items: readonly DrawingItem[]): void
   setDraftDrawing(draft: DrawingItem | null): void
@@ -107,6 +122,12 @@ export interface StyleForm {
   showText: boolean // TOOL_CATALOG[tool].supportsText
 }
 
+export interface FibLevelsForm {
+  drawingId: string
+  levels: FibLevel[]
+  defaultRatios: readonly string[]
+}
+
 // M7.103: fill only ever paints behind a shape with an interior — a line has none.
 const FILL_TOOLS: ReadonlySet<DrawingTool> = new Set([
   'RECTANGLE',
@@ -114,6 +135,17 @@ const FILL_TOOLS: ReadonlySet<DrawingTool> = new Set([
   'DATE_RANGE',
   'DATE_PRICE_RANGE',
 ])
+
+function fibLevelsToWire(levels: readonly FibLevel[]): Record<string, unknown>[] {
+  return levels.map((level) => ({
+    ratio: level.ratio,
+    visible: level.visible,
+    color_token: level.colorToken,
+    line_width: level.lineWidth,
+    line_style: level.lineStyle,
+    label: level.label,
+  }))
+}
 
 export interface DrawingInteraction {
   state: InteractionState
@@ -126,12 +158,10 @@ export interface DrawingInteraction {
   basisHidden: PersistedDrawing[] // made on another price basis than the chart shows (M7.57)
   textForm: TextForm | null
   styleForm: StyleForm | null
+  fibLevelsForm: FibLevelsForm | null
   notice: string | null
-  // M7.72-M7.73: covers moving/resizing a drawing (drag), editing its text and editing its style —
-  // the mutations this build offers on an EXISTING drawing. Placing or deleting one is not undoable
-  // yet: the server assigns a new id on every create, so undoing a delete (or redoing an undone
-  // create) would need an id-remapping layer this build does not have; Delete already removes a
-  // selection outright, on purpose, rather than half-supporting its own undo.
+  // M7.72-M7.73: one successful user gesture is one command, including CREATE and DELETE. A
+  // recreation gets a new server id; DrawingHistory remaps every command for that logical object.
   canUndo: boolean
   canRedo: boolean
   // M7.43-M7.49: OFF/WEAK/STRONG magnet snapping to the nearest bar's OHLC, applied when placing or
@@ -153,11 +183,13 @@ export interface DrawingInteraction {
   startEditStyle(id: string): void
   submitStyle(style: DrawingStyle): void
   cancelStyle(): void
+  startEditFibLevels(id: string): void
+  submitFibLevels(levels: FibLevel[]): void
+  cancelFibLevels(): void
   undo(): void
   redo(): void
-  // M7.76-M7.77: copy writes the selection to the clipboard, paste creates a new drawing from it (a
-  // server-assigned id, like any other create — never undoable, for the same reason CREATE isn't),
-  // duplicate is the two combined without leaving the clipboard. `canCopy`/`canDuplicate` require a
+  // M7.76-M7.77: copy writes the selection to the clipboard, paste creates a new drawing from it,
+  // and duplicate is the two combined without leaving the clipboard. `canCopy`/`canDuplicate` require a
   // selection; paste never does. None require clipboard access to be AVAILABLE — that failure surfaces
   // as a notice when actually attempted, the same way a failed save does.
   canCopy: boolean
@@ -166,8 +198,8 @@ export interface DrawingInteraction {
   pasteFromClipboard(): void
   duplicateSelected(): void
   // M7.50-M7.51, M7.78: hide/lock and z-order, applied straight to the server (no reducer state of
-  // their own to keep in step). Deliberately outside undo/redo this build, same as CREATE/DELETE and
-  // for a related reason: `reorderCommand` can touch several drawings in one command, and undoing a
+  // their own to keep in step). Deliberately outside undo/redo in this packet because
+  // `reorderCommand` can touch several drawings in one command, and undoing a
   // partial failure across several independent saves is a correctness problem this tick does not take
   // on — see the evidence doc. Hiding the CURRENT selection also deselects it: a status line and chart
   // highlight for something now invisible would be a rough edge, not a feature.
@@ -216,6 +248,10 @@ function pointerKindOf(event: PointerEvent): PointerKind {
   return event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse'
 }
 
+function pointerIdOf(event: PointerEvent): number {
+  return Number.isInteger(event.pointerId) ? event.pointerId : 1
+}
+
 function formatTime(timeNs: bigint): string {
   return `${new Date(Number(timeNs / 1_000_000n)).toISOString().slice(0, 16).replace('T', ' ')} UTC`
 }
@@ -253,12 +289,12 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
   const { port, container, instrumentId, drawings, timeframeSeconds } = options
   // M7.87: listens on the tab's one system socket (`api/shared-system-socket.ts`), shared with the
   // live events (M9.27) and every other listener, so a chart adds no connection of its own.
-  const socket = useSystemSocket()
   const stateRef = useRef<InteractionState>(INITIAL_STATE)
   const [state, setState] = useState<InteractionState>(INITIAL_STATE)
   const [pendingAnchors, setPendingAnchors] = useState<DrawingAnchor[] | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [styleForm, setStyleForm] = useState<StyleForm | null>(null)
+  const [fibLevelsForm, setFibLevelsForm] = useState<FibLevelsForm | null>(null)
   const hoverRef = useRef<DrawingAnchor | null>(null)
   const dragPreviewRef = useRef<DragPreview | null>(null)
   const [dragPreview, setDragPreviewState] = useState<DragPreview | null>(null)
@@ -270,13 +306,20 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
   }, [])
   // the raw pointer gesture (hook-level, not effect-local) so a keyboard Escape can also stop a drag
   // whose pointer is still held down, not just the two DOM handlers that normally end one
-  const downRef = useRef<(Point & { kind: PointerKind }) | null>(null)
+  const downRef = useRef<(Point & { kind: PointerKind; pointerId: number }) | null>(null)
   const dragRef = useRef<DragState | null>(null)
+  const activeTouchIdsRef = useRef(new Set<number>())
+  const multiTouchRef = useRef(false)
 
   // M7.72-M7.73: a session-local, bounded (100-deep) undo/redo stack. Imperative, not React state.
   const historyRef = useRef(new DrawingHistory())
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
+  const historyBusyRef = useRef(false)
+  const [historyBusy, setHistoryBusy] = useState(false)
+  // DrawingCommand intentionally contains domain drawings only. Recreating one also needs its
+  // persistence scope/visibility/basis, retained here for this browser session after deletion.
+  const persistedByIdRef = useRef(new Map<string, PersistedDrawing>())
   // Refs are never read during render (react-hooks/refs): every push/undo/redo syncs these two
   // plain state booleans right afterward, in the same event handler, instead.
   const syncHistoryState = useCallback(() => {
@@ -309,7 +352,28 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
   const latest = useRef({ port, drawings, instrumentId, clipboard: clipboardPort })
   useEffect(() => {
     latest.current = { port, drawings, instrumentId, clipboard: clipboardPort }
+    for (const entry of drawings.drawings) {
+      persistedByIdRef.current.set(entry.drawing.id, entry)
+    }
   })
+
+  const recordCreate = useCallback(
+    (created: PersistedDrawing) => {
+      persistedByIdRef.current.set(created.drawing.id, created)
+      historyRef.current.push(createCommand(created.drawing))
+      syncHistoryState()
+    },
+    [syncHistoryState],
+  )
+
+  const recordDelete = useCallback(
+    (deleted: PersistedDrawing) => {
+      persistedByIdRef.current.set(deleted.drawing.id, deleted)
+      historyRef.current.push(deleteCommand(deleted.drawing))
+      syncHistoryState()
+    },
+    [syncHistoryState],
+  )
 
   const items = useMemo<DrawingItem[]>(
     () =>
@@ -360,49 +424,53 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
   // echo back here too (the socket has no concept of "whose tab"), but they always arrive at or
   // below the version we already hold (we wrote it to the cache before the server could answer
   // anyone), so `decideSyncAction` ignores them on its own — nothing here special-cases "mine".
-  useEffect(() => {
-    const envelope = socket.lastMessage
-    if (envelope === null) return
-    const event = parseSyncEvent(envelope)
-    if (event === null) return
-    const { drawings: api, instrumentId: instrument } = latest.current
-    const localVersions = new Map(
-      api.drawings.map((entry) => [entry.drawing.id, entry.drawing.version]),
-    )
-    const dirty = new Set<string>()
-    if (dragPreviewRef.current !== null) dirty.add(dragPreviewRef.current.id)
-    const current = stateRef.current
-    if (current.name === 'EDITING_TEXT') dirty.add(current.id)
-    const action = decideSyncAction(event, {
-      instrumentId: instrument,
-      localVersions,
-      dirtyDrawingIds: dirty,
-    })
-    switch (action.kind) {
-      case 'IGNORE':
-        return
-      case 'REFETCH_ALL':
-        api.refetchAll()
-        return
-      case 'REFETCH_DRAWING':
-        void api.refetchOne(action.drawingId)
-        if (action.invalidateUndo) {
-          historyRef.current.invalidate(action.drawingId)
-          syncHistoryState()
+  useEffect(
+    () =>
+      acquireSystemSocket((envelope) => {
+        // Process each envelope at the socket boundary. Storing only "lastMessage" in React state
+        // loses intermediate events when a burst is batched into one render (M7.129 #162).
+        const event = parseSyncEvent(envelope)
+        if (event === null) return
+        const { drawings: api, instrumentId: instrument } = latest.current
+        const localVersions = new Map(
+          api.drawings.map((entry) => [entry.drawing.id, entry.drawing.version]),
+        )
+        const dirty = new Set<string>()
+        if (dragPreviewRef.current !== null) dirty.add(dragPreviewRef.current.id)
+        const current = stateRef.current
+        if (current.name === 'EDITING_TEXT') dirty.add(current.id)
+        const action = decideSyncAction(event, {
+          instrumentId: instrument,
+          localVersions,
+          dirtyDrawingIds: dirty,
+        })
+        switch (action.kind) {
+          case 'IGNORE':
+            return
+          case 'REFETCH_ALL':
+            api.refetchAll()
+            return
+          case 'REFETCH_DRAWING':
+            void api.refetchOne(action.drawingId)
+            if (action.invalidateUndo) {
+              historyRef.current.invalidate(action.drawingId)
+              syncHistoryState()
+            }
+            return
+          case 'REMOVE_DRAWING':
+            api.removeLocal(action.drawingId)
+            if (action.invalidateUndo) {
+              historyRef.current.invalidate(action.drawingId)
+              syncHistoryState()
+            }
+            if (stateRef.current.name === 'SELECTED' && stateRef.current.id === action.drawingId) {
+              send({ type: 'DESELECT' })
+            }
+            return
         }
-        return
-      case 'REMOVE_DRAWING':
-        api.removeLocal(action.drawingId)
-        if (action.invalidateUndo) {
-          historyRef.current.invalidate(action.drawingId)
-          syncHistoryState()
-        }
-        if (stateRef.current.name === 'SELECTED' && stateRef.current.id === action.drawingId) {
-          send({ type: 'DESELECT' })
-        }
-        return
-    }
-  }, [socket.lastMessage, send, syncHistoryState])
+      }),
+    [send, syncHistoryState],
+  )
 
   const perform = useCallback(
     (effect: Effect) => {
@@ -431,6 +499,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
               chartSlotId: null,
             })
             .then((created) => {
+              if (created !== null) recordCreate(created)
               // keep-drawing stays armed for the next one; otherwise the new drawing is selected
               if (created !== null && stateRef.current.name === 'IDLE') {
                 send({ type: 'SELECT', id: created.drawing.id })
@@ -442,7 +511,14 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
           chart?.setDraftDrawing(null)
           return
         case 'DELETE_DRAWING':
-          void api.remove(effect.id)
+          {
+            const deleted = api.drawings.find((entry) => entry.drawing.id === effect.id)
+            if (deleted !== undefined) {
+              void api.remove(effect.id).then((removed) => {
+                if (removed) recordDelete(deleted)
+              })
+            }
+          }
           return
         case 'COMMIT_DRAG': {
           // one drag is one save: the mid-drag preview was never persisted, only the final position
@@ -478,7 +554,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
           return
       }
     },
-    [send, setDragPreview, syncHistoryState],
+    [send, setDragPreview, syncHistoryState, recordCreate, recordDelete],
   )
   useEffect(() => {
     performRef.current = perform
@@ -571,8 +647,23 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
 
     const onDown = (event: PointerEvent): void => {
       if (event.button !== 0) return
+      const kind = pointerKindOf(event)
+      const pointerId = pointerIdOf(event)
+      if (kind === 'touch') {
+        activeTouchIdsRef.current.add(pointerId)
+        if (activeTouchIdsRef.current.size > 1 && dragRef.current?.kind !== 'HANDLE') {
+          // No drawing handle owns this two-finger gesture. Forget the local click/body-drag
+          // interpretation and leave every event unprevented so Lightweight Charts can pinch.
+          multiTouchRef.current = true
+          cancelActiveDrag()
+          return
+        }
+      }
+      // A drawing handle may own one pointer. Any additional pointer is ignored locally instead of
+      // replacing that owner; the chart's interactive state decides what it can do concurrently.
+      if (downRef.current !== null) return
       const point = local(event)
-      downRef.current = { ...point, kind: pointerKindOf(event) }
+      downRef.current = { ...point, kind, pointerId }
       dragRef.current = null
       const current = stateRef.current
       if (current.name !== 'SELECTED') return
@@ -610,7 +701,14 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     }
 
     const onUp = (event: PointerEvent): void => {
-      if (downRef.current === null) return
+      const kind = pointerKindOf(event)
+      const pointerId = pointerIdOf(event)
+      if (kind === 'touch') activeTouchIdsRef.current.delete(pointerId)
+      if (multiTouchRef.current) {
+        if (activeTouchIdsRef.current.size === 0) multiTouchRef.current = false
+        return
+      }
+      if (downRef.current === null || downRef.current.pointerId !== pointerId) return
       const start = downRef.current
       downRef.current = null
       const end = local(event)
@@ -626,6 +724,8 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     }
 
     const onMove = (event: PointerEvent): void => {
+      if (multiTouchRef.current) return
+      if (downRef.current !== null && downRef.current.pointerId !== pointerIdOf(event)) return
       const drag = dragRef.current
       if (drag !== null) {
         const point = local(event)
@@ -692,20 +792,38 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
         updateDraft(null)
       }
     }
-    const onCancel = (): void => {
+    const onCancel = (event: PointerEvent): void => {
+      const pointerId = pointerIdOf(event)
+      if (pointerKindOf(event) === 'touch') activeTouchIdsRef.current.delete(pointerId)
+      if (multiTouchRef.current) {
+        if (activeTouchIdsRef.current.size === 0) multiTouchRef.current = false
+        return
+      }
+      if (downRef.current !== null && downRef.current.pointerId !== pointerId) return
       cancelActiveDrag()
+    }
+    // The chart deliberately leaves vertical touch drag to the page. Once a selected drawing has
+    // claimed a body/handle, cancel that native scroll path or Chromium will emit pointercancel
+    // before the drag can be committed. Unowned touches remain untouched for chart pan/pinch and
+    // page scrolling. These listeners must be non-passive for preventDefault to take effect.
+    const onOwnedTouch = (event: TouchEvent): void => {
+      if (dragRef.current !== null) event.preventDefault()
     }
     container.addEventListener('pointerdown', onDown)
     container.addEventListener('pointerup', onUp)
     container.addEventListener('pointermove', onMove)
     container.addEventListener('pointerleave', onLeave)
     container.addEventListener('pointercancel', onCancel)
+    container.addEventListener('touchstart', onOwnedTouch, { passive: false })
+    container.addEventListener('touchmove', onOwnedTouch, { passive: false })
     return () => {
       container.removeEventListener('pointerdown', onDown)
       container.removeEventListener('pointerup', onUp)
       container.removeEventListener('pointermove', onMove)
       container.removeEventListener('pointerleave', onLeave)
       container.removeEventListener('pointercancel', onCancel)
+      container.removeEventListener('touchstart', onOwnedTouch)
+      container.removeEventListener('touchmove', onOwnedTouch)
     }
   }, [container, port, handleClick, updateDraft, send, setDragPreview, cancelActiveDrag])
 
@@ -736,9 +854,8 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     send({ type: 'DELETE' })
   }, [send])
 
-  // M7.76-M7.77: shared by DUPLICATE and PASTE — both end with a brand-new, server-assigned drawing
-  // (never a client-picked id, for the same reason CREATE stays outside undo/redo). Only adopts the
-  // selection once the create resolves, and only if nothing else has since moved the user into a
+  // M7.76-M7.77: shared by DUPLICATE and PASTE — both end with a brand-new, server-assigned drawing.
+  // Only adopts the selection once the create resolves, and only if nothing else has since moved the user into a
   // placement or text edit that a surprise reselection would derail.
   const createFromPure = useCallback(
     (drawing: Omit<Drawing, 'id' | 'zIndex' | 'version'>) => {
@@ -758,13 +875,14 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
           chartSlotId: null,
         })
         .then((created) => {
+          if (created !== null) recordCreate(created)
           const still = stateRef.current.name
           if (created !== null && (still === 'IDLE' || still === 'SELECTED')) {
             send({ type: 'SELECT', id: created.drawing.id })
           }
         })
     },
-    [send],
+    [send, recordCreate],
   )
 
   const copySelected = useCallback(() => {
@@ -833,6 +951,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
             chartSlotId: null,
           })
           .then((created) => {
+            if (created !== null) recordCreate(created)
             if (created !== null && stateRef.current.name === 'IDLE') {
               send({ type: 'SELECT', id: created.drawing.id })
             }
@@ -857,7 +976,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
           })
       }
     },
-    [pendingAnchors, send, syncHistoryState],
+    [pendingAnchors, send, syncHistoryState, recordCreate],
   )
 
   const cancelText = useCallback(() => {
@@ -918,27 +1037,133 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     [styleForm, syncHistoryState],
   )
 
-  // Applies one side of a command (the "before" snapshot for undo, the "after" for redo) by PATCHing
-  // every field it covers back to that snapshot's values — sending the whole set unconditionally
-  // (never just the one field a specific command kind touched) is simpler and just as correct, since
-  // re-sending an unchanged value is harmless. `DrawingHistory` only ever holds MOVE/RESIZE/
-  // TEXT_CHANGE commands in this build (see `DrawingInteraction.canUndo`'s own doc comment), so
-  // `before`/`after` are never null here — the check exists only so this stays correct if that ever
-  // changes.
-  const applyCommandSide = useCallback((command: DrawingCommand, side: 'before' | 'after') => {
-    for (const change of command.changes) {
-      const target = change[side]
-      if (target === null) continue
-      void latest.current.drawings.update(change.id, {
-        anchors: target.anchors,
-        style: target.style,
-        text: target.text,
-        locked: target.locked,
-        hidden: target.hidden,
-        zIndex: target.zIndex,
-      })
+  const startEditFibLevels = useCallback((id: string) => {
+    const target = latest.current.drawings.drawings.find((entry) => entry.drawing.id === id)
+    if (
+      target === undefined ||
+      (target.drawing.tool !== 'FIB_RETRACEMENT' && target.drawing.tool !== 'FIB_EXTENSION')
+    ) {
+      return
     }
+    if (target.drawing.locked) {
+      setNotice(LOCKED_NOTICE)
+      return
+    }
+    const parsed = geometryOptionsFrom(target.geometryOptions)
+    const defaultRatios =
+      target.drawing.tool === 'FIB_RETRACEMENT'
+        ? DEFAULT_RETRACEMENT_RATIOS
+        : DEFAULT_EXTENSION_RATIOS
+    setNotice(null)
+    setFibLevelsForm({
+      drawingId: id,
+      levels: parsed.levels ?? defaultLevels(defaultRatios),
+      defaultRatios,
+    })
   }, [])
+
+  const cancelFibLevels = useCallback(() => setFibLevelsForm(null), [])
+
+  const submitFibLevels = useCallback(
+    (levels: FibLevel[]) => {
+      const form = fibLevelsForm
+      if (form === null) return
+      const before = latest.current.drawings.drawings.find(
+        (entry) => entry.drawing.id === form.drawingId,
+      )
+      if (before === undefined) {
+        setFibLevelsForm(null)
+        return
+      }
+      const nextOptions = {
+        ...before.geometryOptions,
+        levels: fibLevelsToWire(levels),
+      }
+      setFibLevelsForm(null)
+      void latest.current.drawings
+        .update(form.drawingId, { geometryOptions: nextOptions })
+        .then((saved) => {
+          if (saved !== null) {
+            historyRef.current.push(
+              fibLevelCommand(
+                before.drawing,
+                saved.drawing,
+                before.geometryOptions,
+                saved.geometryOptions,
+              ),
+            )
+          } else {
+            historyRef.current.invalidate(form.drawingId)
+          }
+          syncHistoryState()
+        })
+    },
+    [fibLevelsForm, syncHistoryState],
+  )
+
+  // Applies one side only after each persistence mutation succeeds (M7.73). A null side is a real
+  // DELETE. Recreating the other side uses the retained persistence metadata and then remaps every
+  // command from the retired server id to the new one.
+  const applyCommandSide = useCallback(
+    async (command: DrawingCommand, side: 'before' | 'after'): Promise<boolean> => {
+      const opposite = side === 'before' ? 'after' : 'before'
+      for (const change of command.changes) {
+        const target = change[side]
+        if (target === null) {
+          if (!(await latest.current.drawings.remove(change.id))) return false
+          continue
+        }
+        if (change[opposite] === null) {
+          const metadata = persistedByIdRef.current.get(change.id)
+          if (metadata === undefined) return false
+          let created = await latest.current.drawings.create({
+            instrumentId: metadata.instrumentId,
+            drawing: {
+              tool: target.tool,
+              anchors: target.anchors,
+              style: target.style,
+              text: target.text,
+              locked: target.locked,
+              hidden: target.hidden,
+            },
+            scope: metadata.scope,
+            layoutId: metadata.layoutId,
+            chartSlotId: metadata.chartSlotId,
+            priceBasis: metadata.priceBasis,
+            visibility: metadata.visibility,
+            geometryOptions: metadata.geometryOptions,
+          })
+          if (created === null) return false
+          if (created.drawing.zIndex !== target.zIndex) {
+            const reordered = await latest.current.drawings.update(created.drawing.id, {
+              zIndex: target.zIndex,
+            })
+            if (reordered === null) return false
+            created = reordered
+          }
+          historyRef.current.remapId(change.id, created.drawing.id)
+          persistedByIdRef.current.delete(change.id)
+          persistedByIdRef.current.set(created.drawing.id, created)
+          continue
+        }
+        const geometryOptions =
+          side === 'before' ? change.beforeGeometryOptions : change.afterGeometryOptions
+        const saved = await latest.current.drawings.update(change.id, {
+          anchors: target.anchors,
+          ...(geometryOptions === undefined ? {} : { geometryOptions }),
+          style: target.style,
+          text: target.text,
+          locked: target.locked,
+          hidden: target.hidden,
+          zIndex: target.zIndex,
+        })
+        if (saved === null) return false
+        persistedByIdRef.current.set(change.id, saved)
+      }
+      return true
+    },
+    [],
+  )
 
   const toggleHidden = useCallback(
     (id: string) => {
@@ -973,7 +1198,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
       const list = latest.current.drawings.drawings.map((entry) => entry.drawing)
       const command = reorderCommand(list, id, move)
       if (command !== null) {
-        applyCommandSide(command, 'after')
+        void applyCommandSide(command, 'after')
         setNotice(null)
       }
     },
@@ -981,6 +1206,7 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
   )
 
   const undo = useCallback(() => {
+    if (historyBusyRef.current) return
     const list = latest.current.drawings.drawings.map((entry) => entry.drawing)
     const popped = historyRef.current.undo(list)
     syncHistoryState()
@@ -989,10 +1215,25 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
       return
     }
     setNotice(null)
-    applyCommandSide(popped.command, 'before')
+    historyBusyRef.current = true
+    setHistoryBusy(true)
+    void (async () => {
+      let applied = false
+      try {
+        applied = await applyCommandSide(popped.command, 'before')
+      } finally {
+        if (!applied) {
+          for (const change of popped.command.changes) historyRef.current.invalidate(change.id)
+        }
+        historyBusyRef.current = false
+        setHistoryBusy(false)
+        syncHistoryState()
+      }
+    })()
   }, [applyCommandSide, syncHistoryState])
 
   const redo = useCallback(() => {
+    if (historyBusyRef.current) return
     const list = latest.current.drawings.drawings.map((entry) => entry.drawing)
     const popped = historyRef.current.redo(list)
     syncHistoryState()
@@ -1001,7 +1242,21 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
       return
     }
     setNotice(null)
-    applyCommandSide(popped.command, 'after')
+    historyBusyRef.current = true
+    setHistoryBusy(true)
+    void (async () => {
+      let applied = false
+      try {
+        applied = await applyCommandSide(popped.command, 'after')
+      } finally {
+        if (!applied) {
+          for (const change of popped.command.changes) historyRef.current.invalidate(change.id)
+        }
+        historyBusyRef.current = false
+        setHistoryBusy(false)
+        syncHistoryState()
+      }
+    })()
   }, [applyCommandSide, syncHistoryState])
 
   const onKeyDown = useCallback(
@@ -1103,9 +1358,10 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     basisHidden,
     textForm,
     styleForm,
+    fibLevelsForm,
     notice,
-    canUndo,
-    canRedo,
+    canUndo: canUndo && !historyBusy,
+    canRedo: canRedo && !historyBusy,
     magnetMode,
     cycleMagnetMode,
     canCopy: state.name === 'SELECTED',
@@ -1126,6 +1382,9 @@ export function useDrawingInteraction(options: Options): DrawingInteraction {
     startEditStyle,
     submitStyle,
     cancelStyle,
+    startEditFibLevels,
+    submitFibLevels,
+    cancelFibLevels,
     undo,
     redo,
     copySelected,

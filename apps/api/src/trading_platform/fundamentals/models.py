@@ -28,6 +28,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -148,6 +149,7 @@ class RawFinancialFactRow(Base):
     fiscal_year: Mapped[int | None] = mapped_column(Integer, default=None)
     fiscal_period: Mapped[str | None] = mapped_column(Text, default=None)
     frame: Mapped[str | None] = mapped_column(Text, default=None)
+    taxonomy_version: Mapped[str | None] = mapped_column(Text, default=None)
 
 
 class NormalizedFinancialFactRow(Base):
@@ -254,3 +256,101 @@ class CompanyEventRow(Base):
         Uuid, ForeignKey("company_events.event_id"), default=None
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
+
+
+class FilingDocumentRow(Base):
+    """One document of a filing (M8.49, M8.85): the original bytes are the raw artifact."""
+
+    __tablename__ = "filing_documents"
+    __table_args__ = (
+        UniqueConstraint("filing_id", "sha256", name="uq_filing_documents_filing_sha256"),
+        CheckConstraint(
+            "parse_status IN ('PARSED', 'UNPARSED', 'REJECTED')",
+            name="ck_filing_documents_parse_status_valid",
+        ),
+    )
+
+    document_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    filing_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("regulatory_filings.filing_id"))
+    raw_artifact_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("raw_artifacts.artifact_id")
+    )
+    filename: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text)
+    declared_media_type: Mapped[str | None] = mapped_column(Text, default=None)
+    detected_media_type: Mapped[str] = mapped_column(Text)
+    mime_mismatch: Mapped[bool] = mapped_column(Boolean, default=False)
+    sha256: Mapped[str] = mapped_column(Text)
+    byte_length: Mapped[int] = mapped_column(BigInteger)
+    language: Mapped[str | None] = mapped_column(Text, default=None)
+    parse_status: Mapped[str] = mapped_column(Text)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    parser_version: Mapped[str] = mapped_column(Text)
+
+
+class FilingChunkRow(Base):
+    """M8.85-M8.87: a structural piece of a document's text, citable to document and filing."""
+
+    __tablename__ = "filing_chunks"
+    __table_args__ = (
+        UniqueConstraint("document_id", "ordinal", name="uq_filing_chunks_document_ordinal"),
+        Index("ix_filing_chunks_filing", "filing_id"),
+        Index(
+            "ix_filing_chunks_search",
+            text("to_tsvector('simple'::regconfig, text)"),
+            postgresql_using="gin",
+        ),
+    )
+
+    chunk_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    filing_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("regulatory_filings.filing_id"))
+    document_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("filing_documents.document_id"))
+    ordinal: Mapped[int] = mapped_column(Integer)
+    section_path: Mapped[str] = mapped_column(Text)
+    locator: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(Text)
+    cells: Mapped[list[str] | None] = mapped_column(JSONB, default=None)
+    cell_values: Mapped[list[str | None] | None] = mapped_column(JSONB, default=None)
+
+
+class FinancialStatementRow(Base):
+    """M8.36: one statement of one filing for one period, under one mapping version."""
+
+    __tablename__ = "financial_statements"
+    __table_args__ = (
+        CheckConstraint(
+            "statement_type IN ('BALANCE_SHEET', 'INCOME', 'CASH_FLOW', 'EQUITY')",
+            name="ck_financial_statements_type_valid",
+        ),
+        Index("ix_financial_statements_filing", "filing_id"),
+    )
+
+    statement_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    filing_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("regulatory_filings.filing_id"))
+    statement_type: Mapped[str] = mapped_column(Text)
+    period_start: Mapped[date | None] = mapped_column(Date, default=None)
+    period_end: Mapped[date] = mapped_column(Date)
+    currency: Mapped[str | None] = mapped_column(Text, default=None)
+    consolidation_scope: Mapped[str | None] = mapped_column(Text, default=None)
+    source_language: Mapped[str | None] = mapped_column(Text, default=None)
+    mapping_version: Mapped[str] = mapped_column(Text)
+
+
+class StatementLineRow(Base):
+    __tablename__ = "statement_lines"
+
+    statement_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("financial_statements.statement_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    ordinal: Mapped[int] = mapped_column(Integer, primary_key=True)
+    canonical_metric: Mapped[str | None] = mapped_column(Text, default=None)
+    source_concept: Mapped[str] = mapped_column(Text)
+    source_label: Mapped[str | None] = mapped_column(Text, default=None)
+    value: Mapped[Decimal | None] = mapped_column(Numeric, default=None)
+    unit: Mapped[str] = mapped_column(Text)
+    fact_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("raw_financial_facts.source_fact_id")
+    )

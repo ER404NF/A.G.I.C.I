@@ -51,6 +51,7 @@ class FlowFact:
     source_fact_id: str
     accession: str
     knowledge_start: datetime
+    consolidation_scope: str | None = None  # M8.47; SEC company facts state none
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,19 @@ def derive_quarters(facts: list[FlowFact]) -> DerivationResult:
                     longer.period_end,
                     longer.semantics,
                     _BASE[longer.semantics],
+                )
+            )
+            continue
+        if base.consolidation_scope != longer.consolidation_scope:
+            # M8.47: a consolidated figure is never reduced by an unconsolidated one
+            missing.append(
+                MissingPrior(
+                    longer.metric,
+                    longer.unit,
+                    longer.period_end,
+                    longer.semantics,
+                    _BASE[longer.semantics],
+                    flag="CONSOLIDATION_MISMATCH",
                 )
             )
             continue

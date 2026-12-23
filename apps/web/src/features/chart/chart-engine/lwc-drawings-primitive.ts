@@ -23,7 +23,7 @@ import type {
 } from '../../drawings/drawing.types'
 import { anchorFromPoint } from '../../drawings/drawing-anchor'
 import { paintFrame, type PaintContext } from '../../drawings/drawing-canvas'
-import { topmostHit, type HitCandidate } from '../../drawings/drawing-geometry'
+import { hitBounds, topmostHit, type HitCandidate } from '../../drawings/drawing-geometry'
 import { renderOrder } from '../../drawings/drawing-history'
 import {
   projectDrawing,
@@ -45,6 +45,7 @@ import type { TextMetrics } from '../../drawings/drawing-text'
 import { createTimeAxis, type TimeAxis } from '../../drawings/drawing-time-axis'
 import { TOOL_CATALOG } from '../../drawings/drawing-tools'
 import { decimalToChartNumber } from '../../../lib/decimal'
+import { timed } from './chart-perf'
 
 // The one bar of OHLC this primitive needs for magnet snapping (M7.43-M7.49); it never depends on
 // `CanonicalChartBar` itself so this file stays decoupled from the chart engine's own bar type — the
@@ -95,12 +96,18 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
   private magnetMode: MagnetMode = 'OFF'
   private pane: Rect = { left: 0, top: 0, right: 0, bottom: 0 }
   private readonly options: DrawingsPrimitiveOptions
+  private hitIndex: {
+    pane: Rect
+    drawings: ProjectedDrawing[]
+    candidates: { candidate: HitCandidate; bounds: Rect }[]
+  } | null = null
 
   private readonly renderer: IPrimitivePaneRenderer = {
     draw: (target) => {
       target.useMediaCoordinateSpace(({ context, mediaSize }) => {
         this.pane = { left: 0, top: 0, right: mediaSize.width, bottom: mediaSize.height }
         const frame = this.frame()
+        this.rememberHitFrame(frame.drawings, this.pane)
         paintFrame(context as unknown as PaintContext, {
           pane: this.pane,
           drawings: frame.drawings,
@@ -130,10 +137,12 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
   // -- library lifecycle ---------------------------------------------------------------------------
   attached(param: SeriesAttachedParameter<Time, SeriesType>): void {
     this.attachedTo = param
+    this.hitIndex = null
   }
 
   detached(): void {
     this.attachedTo = null
+    this.hitIndex = null
   }
 
   paneViews(): readonly IPrimitivePaneView[] {
@@ -141,13 +150,16 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
   }
 
   updateAllViews(): void {
-    // nothing cached to refresh: positions are computed from the live scales at paint time
+    // Lightweight Charts calls this before repainting a changed view. A pointer arriving before the
+    // paint must project the new scale itself, never consult the previous frame's index.
+    this.hitIndex = null
   }
 
   // -- state from the app --------------------------------------------------------------------------
   setBars(barStartsNs: readonly bigint[], stepNs: bigint): void {
     this.barStarts = [...barStartsNs]
     this.axis = createTimeAxis(this.barStarts, stepNs)
+    this.hitIndex = null
     this.repaint()
   }
 
@@ -163,6 +175,7 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
 
   setItems(items: readonly DrawingItem[]): void {
     this.items = [...items]
+    this.hitIndex = null
     this.repaint()
   }
 
@@ -225,59 +238,103 @@ export class DrawingsPrimitive implements ISeriesPrimitive<Time> {
     drawings: ProjectedDrawing[]
     draft: ProjectedDrawing | null
   } {
-    const projector = this.projector(pane)
-    if (projector === null) return { drawings: [], draft: null }
-    const optionsById = new Map(this.items.map((item) => [item.drawing.id, item.options]))
-    const ordered = renderOrder(this.items.map((item) => item.drawing))
-    const drawings: ProjectedDrawing[] = []
-    for (const drawing of ordered) {
-      if (drawing.hidden) continue
-      const projected = projectDrawing(drawing, optionsById.get(drawing.id)!, projector)
-      if (projected !== null) drawings.push(projected)
+    return timed('drawing-frame', () => {
+      const projector = this.projector(pane)
+      if (projector === null) return { drawings: [], draft: null }
+      const optionsById = new Map(this.items.map((item) => [item.drawing.id, item.options]))
+      const ordered = renderOrder(this.items.map((item) => item.drawing))
+      const drawings: ProjectedDrawing[] = []
+      for (const drawing of ordered) {
+        if (drawing.hidden) continue
+        const projected = projectDrawing(drawing, optionsById.get(drawing.id)!, projector)
+        if (projected !== null) drawings.push(projected)
+      }
+      const draft =
+        this.draft === null
+          ? null
+          : projectDrawing(this.draft.drawing, this.draft.options, projector)
+      return { drawings, draft }
+    })
+  }
+
+  private rememberHitFrame(drawings: ProjectedDrawing[], pane: Rect): void {
+    const zOrder = new Map(this.items.map((item) => [item.drawing.id, item.drawing.zIndex]))
+    const candidates = drawings.flatMap((drawing) =>
+      drawing.hit.flatMap((geometry) => {
+        const bounds = hitBounds(geometry, pane)
+        return bounds === null
+          ? []
+          : [
+              {
+                candidate: {
+                  id: drawing.id,
+                  zIndex: zOrder.get(drawing.id) ?? 0,
+                  hidden: false,
+                  selected: false,
+                  geometry,
+                },
+                bounds,
+              },
+            ]
+      }),
+    )
+    this.hitIndex = { pane: { ...pane }, drawings, candidates }
+  }
+
+  private indexedFrame(pane: Rect): NonNullable<DrawingsPrimitive['hitIndex']> {
+    const cached = this.hitIndex
+    if (
+      cached !== null &&
+      cached.pane.left === pane.left &&
+      cached.pane.top === pane.top &&
+      cached.pane.right === pane.right &&
+      cached.pane.bottom === pane.bottom
+    ) {
+      return cached
     }
-    const draft =
-      this.draft === null ? null : projectDrawing(this.draft.drawing, this.draft.options, projector)
-    return { drawings, draft }
+    const { drawings } = this.frame(pane)
+    this.rememberHitFrame(drawings, pane)
+    return this.hitIndex!
   }
 
   // -- pointer -------------------------------------------------------------------------------------
   // What is under `point` (chart pixels), using the CURRENT view. Handles of the selected drawing
   // win over any body, then the topmost body wins (M7.10, M7.78).
   drawingAt(point: Point, pointer: PointerKind = 'mouse'): DrawingHit | null {
-    const { drawings } = this.frame(this.currentPane())
-    const zOrder = new Map(this.items.map((item) => [item.drawing.id, item.drawing.zIndex]))
-    if (this.selectedId !== null) {
-      const selected = drawings.find((drawing) => drawing.id === this.selectedId)
-      if (selected !== undefined) {
-        const radius = pointer === 'touch' ? 14 : pointer === 'pen' ? 10 : 8
-        let best: { index: number; distance: number } | null = null
-        selected.handles.forEach((handle, index) => {
-          const distance = Math.hypot(point.x - handle.x, point.y - handle.y)
-          if (distance <= radius && (best === null || distance < best.distance)) {
-            best = { index, distance }
+    return timed('drawing-hit', () => {
+      const { drawings, candidates } = this.indexedFrame(this.currentPane())
+      if (this.selectedId !== null) {
+        const selected = drawings.find((drawing) => drawing.id === this.selectedId)
+        if (selected !== undefined) {
+          const radius = pointer === 'touch' ? 14 : pointer === 'pen' ? 10 : 8
+          let best: { index: number; distance: number } | null = null
+          selected.handles.forEach((handle, index) => {
+            const distance = Math.hypot(point.x - handle.x, point.y - handle.y)
+            if (distance <= radius && (best === null || distance < best.distance)) {
+              best = { index, distance }
+            }
+          })
+          if (best !== null) {
+            return { id: selected.id, kind: 'HANDLE', handle: (best as { index: number }).index }
           }
-        })
-        if (best !== null) {
-          return { id: selected.id, kind: 'HANDLE', handle: (best as { index: number }).index }
         }
       }
-    }
-    const candidates: HitCandidate[] = drawings.flatMap((drawing) =>
-      drawing.hit.map((geometry) => ({
-        id: drawing.id,
-        zIndex: zOrder.get(drawing.id) ?? 0,
-        hidden: false,
-        selected: false, // handles were handled above; here only bodies count
-        geometry,
-      })),
-    )
-    const found = topmostHit(candidates, point, pointer)
-    if (found === null) return null
-    return {
-      id: found.id,
-      kind: found.hit.kind === 'LABEL' ? 'LABEL' : 'BODY',
-      handle: null,
-    }
+      const nearby = candidates.flatMap(({ candidate, bounds }) =>
+        point.x >= bounds.left &&
+        point.x <= bounds.right &&
+        point.y >= bounds.top &&
+        point.y <= bounds.bottom
+          ? [candidate]
+          : [],
+      )
+      const found = topmostHit(nearby, point, pointer)
+      if (found === null) return null
+      return {
+        id: found.id,
+        kind: found.hit.kind === 'LABEL' ? 'LABEL' : 'BODY',
+        handle: null,
+      }
+    })
   }
 
   // The market anchor for a pointer position, or null while the chart cannot answer yet. When a

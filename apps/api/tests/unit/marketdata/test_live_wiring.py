@@ -20,6 +20,8 @@ from trading_platform.marketdata.live_wiring import (
 from trading_platform.marketdata.providers.alpaca_ws_transport import AlpacaWsTransport
 from trading_platform.marketdata.providers.coinbase_ws_transport import CoinbaseWsTransport
 
+pytestmark = pytest.mark.usefixtures("coinbase_on")
+
 KEY, SECRET = "PKTESTKEYID0001", "test-secret-value-0002-not-real"
 
 
@@ -44,7 +46,15 @@ class TestWhichStreamsExist:
         with_keys(monkeypatch)
         definitions, unconfigured = definitions_from_settings(settings_factory())
         assert [d.provider_id for d in definitions] == ["coinbase_exchange", "alpaca"]
-        assert unconfigured == {}
+        assert unconfigured == {"tiingo": "TIINGO_API_KEY is not set"}
+
+    def test_the_forex_token_adds_the_forex_stream(
+        self, settings_factory, no_alpaca_keys: None, monkeypatch: pytest.MonkeyPatch
+    ) -> None:  # type: ignore[no-untyped-def]
+        monkeypatch.setenv("TIINGO_API_KEY", SECRET)
+        definitions, unconfigured = definitions_from_settings(settings_factory())
+        assert [d.provider_id for d in definitions] == ["coinbase_exchange", "tiingo"]
+        assert definitions[1].build_bars_from_quotes and "tiingo" not in unconfigured
 
     def test_one_key_is_not_enough(
         self, settings_factory, no_alpaca_keys: None, monkeypatch: pytest.MonkeyPatch
@@ -157,7 +167,7 @@ class TestBuildingTheRuntime:
             bus=MarketDataBus(resolver=_Refuses()),
         )
         assert list(runtime.streams) == ["coinbase_exchange", "alpaca"]
-        assert runtime.status()["unconfigured"] == {}
+        assert runtime.status()["unconfigured"] == {"tiingo": "TIINGO_API_KEY is not set"}
         assert runtime._timings.idle_close_seconds == 12.5
 
     def test_the_missing_provider_is_listed_on_the_runtime(

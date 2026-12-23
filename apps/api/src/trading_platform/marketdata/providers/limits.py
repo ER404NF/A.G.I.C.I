@@ -83,6 +83,24 @@ COINBASE_EXCHANGE_PUBLIC = SourceLimits(
     ),
 )
 
+TIINGO_FX = SourceLimits(
+    provider_id="tiingo",
+    quality=MarketDataQuality.FREE_EXCHANGE_LIMITED,
+    coverage="Tiingo forex top-of-book (bid and ask), and recent candles of their middle price",
+    max_live_symbols=None,
+    history_start=None,
+    historical_requests_per_minute=None,
+    recent_history_restriction_minutes=None,
+    intraday_history_days=None,
+    max_candles_per_request=None,
+    consolidated=False,
+    official=True,
+    provenance=(
+        "Tiingo documentation (forex, websockets/forex, general/connecting, pricing: 50 requests "
+        "an hour on the free plan), read 2026-12-23; not yet tried with a real token"
+    ),
+)
+
 YAHOO_YFINANCE = SourceLimits(
     provider_id="yahoo_yfinance",
     quality=MarketDataQuality.UNOFFICIAL_PERSONAL,
@@ -99,5 +117,5 @@ YAHOO_YFINANCE = SourceLimits(
 
 SOURCE_LIMITS: dict[str, SourceLimits] = {
     limits.provider_id: limits
-    for limits in (ALPACA_BASIC_IEX, COINBASE_EXCHANGE_PUBLIC, YAHOO_YFINANCE)
+    for limits in (ALPACA_BASIC_IEX, COINBASE_EXCHANGE_PUBLIC, TIINGO_FX, YAHOO_YFINANCE)
 }

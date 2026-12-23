@@ -118,8 +118,9 @@ describe('when no model is configured', () => {
     const { dialog } = await open()
     expect(await within(dialog).findByText('AI research is not connected yet.')).toBeTruthy()
     expect(
-      within(dialog).getByText(/chart, filings, news, and strategy-research context/),
+      within(dialog).getByText(/With your own NVIDIA key you can ask questions about your charts/),
     ).toBeTruthy()
+    expect(within(dialog).getByRole('link', { name: 'Open the setup check' })).toBeTruthy()
     expect(within(dialog).queryByRole('textbox')).toBeNull()
   })
 

@@ -4,6 +4,7 @@ import { usePageTitle } from '../../hooks/use-page-title'
 import { useHomeSavedState } from '../../services/saved.service'
 import { EmptyHome } from './empty-home'
 import { PopulatedHome } from './populated-home'
+import { SetupBanner } from './setup-banner'
 
 // M2.20: Home renders one of three saved states. The <main> landmark and the
 // header/sidebar are supplied by the shell (M2.15); the page owns the <h1>.
@@ -22,6 +23,14 @@ export function HomePage(): JSX.Element {
     )
   }
   // A watchlist failure never blocks Home (M2.54): fall back to the search-first page.
-  if (saved.kind === 'empty' || saved.kind === 'error') return <EmptyHome />
-  return <PopulatedHome groups={saved.groups} />
+  return (
+    <>
+      {saved.kind === 'empty' || saved.kind === 'error' ? (
+        <EmptyHome />
+      ) : (
+        <PopulatedHome groups={saved.groups} />
+      )}
+      <SetupBanner />
+    </>
+  )
 }

@@ -192,9 +192,17 @@ def test_openapi_schema_does_not_expose_secret_fields(settings_factory) -> None:
     for schema_name, definition in schema.get("components", {}).get("schemas", {}).items():
         for property_name in definition.get("properties", {}):
             normalized = property_name.lower().replace("-", "_")
-            if (schema_name, normalized) == ("LoginRequest", "password"):
+            if (schema_name, normalized) in {
+                ("LoginRequest", "password"),
+                ("OwnerCreateIn", "password"),
+                ("PasswordResetIn", "password"),
+            }:
                 # M1.8.8's login *input* must carry the password; the
                 # check is about fields the API *returns* or stores.
+                # The first-run and password-reset forms (ADR-0103) are
+                # inputs for the same reason: approved by the owner
+                # 2026-12-23. test_password_inputs.py checks that no
+                # response can hold any of the three.
                 continue
             assert normalized not in secret_markers, (
                 f"{schema_name}.{property_name} looks like a secret field "

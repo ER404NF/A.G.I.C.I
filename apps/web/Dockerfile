@@ -9,7 +9,7 @@ FROM node:24-slim
 ENV CI=true PNPM_HOME=/pnpm
 ENV PATH="${PNPM_HOME}:${PATH}"
 # the pinned version of the root package.json "packageManager" field
-RUN corepack enable && corepack prepare pnpm@12.4.1 --activate
+RUN corepack enable && corepack prepare pnpm@12.10.0 --activate
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/web/package.json ./apps/web/

@@ -5,6 +5,7 @@ import { useTheme } from '../../hooks/use-theme'
 import type { Density, ThemePreference } from '../../lib/ui-preferences'
 
 const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'paper', label: 'Paper' },
   { value: 'dark', label: 'Dark' },
   { value: 'light', label: 'Light' },
   { value: 'system', label: 'System' },

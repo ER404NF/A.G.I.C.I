@@ -9,6 +9,10 @@ export function providerLabel(providerId: string, feedId: string | null): string
       return feedId === 'iex' ? 'IEX' : 'Alpaca'
     case 'coinbase_exchange':
       return 'Coinbase'
+    case 'bitstamp':
+      return 'Bitstamp'
+    case 'tiingo':
+      return 'Tiingo'
     case 'yahoo_yfinance':
       return 'Yahoo'
     case 'borsa_istanbul_import':
@@ -29,6 +33,10 @@ export function sourceHeadline(providerId: string, feedId: string | null): strin
       return feedId === 'iex' ? 'IEX via Alpaca' : 'Alpaca'
     case 'coinbase_exchange':
       return 'Coinbase Exchange'
+    case 'bitstamp':
+      return 'Bitstamp'
+    case 'tiingo':
+      return 'Tiingo'
     case 'yahoo_yfinance':
       return 'Yahoo Finance research data · delayed/unofficial' // M5.112: never mistaken for exchange data
     case 'borsa_istanbul_import':
@@ -51,6 +59,10 @@ export function sourceDetails(providerId: string, feedId: string | null): string
         : 'Alpaca market data.'
     case 'coinbase_exchange':
       return 'Coinbase Exchange public market data; covers Coinbase order books only.'
+    case 'bitstamp':
+      return 'Bitstamp public market data; covers Bitstamp order books only.'
+    case 'tiingo':
+      return 'Data sourced by Tiingo, with your own token.'
     case 'yahoo_yfinance':
       return 'Unofficial personal-use data from Yahoo Finance. Delayed, may be incomplete, and is not official Borsa Istanbul data.'
     case 'borsa_istanbul_import':
@@ -90,6 +102,7 @@ export function freshnessBadge(
 
 // -- data status / error copy (M5.109-M5.111) ---------------------------------------------------
 export type ChartDataStatusCode =
+  | 'PROVIDER_NOTICE'
   | 'READY'
   | 'NO_MARKET_DATA_SOURCE'
   | 'SOURCE_NOT_CONFIGURED'
@@ -99,7 +112,7 @@ export type ChartDataStatusCode =
   | 'KNOWN_GAPS'
   | 'INSTRUMENT_INACTIVE'
 
-export type ChartAction = 'VIEW_DATA_SOURCES' | 'RETRY' | null
+export type ChartAction = 'VIEW_DATA_SOURCES' | 'OPEN_SETUP' | 'RETRY' | null
 
 export interface ChartDataStatus {
   code: ChartDataStatusCode
@@ -132,7 +145,10 @@ export function classifyUnavailableReason(reason: string | null): NoSourceCode {
   return 'NO_MARKET_DATA_SOURCE'
 }
 
-const COPY: Record<Exclude<ChartDataStatusCode, 'READY' | 'KNOWN_GAPS'>, ChartDataStatus> = {
+const COPY: Record<
+  Exclude<ChartDataStatusCode, 'READY' | 'KNOWN_GAPS' | 'PROVIDER_NOTICE'>,
+  ChartDataStatus
+> = {
   NO_MARKET_DATA_SOURCE: {
     code: 'NO_MARKET_DATA_SOURCE',
     message: 'No chart data source is configured for this instrument.',
@@ -190,6 +206,27 @@ export function chartDataStatus(input: ChartDataStatusInput): ChartDataStatus {
     }
   }
   return { code: 'READY', message: '', action: null, blocking: false }
+}
+
+const NOTICE_ACTIONS: Readonly<Record<string, ChartAction>> = {
+  TOKEN_REJECTED: 'OPEN_SETUP',
+  LIMIT_REACHED: 'RETRY',
+  NO_CONNECTION: 'RETRY',
+  SOURCE_ERROR: 'RETRY',
+}
+
+// The server's own sentence about the provider's answer (a refused token, a closed market). It is
+// more exact than anything worked out here, so it comes first, with or without candles.
+export function providerNotice(
+  notice: { code: string; message: string },
+  barCount: number,
+): ChartDataStatus {
+  return {
+    code: 'PROVIDER_NOTICE',
+    message: notice.message,
+    action: NOTICE_ACTIONS[notice.code] ?? null,
+    blocking: barCount === 0,
+  }
 }
 
 // M5.114: a normal current-minute update is silent; only a settled historical bar being revised

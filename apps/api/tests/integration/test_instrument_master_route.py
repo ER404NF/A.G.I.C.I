@@ -34,7 +34,11 @@ def _entry(source_id: str, health: str) -> dict[str, Any]:
 @pytest.fixture
 def client(settings_factory, monkeypatch) -> TestClient:  # type: ignore[no-untyped-def]
     async def fake_health(session: object, config: object, *, now: object) -> list[dict[str, Any]]:
-        return [_entry("nasdaq_listed", "FAILED"), _entry("kap_bist_companies", "STALE")]
+        return [
+            _entry("nasdaq_listed", "FAILED"),
+            _entry("kap_bist_companies", "STALE"),
+            _entry("coinbase_public_products", "NEVER_SYNCED"),
+        ]
 
     monkeypatch.setattr(instrument_master, "list_source_health", fake_health)
     monkeypatch.setattr(
@@ -67,5 +71,6 @@ def test_lists_health_with_rights_and_scope_and_no_secrets(client: TestClient) -
     assert nasdaq["health"] == "FAILED" and nasdaq["consecutive_failures"] == 2
     assert nasdaq["rights_note"] and nasdaq["asset_scope"] and nasdaq["last_verified"]
     assert sources["kap_bist_companies"]["health"] == "STALE"
+    assert "coinbase_public_products" not in sources  # switched off: not offered
     body = response.text.lower()
     assert not any(word in body for word in SECRET_WORDS)

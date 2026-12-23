@@ -25,10 +25,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from trading_platform.api.desktop_web import DesktopHostMiddleware, serve_web_build
 from trading_platform.api.errors import ApiError, ErrorCode, internal_error_envelope
 from trading_platform.api.indicator_live import create_indicator_hub
+from trading_platform.api.market_ws import resolver_for
 from trading_platform.api.router import router as api_router
-from trading_platform.api.routes.ai import get_run_manager
+from trading_platform.api.routes.agent_status import apply_chat_limit
+from trading_platform.api.routes.ai import get_run_limiter, get_run_manager
 from trading_platform.api.user_events import UserEventHub
 from trading_platform.core.clock import SystemClock
 from trading_platform.core.config import Settings, get_settings
@@ -42,9 +45,13 @@ from trading_platform.core.logging import (
 from trading_platform.core.rate_limit import InProcessRateLimiter
 from trading_platform.db.engine import create_database_engine
 from trading_platform.db.session import create_session_factory
+from trading_platform.execution.engine import DemoEngine
 from trading_platform.health.router import router as health_router
+from trading_platform.instruments.fx_pairs import ensure_fx_pairs
+from trading_platform.local_ai.hardware import detect_hardware
 from trading_platform.marketdata.bus import MarketDataBus, RejectReason, Resolution
 from trading_platform.marketdata.live_wiring import build_live_runtime
+from trading_platform.marketdata.service_wiring import resolver_config
 from trading_platform.news.live_events import EventPublisher, LiveStats
 from trading_platform.observability.request_context import (
     RequestContextMiddleware,
@@ -114,6 +121,16 @@ async def _close_websockets(app: FastAPI) -> None:
     app.state.ws_connections.clear()
 
 
+async def _add_fx_pairs(app: FastAPI) -> None:
+    """ADR-0102: make the currency pairs searchable. A failure is logged, never fatal."""
+
+    try:
+        async with app.state.session_factory() as session, session.begin():
+            await ensure_fx_pairs(session, now=SystemClock().now())
+    except Exception:
+        logger.exception("could not add the currency pairs")
+
+
 def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
     """M1.20: `configure_telemetry`/`shutdown_telemetry` are OTEL_ENABLED-gated
     no-ops by default, so wiring them in here costs nothing when
@@ -160,6 +177,11 @@ def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncCont
         # provider streams (PostgreSQL lease), the others only serve HTTP
         app.state.live_runtime = None
         runtime_task: asyncio.Task[None] | None = None
+        # the installed app has them without a token too: they are all it can find (ADR-0103)
+        if settings.desktop_mode or (
+            settings.market_data_live_enabled and resolver_config().tiingo_configured
+        ):
+            await _add_fx_pairs(app)
         if settings.market_data_live_enabled:
             runtime = build_live_runtime(
                 settings,
@@ -170,6 +192,17 @@ def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncCont
             runtime.attach()
             app.state.live_runtime = runtime
             runtime_task = asyncio.create_task(runtime.run(), name="live-market-runtime")
+        # ADR-0101: demo (PAPER) order matching, only where live quotes can arrive
+        demo_stop = asyncio.Event()
+        demo_task: asyncio.Task[None] | None = None
+        app.state.demo_engine = None
+        if settings.market_data_live_enabled:
+            engine = DemoEngine(app.state.session_factory, app.state.market_data_bus, resolver_for)
+            app.state.demo_engine = engine
+            demo_task = asyncio.create_task(engine.run(demo_stop), name="demo-trading-engine")
+        # how many assistant chats may run at once follows this computer (local_ai), never fewer
+        # than the limiter's own floor of one
+        apply_chat_limit(get_run_limiter(), detect_hardware())
         log_event(logger, logging.INFO, LogEvent.APP_STARTED, "application started")
         yield
         log_event(logger, logging.INFO, LogEvent.APP_STOPPING, "application stopping")
@@ -179,6 +212,12 @@ def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncCont
         app.state.shutting_down = True
         # assistant runs belong to the server, so they must be stopped before the database goes
         await get_run_manager().shutdown()
+        demo_stop.set()
+        if demo_task is not None:  # before the feed it listens to goes away
+            try:
+                await asyncio.wait_for(demo_task, timeout=LIVE_STOP_GRACE_SECONDS)
+            except TimeoutError:
+                logger.warning("the demo trading engine did not stop in time and was cancelled")
         if runtime_task is not None:
             app.state.live_runtime.stop()
             try:  # the runtime ends its streams gracefully and writes what is buffered
@@ -213,6 +252,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title=resolved_settings.app_name,
         version=APP_VERSION,
         lifespan=_build_lifespan(resolved_settings),
+        # the installed app has no use for the API browser, whose page loads scripts from a CDN
+        openapi_url=None if resolved_settings.desktop_mode else "/openapi.json",
     )
 
     # M1.22: one in-process login limiter per app (single-process limits
@@ -231,7 +272,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.add_middleware(RequestContextMiddleware)
 
-    if resolved_settings.app_env == "development":
+    # ADR-0103: the desktop launcher's API process sets this to a function that ends the server
+    # with the "start me again" exit status. None everywhere else: no restart is possible.
+    app.state.request_restart = None
+
+    # ADR-0103: the installed app is one origin, so it never needs CORS
+    if resolved_settings.app_env == "development" and not resolved_settings.desktop_mode:
         # M1.10: explicit methods/headers only — never "*" alongside
         # allow_credentials=True (FastAPI/Starlette forbids the
         # combination in spirit even where not rejected outright, and
@@ -298,5 +344,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Every request-time `Depends(get_settings)` must resolve to the same
     # settings this app was built with, not a fresh global cache lookup.
     app.dependency_overrides[get_settings] = lambda: resolved_settings
+
+    if resolved_settings.desktop_mode and resolved_settings.desktop_web_root is not None:
+        serve_web_build(app, resolved_settings.desktop_web_root, port=resolved_settings.app_port)
+        # added last, so it is outermost: a request for another host reaches nothing else
+        app.add_middleware(DesktopHostMiddleware, port=resolved_settings.app_port)
 
     return app

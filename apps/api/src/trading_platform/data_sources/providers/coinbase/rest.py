@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
+from trading_platform.data_sources.coinbase_gate import refuse_coinbase
 from trading_platform.data_sources.health import ProviderHealth
 from trading_platform.data_sources.http import ProviderHttp
 from trading_platform.data_sources.providers.coinbase.models import (
@@ -30,6 +31,8 @@ class CoinbaseRestClient:
         transport: httpx.BaseTransport | None = None,
         http: ProviderHttp | None = None,
     ) -> None:
+        if http is None and transport is None:
+            refuse_coinbase(base_url)
         self._client = (
             http
             if http is not None

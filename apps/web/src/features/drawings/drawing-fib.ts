@@ -4,6 +4,7 @@
 // renderer and a hit-test index consume.
 import {
   addExact,
+  compareExact,
   formatExact,
   mulExact,
   parseExact,
@@ -25,6 +26,11 @@ export const DEFAULT_RETRACEMENT_RATIOS = ['0', '0.236', '0.382', '0.5', '0.618'
 // M7.41: the project extension preset, likewise not a TradingView claim.
 export const DEFAULT_EXTENSION_RATIOS = ['0', '0.618', '1', '1.272', '1.618', '2', '2.618']
 export const MAX_LEVELS = 24 // the TradingView-compat profile limit
+const FIB_RATIO_BOUND = parseExact('1000')
+// The server's per-level limits (drawings/validation.py); a contract test holds them equal.
+export const MAX_LEVEL_LABEL_CHARS = 40
+export const MAX_COLOR_TOKEN_CHARS = 40
+const COLOR_TOKEN = new RegExp(`^[A-Za-z0-9_.#:-]{1,${MAX_COLOR_TOKEN_CHARS}}$`)
 
 export function defaultLevels(ratios: readonly string[]): FibLevel[] {
   return ratios.map((ratio) => ({
@@ -42,13 +48,23 @@ export function validateLevels(levels: readonly FibLevel[]): string | null {
   if (levels.length === 0) return 'at least one level is needed'
   if (levels.length > MAX_LEVELS) return `at most ${MAX_LEVELS} levels are supported`
   for (const level of levels) {
+    let ratio
     try {
-      parseExact(level.ratio)
+      ratio = parseExact(level.ratio)
     } catch {
       return `level ${JSON.stringify(level.ratio)} is not a decimal number`
     }
+    const magnitude = ratio.units < 0n ? { ...ratio, units: -ratio.units } : ratio
+    if (compareExact(magnitude, FIB_RATIO_BOUND) === 1) {
+      return 'a level ratio must be within -1000 to 1000'
+    }
     if (!Number.isInteger(level.lineWidth) || level.lineWidth < 1 || level.lineWidth > 10) {
       return 'a level line width must be a whole number from 1 to 10'
+    }
+    if (!COLOR_TOKEN.test(level.colorToken))
+      return 'a level color must be a short token or hex value'
+    if (level.label !== null && level.label.length > MAX_LEVEL_LABEL_CHARS) {
+      return `a level label is limited to ${MAX_LEVEL_LABEL_CHARS} characters`
     }
   }
   return null

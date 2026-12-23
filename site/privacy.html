@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A.G.I.C.I. privacy</title>
+  <meta name="description" content="No telemetry and no server of ours. The list of every outside service the app contacts, when, and what it sends.">
+  <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://er404nf.github.io/A.G.I.C.I/privacy.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A.G.I.C.I.">
+  <meta property="og:title" content="A.G.I.C.I. privacy">
+  <meta property="og:description" content="No telemetry and no server of ours. The list of every outside service the app contacts, when, and what it sends.">
+  <meta property="og:url" content="https://er404nf.github.io/A.G.I.C.I/privacy.html">
+  <meta property="og:image" content="https://er404nf.github.io/A.G.I.C.I/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A.G.I.C.I. Charts and virtual wallets on your own computer. Free and open source. Beta for Windows 10 and 11.">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="top">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./">A.G.I.C.I.</a>
+      <ul>
+        <li><a href="./"><span>Home</span></a></li>
+        <li><a href="getting-started.html"><span>Getting started</span></a></li>
+        <li><a href="faq.html"><span>FAQ</span></a></li>
+        <li><a href="privacy.html" aria-current="page"><span>Privacy</span></a></li>
+        <li><a href="disclaimer.html"><span>Disclaimer</span></a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I"><span>Source code</span></a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <div class="page">
+    <div class="read">
+    <h1>Privacy</h1>
+    <p class="lead">We collect nothing. The app has no telemetry, no analytics, no advertising and no account with us. We run no server, so there is nowhere for your data to go to us.</p>
+    <h2>What stays on your computer</h2>
+    <p>Your sign-in, wallets, chart settings, drawings, watchlists, notes, conversations, collected news, keys and logs. They are in the folder <code>%LOCALAPPDATA%\AGICI</code>. Anyone who can use your Windows account can read that folder. Your keys are in the file <code>settings.env</code> there. It is not encrypted.</p>
+    <p>The app does not save Tiingo&rsquo;s prices. They stay in memory until the app stops. A drawing you make on a chart is saved, with the price level you chose.</p>
+    </div>
+    <h2 id="services">Services the app contacts</h2>
+    <p class="read">Each of them also sees your internet address, as every website does, and has its own privacy policy.</p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="services">
+      <table>
+        <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What is sent</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">US Federal Reserve, European Central Bank</th><td>By itself while the app is open, every 10 to 30 minutes, for news</td><td>A plain request with the program name. No key.</td></tr>
+          <tr><th scope="row">Tiingo</th><td>Only if you add a Tiingo token: when you open a currency chart, and while it is live</td><td>Your token, the pair names, and the dates and candle size you look at.</td></tr>
+          <tr><th scope="row">NVIDIA</th><td>Only if you add an NVIDIA key: when you ask the research assistant something</td><td>Your key, your question, earlier messages in that conversation, and the app data used to answer, such as headlines. Tiingo&rsquo;s prices, and drawings on currency charts, are not sent.</td></tr>
+          <tr><th scope="row">GitHub</th><td>When you press &ldquo;Check for updates&rdquo;. Never by itself</td><td>A plain request for the newest version number.</td></tr>
+          <tr><th scope="row">Ollama (on your own computer)</th><td>When you open Setup, or press Download on a model</td><td>The model name, to the Ollama program on your computer. Ollama then downloads the model from its own servers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="read">
+    <p>NVIDIA&rsquo;s free service is a trial with its own terms. We could not confirm how long NVIDIA keeps what you send or how it may use it, so do not type anything private into the assistant.</p>
+    <p>If you click a link to another website, it opens in your browser and that site sees your visit.</p>
+    <h2>Your choices</h2>
+    <ul>
+      <li>Do not add a key, and that service is not used.</li>
+      <li>News is collected only while the app is open. This version has no switch to turn it off.</li>
+      <li>Remove a key in Setup at any time. You can also cancel it on the provider&rsquo;s website.</li>
+      <li>Delete everything by uninstalling and choosing to delete your data.</li>
+    </ul>
+    <h2>This website</h2>
+    <p>No cookies, no trackers, no outside fonts or scripts. GitHub hosts it, and also the downloads, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">has its own privacy statement</a>.</p>
+    <p>The full text, with the exact addresses, is <a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/PRIVACY.md">PRIVACY.md in the source code</a>.</p>
+    </div>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>A.G.I.C.I. is free software under the Apache License 2.0, made by ER404NF and violettflynn. Virtual money only. Not financial advice.</p>
+      <ul>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">Download</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/docs/guide/README.md">User guide</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/issues">Report a problem</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/SECURITY.md">Report a security hole</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p>This website sets no cookies and has no trackers. It is hosted by GitHub, which can see visits like any web host.</p>
+    </div>
+  </footer>
+</body>
+</html>

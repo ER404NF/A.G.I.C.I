@@ -73,6 +73,10 @@ default-groups = ["dev", "parity"]
 requires = ["uv_build>=0.12.13,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+# agici_desktop is the desktop launcher (ADR-0103): a separate program in the same wheel
+module-name = ["trading_platform", "agici_desktop"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"

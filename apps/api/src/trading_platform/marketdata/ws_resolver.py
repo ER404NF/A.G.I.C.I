@@ -34,7 +34,7 @@ from trading_platform.marketdata.providers.resolver import (
 )
 
 # Providers that can stream live data (M4.10, M4.20); reference/manual/unofficial ones cannot.
-LIVE_PROVIDERS = frozenset({"alpaca", "coinbase_exchange"})
+LIVE_PROVIDERS = frozenset({"alpaca", "coinbase_exchange", "tiingo"})
 
 
 @dataclass(frozen=True)

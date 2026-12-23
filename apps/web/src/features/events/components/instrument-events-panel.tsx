@@ -36,7 +36,7 @@ export function InstrumentEventsPanel({ instrumentId }: { instrumentId: string }
       <EmptyState
         icon={<Newspaper aria-hidden="true" className="h-10 w-10" />}
         title="No events recorded for this instrument"
-        description="SEC filings appear here once they have been stored for the company and turned into events with “trading-platform news filings”."
+        description="This version does not collect events or filings by itself."
       />
     )
   }

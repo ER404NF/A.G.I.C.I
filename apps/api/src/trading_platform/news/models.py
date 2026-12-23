@@ -628,3 +628,22 @@ __all__ = [
     "SourceCursor",
     "NewsIngestionRun",
 ]
+
+
+class NewsDisplaySettings(Base):
+    """One row per owner who changed the storage setting. No row means the default; a row with a
+    NULL ``shrink_after_days`` means never shorten."""
+
+    __tablename__ = "news_display_settings"
+    __table_args__ = (
+        CheckConstraint(
+            "shrink_after_days IS NULL OR shrink_after_days BETWEEN 1 AND 365",
+            name="shrink_days_range",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    shrink_after_days: Mapped[int | None] = mapped_column(Integer, default=None)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)

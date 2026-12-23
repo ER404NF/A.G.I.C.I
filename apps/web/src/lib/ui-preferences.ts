@@ -5,7 +5,8 @@
 // `src/test/no-web-storage.test.ts` enforces that. The session cookie stays
 // HttpOnly and unreachable from JavaScript.
 
-export type ThemePreference = 'dark' | 'light' | 'system'
+export type ThemePreference = 'paper' | 'dark' | 'light' | 'system'
+export type ResolvedTheme = 'paper' | 'dark' | 'light'
 export type Density = 'comfortable' | 'compact'
 
 export interface UiPreferencesV1 {
@@ -25,16 +26,17 @@ export function clampAiPanelWidth(width: number): number {
 
 export const UI_PREFERENCES_KEY = 'tp.ui.preferences.v1'
 
-// M2.5: dark is the product default. The desktop sidebar starts closed.
+// Paper (ink black, paper white, neon orange) is the default look; dark and light stay available.
+// The desktop sidebar starts closed.
 export const DEFAULT_PREFERENCES: UiPreferencesV1 = {
   version: 1,
-  theme: 'dark',
+  theme: 'paper',
   density: 'comfortable',
   desktopSidebarOpen: false,
   aiPanelWidth: AI_PANEL_WIDTH.default,
 }
 
-const THEMES: readonly ThemePreference[] = ['dark', 'light', 'system']
+const THEMES: readonly ThemePreference[] = ['paper', 'dark', 'light', 'system']
 const DENSITIES: readonly Density[] = ['comfortable', 'compact']
 
 // Validates untrusted parsed JSON field by field; anything wrong falls back
@@ -103,7 +105,7 @@ export function updatePreferences(
 
 // M2.5 steps 3-5: resolve `system`, then set the root `data-theme` and the
 // CSS `color-scheme` (the latter follows `data-theme` in themes.css).
-export function resolveTheme(preference: ThemePreference): 'dark' | 'light' {
+export function resolveTheme(preference: ThemePreference): ResolvedTheme {
   if (preference !== 'system') return preference
   try {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'

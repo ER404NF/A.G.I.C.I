@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "cpu": "AMD Ryzen 7 7435HS                              x16",
+    "ramGiB": 16,
+    "os": "win32 10.0.26300",
+    "browser": "chromium 153.0.8010.12",
+    "devicePixelRatio": 1,
+    "screen": "1440x900",
+    "isProduction": true,
+    "buildCommit": "1dccba90+uncommitted changes",
+    "baseURL": "http://127.0.0.1:4173",
+    "recordedAt": "2026-12-05T10:00:32.550Z"
+  },
+  "pan-100-lines": {
+    "fps": 60,
+    "projectionMs": {
+      "count": 61,
+      "p50": 0.09999996423721313,
+      "p95": 0.20000004768371582,
+      "max": 0.30000001192092896
+    }
+  },
+  "mixed-500-selection": {
+    "drawings": 500,
+    "selectionMs": 8.8
+  },
+  "load-filter-1000": {
+    "drawings": 1000,
+    "afterResponseMs": 177.2
+  },
+  "fib-24-levels-x20": {
+    "projectionMs": {
+      "count": 33,
+      "p50": 1.300000011920929,
+      "p95": 1.600000023841858,
+      "max": 1.800000011920929
+    }
+  },
+  "hit-test-500": {
+    "hitMs": {
+      "count": 1,
+      "p50": 0.2999999523162842,
+      "p95": 0.2999999523162842,
+      "max": 0.2999999523162842
+    }
+  },
+  "drag-selected-60-frames": {
+    "fps": 60,
+    "projectionMs": {
+      "count": 141,
+      "p50": 0,
+      "p95": 0.10000002384185791,
+      "max": 0.10000002384185791
+    }
+  },
+  "object-tree-1000": {
+    "rows": 1000,
+    "openToPaintMs": 121.5
+  },
+  "cross-tab-burst-100": {
+    "elapsedMs": 411,
+    "longestTaskMs": 0
+  },
+  "add-remove-1000": {
+    "heapBeforeMiB": 6,
+    "heapAfterMiB": 7,
+    "growthMiB": 1
+  }
+}

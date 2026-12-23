@@ -332,3 +332,55 @@ async def test_the_commands_refuse_bad_input_with_status_2(
         assert (
             await session.execute(select(func.count()).select_from(NewsIngestionRun))
         ).scalar_one() == 0
+
+
+async def test_watching_survives_a_database_that_goes_away_and_a_feed_that_breaks(
+    factory: Factory,
+    tmp_path: Path,
+    config_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = tmp_path / "rawnews"
+    monkeypatch.setattr(news_cli, "_transport", httpx.MockTransport(Server({})))
+    await run_cli(monkeypatch, capsys, factory, root, config_file, "sources", "sync")
+    pauses: list[float] = []
+
+    async def no_wait(seconds: float) -> None:
+        pauses.append(seconds)
+
+    monkeypatch.setattr(news_cli.asyncio, "sleep", no_wait)
+    real, calls = news_cli._cycle, 0
+
+    async def flaky(*args: object, **kwargs: object) -> list[object]:
+        nonlocal calls
+        calls += 1
+        if calls <= 2:
+            raise OSError("password=hunter2")
+        return await real(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(news_cli, "_cycle", flaky)
+    code, out = await run_cli(
+        monkeypatch, capsys, factory, root, config_file, "watch", "--cycles", "3"
+    )
+    assert code == 0 and calls == 3
+    assert out.count("OSError; trying again") == 2 and "hunter2" not in out
+    assert "1 seen, 1 new" in out
+
+
+async def test_one_feed_that_breaks_unexpectedly_does_not_stop_the_others(
+    factory: Factory, store: RawArtifactStore
+) -> None:
+    config = make_config()
+    await synced(factory, config)
+    cycle = Cycle(factory, store, config)
+    broken: list[str] = []
+
+    def server(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("press.xml"):
+            raise RuntimeError("a bug")
+        return Server({})(request)
+
+    entries = await cycle.run(server, on_error=lambda plan, _exc: broken.append(plan.feed.url))
+    assert len(broken) == 1 and broken[0].endswith("press.xml")
+    assert entries and all(e.result.outcome is PollOutcome.OK for e in entries)

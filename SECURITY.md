@@ -1,45 +1,38 @@
-# Security Policy
+# Security
 
-This repository is an early-stage, paper-trading-only platform
-(see [`README.md`](README.md) and [`docs/PROGRESS.md`](docs/PROGRESS.md)
-for current build status). There is no live trading, no public
-deployment, and no production data yet — but the same disclosure
-process applies regardless of stage.
+## Report a security hole
 
-## Reporting a vulnerability
+Please **do not** open a public issue for it. Report it privately on GitHub:
 
-Please **do not** open a public GitHub issue for a security
-vulnerability. Instead, use GitHub's private
-[Security Advisories](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability)
-feature on this repository ("Security" tab -> "Report a vulnerability"),
-which opens a private conversation with the maintainer.
+1. Open <https://github.com/ER404NF/A.G.I.C.I/security/advisories/new>. You need a free GitHub account.
+2. Say what you found, how to repeat it, which version you used, and what could happen.
+3. Click **Submit report**. Only you and the maintainers can read it.
 
-Please include, where relevant:
+If that page does not open, open a normal issue that says only "I have a private security report", without details.
 
-- what you found and why it's a security concern;
-- steps to reproduce;
-- the affected file(s)/commit;
-- your assessment of impact.
+This is a small project in spare time, so we cannot promise a reply time. We will tell you when it is fixed and thank
+you by name if you want that. We cannot pay for reports.
 
-## Scope
+## Supported versions
 
-Given the current build stage (see `docs/PROGRESS.md`), the areas most
-worth reporting on are:
+Only the newest release gets fixes.
 
-- secret handling (`core/config.py`'s secret-file boundary,
-  `core/logging.py`'s redaction filter);
-- the API's error/CORS/CSRF/security-header behavior
-  (`main.py`, `tests/contract/test_m1_security.py`);
-- anything that could leak a secret, session token, or password
-  through logs, error responses, or the OpenAPI schema.
+## What matters most
 
-Broker/live-trading credentials and authority do not exist in this
-codebase yet (see `spec/SECURITY.md`'s hard rules for the standing
-policy once they do).
+- Anything that shows or leaks a key, password or session, for example in a log, an error or a saved file
+- A way for another website, or another computer on the network, to control the app or read its data
+- A way around the sign-in
+- An AI feature that can place an order, change a limit or read a key
+- Anything that makes the app place a real order. This must be impossible.
+- A problem in the installer or the release files
 
-## For AI coding agents
+## Good to know
 
-`spec/SECURITY.md` is the internal security policy that governs
-AI-assisted development on this repository (secret handling, PAPER/LIVE
-isolation, stop conditions) — read it before making security-relevant
-changes, alongside [`AGENTS.md`](AGENTS.md).
+- Never put a real key or password in a report. Replace it with `XXXX`.
+- The app is built for one person on one computer. Putting it on the internet is not supported.
+- Anyone who can use your Windows account can read the app's data folder.
+
+## For people and AI tools that change the code
+
+[`spec/SECURITY.md`](spec/SECURITY.md) and [`AGENTS.md`](AGENTS.md) hold the internal rules. Read them before you change
+anything that touches keys, sign-in or orders.

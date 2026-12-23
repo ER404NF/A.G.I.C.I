@@ -55,7 +55,9 @@ export function NewsCard({ item }: { item: NewsItem }): JSX.Element {
           item.title
         )}
       </h3>
-      {item.summary && <p className="tp-wrap text-sm text-tp-text-2">{item.summary}</p>}
+      {(item.display_summary ?? item.summary) && (
+        <p className="tp-wrap text-sm text-tp-text-2">{item.display_summary ?? item.summary}</p>
+      )}
       {item.entities.length > 0 && (
         <p className="tp-wrap text-xs text-tp-text-2">
           <span className="text-tp-muted">About </span>

@@ -1,8 +1,14 @@
-AGICI trading and research platform
-Third-party notices
+A.G.I.C.I.
+Copyright 2026 ER404NF
 
-This file is shipped with the repository and must be kept with any distribution of the web
-application (M5.3, ADR-0068).
+Licensed under the Apache License, Version 2.0 (see the file LICENSE).
+
+The A.G.I.C.I. name, logo, and associated branding are reserved by the project owner.
+See TRADEMARK.md for additional information.
+
+This file must be kept with any distribution of the source code or of the app (Apache License 2.0,
+section 4). The complete list of third-party software in the Windows app, with every licence text, is
+licenses/THIRD-PARTY.txt; it is written by packaging/licenses.py from what is really shipped.
 
 ------------------------------------------------------------------------
 
@@ -11,8 +17,27 @@ Copyright (c) TradingView, Inc.
 https://www.tradingview.com/
 
 Lightweight Charts is licensed under the Apache License, Version 2.0 (the licence text ships in
-`node_modules/lightweight-charts/LICENSE` and is reproduced by the package manager's licence report).
+`node_modules/lightweight-charts/LICENSE` and in licenses/THIRD-PARTY.txt).
 The licence asks every application that uses it to carry this attribution notice and to link to
 https://www.tradingview.com/ from the page that shows the chart. The web application meets the link
 requirement with the library's own attribution logo (`layout.attributionLogo`), which stays enabled.
 Used version: 5.2.1 (pinned exactly in `apps/web/package.json`).
+A.G.I.C.I. is a separate project. It is not affiliated with or endorsed by TradingView.
+
+------------------------------------------------------------------------
+
+PostgreSQL
+Portions Copyright (c) 1996-2026, The PostgreSQL Global Development Group
+Portions Copyright (c) 1994, The Regents of the University of California
+
+The Windows app includes a trimmed, otherwise unmodified copy of the PostgreSQL build for Windows
+published by EnterpriseDB. It includes libintl and libiconv (GNU LGPL) as separate, replaceable DLLs.
+
+------------------------------------------------------------------------
+
+Python
+Copyright (c) 2001 Python Software Foundation. All rights reserved.
+
+The Windows app includes CPython in the python-build-standalone build published by Astral, and the
+packages psycopg and psycopg-binary (GNU LGPL, version 3) and certifi (Mozilla Public License 2.0),
+unmodified, as separate files.

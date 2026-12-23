@@ -6,13 +6,17 @@ import uuid
 from dataclasses import replace
 from decimal import Decimal
 from types import SimpleNamespace
+from typing import Annotated
 
 import pytest
+from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from tests.unit.auth.fakes import PASSWORD, build_auth_app
 from tests.unit.marketdata.test_canonical_models import MIN, T0, make_bar
+from trading_platform.api.dependencies import get_db
 from trading_platform.api.routes.market_data import get_market_data_service
+from trading_platform.core.config import get_settings
 from trading_platform.marketdata.enums import MarketDataQuality
 from trading_platform.marketdata.freshness import DataFreshness
 from trading_platform.marketdata.query_service import (
@@ -267,6 +271,7 @@ def test_sources_report_policy_and_only_a_boolean_for_credentials(
     sources = {s["provider_id"]: s for s in body["sources"]}
     assert body["deployment_mode"] == "LOCAL_PERSONAL"
     assert sources["alpaca"]["configured"] is True and sources["yahoo_yfinance"]["enabled"] is False
+    assert "coinbase_exchange" not in sources  # switched off: not offered
     assert "PAPER_EXECUTION" not in {p for s in sources.values() for p in s["allowed_purposes"]}
     assert (
         sources["ecb"]["quality"] == "OFFICIAL_REFERENCE" and sources["ecb"]["configured"] is None
@@ -348,6 +353,7 @@ def test_live_status_reports_the_gap_repair_scanner(client_and_stub) -> None:  #
     assert body["gap_repair"] == {"scans": 4, "enqueued": 2, "last_error": "OSError"}
 
 
+@pytest.mark.usefixtures("coinbase_on")
 def test_live_status_serves_exactly_what_the_real_runtime_reports(  # type: ignore[no-untyped-def]
     client_and_stub, settings_factory, no_alpaca_keys
 ) -> None:
@@ -391,3 +397,16 @@ def test_live_status_serves_exactly_what_the_real_runtime_reports(  # type: igno
         "gap_repair",
         "providers",
     }
+
+
+def test_prices_are_never_left_in_a_browsers_disk_cache(settings_factory) -> None:  # type: ignore[no-untyped-def]
+    # every route that can serve a price is given its service by this one dependency
+    app = FastAPI()
+    app.dependency_overrides[get_db] = lambda: None
+    app.dependency_overrides[get_settings] = lambda: settings_factory()
+
+    @app.get("/x")
+    def route(_service: Annotated[object, Depends(get_market_data_service)]) -> str:
+        return "a price"
+
+    assert TestClient(app).get("/x").headers["cache-control"] == "no-store"

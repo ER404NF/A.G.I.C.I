@@ -96,6 +96,7 @@ export interface ChartScenario {
 export interface MockOptions {
   // handles the market-data socket; by default it stays open and silent
   onMarketSocket?: (socket: WebSocketRoute) => void
+  onSystemSocket?: (socket: WebSocketRoute) => void
   // The clock is fixed so the page never shows "now". A benchmark turns this off: the test runner's
   // fixed clock also replaces the browser's own performance timeline, which it must measure with.
   fixedClock?: boolean
@@ -135,10 +136,18 @@ export async function mockChartApi(
   if (options.fixedClock !== false) await page.clock.setFixedTime(FIXED_NOW)
   await page.routeWebSocket('**/ws/**', (socket) => {
     if (socket.url().includes('/ws/market-data')) options.onMarketSocket?.(socket)
+    if (socket.url().includes('/ws/system')) options.onSystemSocket?.(socket)
   }) // by default sockets stay open and silent
   const json = (body: unknown) => ({ status: 200, json: body })
   await page.route('**/api/v1/auth/me', (route) => route.fulfill(json(OWNER)))
   await page.route('**/api/v1/meta/capabilities', (route) => route.fulfill(json(CAPABILITIES)))
+  // the installed app's setup state, as a development checkout reports it
+  await page.route('**/api/v1/setup', (route) =>
+    route.fulfill({ status: 200, json: { needs_action: 0, items: [] } }),
+  )
+  await page.route('**/api/v1/setup/keys', (route) =>
+    route.fulfill({ status: 200, json: { desktop: false, items: [] } }),
+  )
   await page.route('**/api/v1/ai/status', (route) =>
     route.fulfill(json({ configured: false, model: null })),
   )

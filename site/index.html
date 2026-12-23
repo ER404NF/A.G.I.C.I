@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A.G.I.C.I.: charts and virtual wallets on your own computer</title>
+  <meta name="description" content="A free, open source Windows app with market charts, virtual wallets and local AI setup. Beta. Virtual money only, no account with us, no tracking.">
+  <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://er404nf.github.io/A.G.I.C.I/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A.G.I.C.I.">
+  <meta property="og:title" content="A.G.I.C.I.: charts and virtual wallets on your own computer">
+  <meta property="og:description" content="A free, open source Windows app with market charts, virtual wallets and local AI setup. Beta. Virtual money only, no account with us, no tracking.">
+  <meta property="og:url" content="https://er404nf.github.io/A.G.I.C.I/">
+  <meta property="og:image" content="https://er404nf.github.io/A.G.I.C.I/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A.G.I.C.I. Charts and virtual wallets on your own computer. Free and open source. Beta for Windows 10 and 11.">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="top">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./">A.G.I.C.I.</a>
+      <ul>
+        <li><a href="./" aria-current="page"><span>Home</span></a></li>
+        <li><a href="getting-started.html"><span>Getting started</span></a></li>
+        <li><a href="faq.html"><span>FAQ</span></a></li>
+        <li><a href="privacy.html"><span>Privacy</span></a></li>
+        <li><a href="disclaimer.html"><span>Disclaimer</span></a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I"><span>Source code</span></a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>Charts and virtual wallets on your own computer</h1>
+      <p class="lead">A.G.I.C.I. is a free Windows app. It has currency charts with indicators and drawing tools, virtual wallets, news headlines and a setup check for local AI. There is no account with us.</p>
+      <p><a class="btn" href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">Download the beta for Windows</a></p>
+      <p class="under">Windows 10 or 11, 64-bit. Free and open source. This is an early test version: expect rough edges. Virtual wallets cannot trade yet, AI traders are not finished, and there are no stocks and no crypto. Currency charts need your own free Tiingo token. It cannot place real orders. Windows will warn about an &ldquo;unknown publisher&rdquo;: <a href="getting-started.html#warning">what that means and how to check the file</a>.</p>
+    </section>
+
+
+    <figure>
+      <img src="assets/screenshots/chart.png" width="1440" height="900" alt="The EUR/USD chart page of the app with sample data: daily candles, a moving average and a trend line.">
+      <figcaption>The chart page. The prices are made-up sample data.</figcaption>
+    </figure>
+    <h2>What is in it, and what is not ready</h2>
+    <div class="pair">
+      <section class="panel" aria-labelledby="works">
+        <h3 id="works">In this version</h3>
+        <ul>
+          <li>Charts for 10 currency pairs, with recent and live prices from Tiingo. You need your own free Tiingo token</li>
+          <li>15 indicators and 13 drawing tools, saved with your chart</li>
+          <li>Virtual wallets with risk limits you set yourself</li>
+          <li>Watchlists you can group, export and import</li>
+          <li>News headlines from the US Federal Reserve and the European Central Bank</li>
+          <li>A check of your computer that suggests a local AI model and downloads it through Ollama. Nothing in this version uses the model yet</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="notyet">
+        <h3 id="notyet">Not ready yet</h3>
+        <ul>
+          <li><strong>Virtual wallets cannot trade yet</strong>, because no price provider has given us permission to use its prices for that. You can make a wallet and set its limits</li>
+          <li><strong>AI traders cannot trade yet.</strong> You can set one up, but the part that would make decisions and place virtual orders is not built</li>
+          <li>There are no stocks and no crypto</li>
+          <li>The currency charts have not been tried with a real Tiingo token yet. The app does not save Tiingo&rsquo;s prices, so charts need the internet</li>
+          <li>The AI research assistant needs your own NVIDIA key and has not been tried with a real one. It sends your question and the data it uses to NVIDIA</li>
+          <li>Pages for company figures, the event calendar and economic figures exist, but stay empty</li>
+          <li>No real money, no broker connection, no strategy testing, no Turkish markets</li>
+        </ul>
+      </section>
+    </div>
+
+
+    <figure>
+      <img src="assets/screenshots/wallets.png" width="1440" height="900" loading="lazy" alt="The Wallets page with two virtual wallets, their risk limits, and the notice that practice orders are not in this version.">
+      <figcaption>Virtual wallets, shown with sample data. You can make one and set its limits, but not buy or sell in it yet.</figcaption>
+    </figure>
+    <h2>How it treats you</h2>
+    <div class="row"><h3>Your data stays home</h3><p>Charts, wallets and keys are stored on your computer. We run no server and collect nothing. The app does talk to outside data services to get prices and news: <a href="privacy.html">see the full list</a>.</p></div>
+    <div class="row"><h3>No made-up prices</h3><p>If the app has no real price for something, it says so. It does not invent one.</p></div>
+    <div class="row"><h3>No promises</h3><p>The app is for learning. It gives no advice and promises no profit. Please read the <a href="disclaimer.html">disclaimer</a>.</p></div>
+
+
+    <figure>
+      <img src="assets/screenshots/setup.png" width="1440" height="900" loading="lazy" alt="The Setup page showing the computer check and the list of connections.">
+      <figcaption>The setup check reads your computer and shows what each connection unlocks. Sample data: this computer does not exist.</figcaption>
+    </figure>
+    <h2>Try it</h2>
+    <p class="read">Installing takes one file and no administrator rights.</p>
+    <p><a class="btn" href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">Download the beta for Windows</a></p>
+    <p><a href="getting-started.html">Read the getting started page</a></p>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>A.G.I.C.I. is free software under the Apache License 2.0, made by ER404NF and violettflynn. Virtual money only. Not financial advice.</p>
+      <ul>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">Download</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/docs/guide/README.md">User guide</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/issues">Report a problem</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/SECURITY.md">Report a security hole</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p>This website sets no cookies and has no trackers. It is hosted by GitHub, which can see visits like any web host.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -41,6 +41,12 @@ def test_all_nine_m1_audit_events_are_present() -> None:
         "news.discovery_query_added",
         "news.discovery_query_changed",
         "news.macro_value_recorded",
+        # the desktop app, ADR-0103
+        "owner.create_rejected",
+        "owner.recovery_rejected",
+        "setup.keys_saved",
+        "setup.keys_removed",
+        "app.restart_requested",
     }
 
 

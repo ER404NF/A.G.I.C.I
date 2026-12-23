@@ -266,3 +266,21 @@ join, summary passed to the keyboard, indicator reading, the instrument / timefr
 | 244 no stale instrument data | PASS | `never draws another instrument's calculation that the query kept while loading` and `does not show another instrument's reason for having no indicators` (apps/web/src/features/chart/components/price-chart.test.tsx). Found while writing it: the calculation query keeps the previous answer as placeholder while the next loads, and the chart drew it on the new instrument; `price-chart.tsx` now draws a calculation only when its `instrument_id` and `timeframe` are the chart's |
 | 245 no stale timeframe data | PASS | `never draws another timeframe's calculation that the query kept while loading` and `draws it again when the calculation of this instrument and timeframe arrives` (apps/web/src/features/chart/components/price-chart.test.tsx) |
 | 274 crosshair indicator values in chart summary | PASS | the textual summary (the description of the chart region, and what Enter reads) ends with the latest indicator values, and each bar the arrow keys land on is read with the values the indicators had AT that bar: `puts the indicator values in the textual summary and in the reading of each bar (M6.274)` (apps/web/src/features/chart/components/price-chart.test.tsx); pure `indicatorSentence` (`indicator-legend.test.ts`, 4 tests: empty, latest vs bar, "no value" never a zero, several outputs); `use-chart-keyboard.test.tsx` (2 tests). The legend (261) still carries the pointer's values as DOM text and is still not a live region (275) |
+
+## Version and architecture decisions (CLOSEOUT 06-08), run 2026-12-10
+
+M6.345 and implementation Step 2 are now materialized rather than existing only as behavior spread across the codebase. `indicators/versions.py` is the dependency-light source of the frozen engine version, float64 numeric contract and compatibility-profile identifiers; the prior import paths remain compatibility re-exports. Ten accepted ADRs (`ADR-0107` through `ADR-0116`) record the exact M6 decisions named by the source: backend-canonical calculation, float64 derivation, versioned semantics, Wilder RMA, population Bollinger deviation, no silent gap fill, recursive revision recomputation, session VWAP resets, TA-Lib as a reference rather than runtime, and server-persisted layouts.
+
+Verification: `test_versions.py` plus `test_registry_and_engine.py` (33 passed), focused Ruff, and focused mypy.
+
+## Operator runbooks (CLOSEOUT 06-09), run 2026-12-10
+
+All seven files required by M6.343 now exist under `docs/runbooks/`: parity debugging, live-state recovery, revision recomputation, gap-quality investigation, performance investigation, layout recovery, and adding a built-in indicator. Each identifies prerequisites, safe diagnostic commands, recovery/rollback and escalation. `adding-a-built-in-indicator.md` preserves the exact 20-step M6.344 procedure and the security boundary against dynamic/user-supplied formulas.
+
+## Generated catalog and parity report (CLOSEOUT 06-10), run 2026-12-10
+
+Step 42 and M6.153 now have deterministic outputs: `docs/generated/indicators.md` is produced from all 15 registry definitions plus complete formula/input/source metadata and backend rendering policy; `docs/generated/indicator-parity.md` records every algorithm's current TA-Lib or independent-reference status and explicitly refuses any TradingView claim. `scripts/generate_indicator_docs.py --check` detects absent or stale output. The focused documentation, TA-Lib, TradingView-tool and registry suites pass 59/59; focused Ruff and mypy pass.
+
+## M06 doctor (CLOSEOUT 06-11), run 2026-12-10
+
+`uv run --project apps/api trading-platform indicators doctor` implements the exact 24 M6.348 lines as failure-sensitive behavioral, schema, API, renderer, WebSocket, environment and generated-evidence probes. The live command reports 23 PASS, 1 WARN and 0 FAIL: the sole warning is the deliberately unclaimed TradingView equal-input comparison. JSON output confirms 24 checks, 0 failed and 1 warning. The complete indicator unit/integration slice passes 558/558 (including real PostgreSQL layout schema and the assistant's read-only indicator consumer); full indicator/API Ruff and mypy over 438 source files pass.

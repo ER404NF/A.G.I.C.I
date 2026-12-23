@@ -1,7 +1,16 @@
 // M5: the price chart for ONE instrument. It owns the canvas lifecycle and nothing else: data rules
 // live in `ChartSession`, drawing calls in `LwcChartController`. A timeframe button changes the
 // identity the session loads; the session drops any answer that arrives for an older identity.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type JSX } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode,
+} from 'react'
 import { useMarketSubscription, useMarketSubscriptionState } from '../../../api/use-market-socket'
 import { useChartEvents } from '../../../services/events.service'
 import { nsToIso, setAiChartContext } from '../../ai/chart-context'
@@ -76,6 +85,7 @@ import { ChartEventsList } from '../../events/components/chart-events-list'
 import { IndicatorLegend } from './indicator-legend'
 import { indicatorSentence } from '../chart-engine/indicator-legend'
 import { OhlcvLegend } from './ohlcv-legend'
+import { HistoryLoader } from './history-loader'
 import { IndicatorMenu } from './indicator-menu'
 
 // M5.69-M5.70 (05-B15): after the first load the chart shows about this many of the latest bars
@@ -104,14 +114,18 @@ export interface PriceChartProps {
   // M5.77 (05-B6): choices carried by the URL, and a way to write explicit changes back to it
   route?: ChartRouteState
   onRouteChange?: (change: Partial<ChartRouteState>) => void
+  // why no price can arrive (the key it needs). It takes the place of an empty chart; bars that
+  // are already stored stay on screen.
+  locked?: ReactNode
 }
 
 function statusText(snapshot: SessionSnapshot | null, result: MarketBarsResult | null): string {
   if (snapshot === null || snapshot.dataRequest === 'INITIAL_LOADING') return 'Loading chart data…'
   if (snapshot.dataRequest === 'SWITCHING_TIMEFRAME') return 'Loading…'
   if (snapshot.error !== null) return 'The chart data could not be loaded. Nothing was changed.'
+  if (result?.notice && snapshot.barCount === 0) return 'No candles to show.' // the banner says why
   if (result?.unavailableReason) {
-    return 'No stored market data exists for this instrument and timeframe yet.'
+    return 'There is no price data for this instrument and timeframe yet.'
   }
   if (snapshot.barCount === 0) return 'No bars in this range.'
   return `${snapshot.barCount.toLocaleString()} bars`
@@ -126,6 +140,7 @@ export function PriceChart({
   instrumentStatus = null,
   route,
   onRouteChange,
+  locked = null,
 }: PriceChartProps): JSX.Element {
   const container = useRef<HTMLDivElement | null>(null)
   const controllerRef = useRef<LwcChartController | null>(null)
@@ -276,6 +291,7 @@ export function PriceChart({
     timeframeSeconds,
     outcome: liveState.outcome,
     status: liveState.status,
+    stored: instrumentType !== 'FX_SPOT_PAIR',
   })
   // after a reconnect the server's latest state is folded in; nothing already loaded is erased
   const lastStatus = useRef(liveState.status)
@@ -470,212 +486,239 @@ export function PriceChart({
     )
   }, [chartEvents, drawingPort])
 
+  const empty = snapshot !== null && snapshot.dataRequest === 'IDLE' && snapshot.barCount === 0
+  const showLocked = locked !== null && empty
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={`Timeframe for ${symbol}`} className="flex flex-wrap gap-1">
-          {CHART_TIMEFRAMES.map((option) => (
+    <>
+      {showLocked && locked}
+      <div data-plain hidden={showLocked} className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={`Timeframe for ${symbol}`} className="flex flex-wrap gap-1">
+            {CHART_TIMEFRAMES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={option === timeframe}
+                disabled={!choices[option].enabled}
+                title={choices[option].reason ?? undefined}
+                aria-description={choices[option].reason ?? undefined}
+                onClick={() => {
+                  setTimeframe(option)
+                  rememberTimeframe(assetClassOf(instrumentType), option)
+                  onRouteChange?.({ timeframe: option })
+                }}
+                className={`tp-target rounded-tp-md border px-3 text-sm font-semibold ${
+                  option === timeframe
+                    ? 'border-tp-accent bg-tp-accent text-tp-on-accent'
+                    : 'border-tp-line-strong bg-tp-surface text-tp-text'
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          {snapshot?.follow === 'HISTORICAL_VIEW' && (
             <button
-              key={option}
               type="button"
-              aria-pressed={option === timeframe}
-              disabled={!choices[option].enabled}
-              title={choices[option].reason ?? undefined}
-              aria-description={choices[option].reason ?? undefined}
-              onClick={() => {
-                setTimeframe(option)
-                rememberTimeframe(assetClassOf(instrumentType), option)
-                onRouteChange?.({ timeframe: option })
-              }}
-              className={`tp-target rounded-tp-md border px-3 text-sm font-semibold ${
-                option === timeframe
-                  ? 'border-tp-accent bg-tp-accent text-tp-on-accent'
-                  : 'border-tp-line-strong bg-tp-surface text-tp-text'
-              } disabled:cursor-not-allowed disabled:opacity-50`}
+              onClick={() => sessionRef.current?.goToLatest()}
+              className="tp-target rounded-tp-md border border-tp-accent px-3 text-sm font-semibold text-tp-text"
             >
-              {option}
+              Go to latest
             </button>
-          ))}
+          )}
+          <ChartControls
+            symbol={symbol}
+            instrumentType={instrumentType}
+            scaleMode={scaleMode}
+            scaleAvailability={scaleAvailability}
+            onScaleMode={(mode) => {
+              setScaleChoice(mode)
+              updateChartPreferences({ scaleMode: mode })
+              onRouteChange?.({ scale: mode })
+            }}
+            showVolume={showVolume}
+            onShowVolume={(show) => {
+              setVolumeChoice(show)
+              updateChartPreferences({ showVolume: show })
+            }}
+            sessionMode={sessionMode}
+            onSessionMode={(mode) => {
+              setSessionChoice(mode)
+              updateChartPreferences({ sessionMode: mode })
+              onRouteChange?.({ session: mode })
+            }}
+            zoneMode={zoneMode}
+            onZoneMode={(mode) => {
+              setZoneMode(mode)
+              updateChartPreferences({ displayTimezone: mode })
+            }}
+            onReset={() => controllerRef.current?.resetView()}
+            onSaveImage={() =>
+              void saveCanvasImage(
+                controllerRef.current?.takeScreenshot() ?? null,
+                imageFileName(symbol, timeframe, new Date()),
+              )
+            }
+          />
         </div>
-        {snapshot?.follow === 'HISTORICAL_VIEW' && (
-          <button
-            type="button"
-            onClick={() => sessionRef.current?.goToLatest()}
-            className="tp-target rounded-tp-md border border-tp-accent px-3 text-sm font-semibold text-tp-text"
-          >
-            Go to latest
-          </button>
-        )}
-        <ChartControls
-          symbol={symbol}
-          instrumentType={instrumentType}
-          scaleMode={scaleMode}
-          scaleAvailability={scaleAvailability}
-          onScaleMode={(mode) => {
-            setScaleChoice(mode)
-            updateChartPreferences({ scaleMode: mode })
-            onRouteChange?.({ scale: mode })
-          }}
-          showVolume={showVolume}
-          onShowVolume={(show) => {
-            setVolumeChoice(show)
-            updateChartPreferences({ showVolume: show })
-          }}
-          sessionMode={sessionMode}
-          onSessionMode={(mode) => {
-            setSessionChoice(mode)
-            updateChartPreferences({ sessionMode: mode })
-            onRouteChange?.({ session: mode })
-          }}
-          zoneMode={zoneMode}
-          onZoneMode={(mode) => {
-            setZoneMode(mode)
-            updateChartPreferences({ displayTimezone: mode })
-          }}
-          onReset={() => controllerRef.current?.resetView()}
-          onSaveImage={() =>
-            void saveCanvasImage(
-              controllerRef.current?.takeScreenshot() ?? null,
-              imageFileName(symbol, timeframe, new Date()),
-            )
+        <ChartStatusBar
+          source={sourceBadge(result?.source ?? null)}
+          freshness={freshnessChip(freshnessQuery.data ?? null, lastUpdateText)}
+          lifecycle={lifecycleBadge(instrumentStatus)}
+          banner={banner}
+          liveNotice={notice}
+          onRetry={() =>
+            void sessionRef.current?.load({ instrumentId, timeframe, session: sessionMode })
           }
         />
+        {/* few or no stored bars: offer to fetch the past from the provider */}
+        {snapshot !== null &&
+          snapshot.dataRequest === 'IDLE' &&
+          snapshot.barCount < 50 &&
+          instrumentType !== 'FX_SPOT_PAIR' && // comes with its history; nothing of it may be stored
+          locked === null && (
+            <HistoryLoader
+              key={`${instrumentId}|${timeframe}`}
+              instrumentId={instrumentId}
+              timeframe={timeframe}
+              onLoaded={() =>
+                void sessionRef.current?.load({ instrumentId, timeframe, session: sessionMode })
+              }
+            />
+          )}
+        <IndicatorMenu
+          registry={definitions}
+          chosen={chosen}
+          notes={[
+            ...summarizeNotes(layer.notes),
+            ...(unavailable === null ? [] : [{ instanceId: 'source', message: unavailable }]),
+            ...(calculation.isError
+              ? [{ instanceId: 'error', message: 'Indicators could not be calculated.' }]
+              : []),
+            ...liveIndicators.notLive.map((item) => ({
+              instanceId: `live-${item.instanceId}`,
+              message: `An indicator is not updating live (${item.reason}); it refreshes when the chart is loaded again.`,
+            })),
+            ...(layout.conflictNote === null
+              ? []
+              : [{ instanceId: 'layout', message: layout.conflictNote }]),
+            ...(layout.state.kind === 'UNAVAILABLE'
+              ? [
+                  {
+                    instanceId: 'layout',
+                    message: 'Indicator choices could not be saved this session.',
+                  },
+                ]
+              : []),
+          ]}
+          loading={calculation.isFetching}
+          disabled={layout.state.kind === 'LOADING'}
+          onAdd={(definition) => {
+            const fallback = newChosen(definition)
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) => [...current, fallback])
+            } else {
+              layout.add(definition.indicator_id, fallback.parameters)
+            }
+          }}
+          onUpdate={(id, parameters) => {
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) =>
+                current.map((c) => (c.instanceId === id ? { ...c, parameters } : c)),
+              )
+            } else {
+              layout.update(id, parameters)
+            }
+          }}
+          onToggleVisible={(id, visible) => {
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) =>
+                current.map((c) => (c.instanceId === id ? { ...c, visible } : c)),
+              )
+            } else {
+              layout.toggleVisible(id, visible)
+            }
+          }}
+          onUpdateStyle={(id, style) => {
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) =>
+                current.map((c) => (c.instanceId === id ? { ...c, style } : c)),
+              )
+            } else {
+              layout.updateStyle(id, style)
+            }
+          }}
+          onReorder={(id, direction) => {
+            const index = chosen.findIndex((c) => c.instanceId === id)
+            if (index === -1) return
+            const ids = reorderedIds(chosen, id, direction === 'up' ? index - 1 : index + 1)
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) => {
+                const byId = new Map(current.map((c) => [c.instanceId, c]))
+                return ids.flatMap((instanceId) => byId.get(instanceId) ?? [])
+              })
+            } else {
+              layout.reorder(ids)
+            }
+          }}
+          onRemove={(id) => {
+            if (layout.state.kind === 'UNAVAILABLE') {
+              setLocalChosen((current) => current.filter((c) => c.instanceId !== id))
+            } else {
+              layout.remove(id)
+            }
+          }}
+        />
+        <DrawingLayer
+          port={drawingPort}
+          container={chartHost}
+          instrumentId={instrumentId}
+          layoutId={
+            layout.state.kind === 'READY' && layout.state.layoutId !== ''
+              ? layout.state.layoutId
+              : null
+          }
+          chartSlotId={null}
+          timeframeSeconds={TIMEFRAME_SECONDS[timeframe]}
+        />
+        <OhlcvLegend
+          port={drawingPort}
+          zone={displayZone}
+          timeframeSeconds={TIMEFRAME_SECONDS[timeframe]}
+          minDecimals={priceFormat().precision}
+        />
+        <IndicatorLegend
+          priceDecimals={instrumentType.startsWith('FX_') ? priceFormat().precision : 2}
+          plots={layer.plots}
+          palette={palette}
+          crosshair={drawingPort}
+          reserveSpace={chosen.some((c) => c.visible)}
+        />
+        <div
+          ref={container}
+          role="region"
+          aria-label={chartAriaLabel(symbol, timeframe)}
+          aria-describedby={`${regionId}-description`}
+          tabIndex={0}
+          onKeyDown={keyboard.onKeyDown}
+          onBlur={keyboard.onBlur}
+          onDoubleClick={() => controllerRef.current?.resetView()}
+          className="relative h-[420px] w-full overflow-hidden rounded-tp-md border border-tp-line focus-visible:outline-2 focus-visible:outline-tp-accent"
+        />
+        <p id={`${regionId}-description`} className="sr-only">
+          {fullSummary} {KEYBOARD_INSTRUCTIONS}
+        </p>
+        <div role="status" aria-live="polite" className="sr-only">
+          {keyboard.announcement}
+        </div>
+        <p role="status" className="text-sm text-tp-text-2">
+          {statusText(snapshot, result)}
+          {result?.source
+            ? ` · source ${sourceBadge(result.source)?.headline ?? result.source.providerId} (${result.source.quality.toLowerCase().replaceAll('_', ' ')})`
+            : ''}
+        </p>
+        <ChartEventsList events={chartEvents ?? []} instrumentId={instrumentId} />
       </div>
-      <ChartStatusBar
-        source={sourceBadge(result?.source ?? null)}
-        freshness={freshnessChip(freshnessQuery.data ?? null, lastUpdateText)}
-        lifecycle={lifecycleBadge(instrumentStatus)}
-        banner={banner}
-        liveNotice={notice}
-        onRetry={() =>
-          void sessionRef.current?.load({ instrumentId, timeframe, session: sessionMode })
-        }
-      />
-      <IndicatorMenu
-        registry={definitions}
-        chosen={chosen}
-        notes={[
-          ...summarizeNotes(layer.notes),
-          ...(unavailable === null ? [] : [{ instanceId: 'source', message: unavailable }]),
-          ...(calculation.isError
-            ? [{ instanceId: 'error', message: 'Indicators could not be calculated.' }]
-            : []),
-          ...liveIndicators.notLive.map((item) => ({
-            instanceId: `live-${item.instanceId}`,
-            message: `An indicator is not updating live (${item.reason}); it refreshes when the chart is loaded again.`,
-          })),
-          ...(layout.conflictNote === null
-            ? []
-            : [{ instanceId: 'layout', message: layout.conflictNote }]),
-          ...(layout.state.kind === 'UNAVAILABLE'
-            ? [
-                {
-                  instanceId: 'layout',
-                  message: 'Indicator choices could not be saved this session.',
-                },
-              ]
-            : []),
-        ]}
-        loading={calculation.isFetching}
-        disabled={layout.state.kind === 'LOADING'}
-        onAdd={(definition) => {
-          const fallback = newChosen(definition)
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) => [...current, fallback])
-          } else {
-            layout.add(definition.indicator_id, fallback.parameters)
-          }
-        }}
-        onUpdate={(id, parameters) => {
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) =>
-              current.map((c) => (c.instanceId === id ? { ...c, parameters } : c)),
-            )
-          } else {
-            layout.update(id, parameters)
-          }
-        }}
-        onToggleVisible={(id, visible) => {
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) =>
-              current.map((c) => (c.instanceId === id ? { ...c, visible } : c)),
-            )
-          } else {
-            layout.toggleVisible(id, visible)
-          }
-        }}
-        onUpdateStyle={(id, style) => {
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) =>
-              current.map((c) => (c.instanceId === id ? { ...c, style } : c)),
-            )
-          } else {
-            layout.updateStyle(id, style)
-          }
-        }}
-        onReorder={(id, direction) => {
-          const index = chosen.findIndex((c) => c.instanceId === id)
-          if (index === -1) return
-          const ids = reorderedIds(chosen, id, direction === 'up' ? index - 1 : index + 1)
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) => {
-              const byId = new Map(current.map((c) => [c.instanceId, c]))
-              return ids.flatMap((instanceId) => byId.get(instanceId) ?? [])
-            })
-          } else {
-            layout.reorder(ids)
-          }
-        }}
-        onRemove={(id) => {
-          if (layout.state.kind === 'UNAVAILABLE') {
-            setLocalChosen((current) => current.filter((c) => c.instanceId !== id))
-          } else {
-            layout.remove(id)
-          }
-        }}
-      />
-      <DrawingLayer
-        port={drawingPort}
-        container={chartHost}
-        instrumentId={instrumentId}
-        timeframeSeconds={TIMEFRAME_SECONDS[timeframe]}
-      />
-      <OhlcvLegend
-        port={drawingPort}
-        zone={displayZone}
-        timeframeSeconds={TIMEFRAME_SECONDS[timeframe]}
-        minDecimals={priceFormat().precision}
-      />
-      <IndicatorLegend
-        plots={layer.plots}
-        palette={palette}
-        crosshair={drawingPort}
-        reserveSpace={chosen.some((c) => c.visible)}
-      />
-      <div
-        ref={container}
-        role="region"
-        aria-label={chartAriaLabel(symbol, timeframe)}
-        aria-describedby={`${regionId}-description`}
-        tabIndex={0}
-        onKeyDown={keyboard.onKeyDown}
-        onBlur={keyboard.onBlur}
-        onDoubleClick={() => controllerRef.current?.resetView()}
-        className="h-[420px] w-full overflow-hidden rounded-tp-md border border-tp-line focus-visible:outline-2 focus-visible:outline-tp-accent"
-      />
-      <p id={`${regionId}-description`} className="sr-only">
-        {fullSummary} {KEYBOARD_INSTRUCTIONS}
-      </p>
-      <div role="status" aria-live="polite" className="sr-only">
-        {keyboard.announcement}
-      </div>
-      <p role="status" className="text-sm text-tp-text-2">
-        {statusText(snapshot, result)}
-        {result?.source
-          ? ` · source ${result.source.providerId} (${result.source.quality.toLowerCase()})`
-          : ''}
-      </p>
-      <ChartEventsList events={chartEvents ?? []} instrumentId={instrumentId} />
-    </div>
+    </>
   )
 }

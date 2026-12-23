@@ -8,13 +8,11 @@ engine) and ``health/router.py`` (which reuses the process-wide one).
 from __future__ import annotations
 
 import asyncio
-from pathlib import Path
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-# apps/api/src/trading_platform/db/migration_status.py -> apps/api/migrations
-_MIGRATIONS_DIR = Path(__file__).resolve().parents[3] / "migrations"
+from trading_platform.core.config import migrations_dir
 
 
 def read_script_head() -> str | None:
@@ -22,7 +20,7 @@ def read_script_head() -> str | None:
 
     from alembic.script import ScriptDirectory
 
-    return ScriptDirectory(str(_MIGRATIONS_DIR)).get_current_head()
+    return ScriptDirectory(str(migrations_dir())).get_current_head()
 
 
 async def check_migration_head(engine: AsyncEngine, *, timeout_seconds: float) -> tuple[bool, str]:

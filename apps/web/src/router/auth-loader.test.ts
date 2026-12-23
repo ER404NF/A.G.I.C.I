@@ -13,7 +13,25 @@ afterEach(() => {
   setActiveRun(null)
 })
 
+// every query key a service writes by hand, read from the source (Vite's raw glob, no node:fs)
+const services = import.meta.glob('../services/*.ts', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>
+
 describe('clearPrivateData', () => {
+  it('covers the data of every service that writes its own query key', () => {
+    const roots = Object.entries(services)
+      .filter(([path]) => !path.includes('.test.'))
+      .flatMap(([, text]) => [...text.matchAll(/(?:queryKey: |KEY = )\['([a-z-]+)'/g)])
+      .map((match) => match[1])
+    expect(roots).toContain('traders')
+    expect(
+      roots.filter((root) => !(PRIVATE_QUERY_ROOTS as readonly string[]).includes(root!)),
+    ).toEqual([])
+  })
+
   it('drops the stored conversations the assistant panel had loaded (M10.125)', () => {
     const client = new QueryClient()
     client.setQueryData(queryKeys.aiConversations, [{ conversation_id: 'c1', title: 'Private' }])

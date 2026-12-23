@@ -90,9 +90,17 @@ export function liveNotice(input: {
   timeframeSeconds: number
   outcome: SubscriptionOutcome | undefined
   status: MarketSocketStatus
+  // false for a source whose data may not be kept (currency pairs)
+  stored?: boolean
 }): LiveNotice | null {
   if (!input.wanted) return { text: 'Live updates are off: this instrument is not active.' }
   if (input.timeframeSeconds !== 60) {
+    if (input.stored === false) {
+      return {
+        text: 'Live updates arrive on the 1m chart. This timeframe shows the prices from when it was opened.',
+        badge: 'Live on 1m',
+      }
+    }
     return {
       text: 'Live updates arrive on the 1m chart. This timeframe shows stored data.',
       badge: 'Stored data · live on 1m',

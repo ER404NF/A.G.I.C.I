@@ -87,7 +87,9 @@ export function timeframeAvailability(
 
 // M5.81: defaults per instrument kind. Backend `instrument_type` values.
 export function defaultSessionMode(instrumentType: string): ChartSessionMode {
-  if (instrumentType === 'CRYPTO_SPOT_PAIR') return 'CONTINUOUS'
+  // forex bars are labelled continuous too (ADR-0102): they exist only while quotes arrive
+  if (instrumentType === 'CRYPTO_SPOT_PAIR' || instrumentType === 'FX_SPOT_PAIR')
+    return 'CONTINUOUS'
   if (instrumentType === 'FX_REFERENCE_PAIR') return 'REFERENCE_DAILY' // dated observations
   if (instrumentType.startsWith('EQUITY') || instrumentType.startsWith('ETF')) return 'REGULAR_ONLY'
   return 'ALL_PROVIDER' // BIST and others: whatever the source provides, no fake extended mode

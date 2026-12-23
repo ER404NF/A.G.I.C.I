@@ -1,4 +1,4 @@
-# Trading Platform — frontend
+# A.G.I.C.I. web interface
 
 React 19 + Vite 8 + TypeScript 5.9 SPA (M1.12). See the root
 [`README.md`](../../README.md) and
@@ -33,23 +33,25 @@ pnpm api:generate   # from the repo root — exports the backend's
 
 ## Structure
 
-- `src/app/` — `App`, routing, providers, the top-level error boundary.
-- `src/api/` — the typed HTTP client (M1.13), the generated OpenAPI
-  schema, and the WebSocket client (M1.14).
-- `src/auth/` — local auth state, TanStack Query hooks, the
-  authenticated-route guard.
-- `src/features/` — page-level components, one directory per feature.
-- `e2e/` — Playwright specs.
+- `src/router/`: routes (the only place with route strings), loaders, layouts.
+- `src/pages/`: one directory per page. `setup/` is the first start and the password reset.
+- `src/features/`: chart, news, events, fundamentals, setup and the dev-only diagnostics.
+- `src/services/`: TanStack Query hooks, one file per part of the API.
+- `src/api/`: the typed HTTP client, the generated schema and the WebSocket clients. `fetch` is
+  allowed only here.
+- `src/styles/`: the design tokens and the themes. The default theme is Paper.
+- `e2e/`: Playwright specs.
 
-## What's real today
+## In the installed desktop app
 
-Everything in the UI talks to the real backend: `POST /api/v1/auth/login`
-(login page), `GET /api/v1/auth/me` (session check / route guard),
-`POST /api/v1/auth/logout` (Sign out on `/app`), and on the dev-only
-`/dev/system` page `GET /api/v1/system/info` plus the self-test job panel
-(`POST /api/v1/jobs/self-test`, polled via `GET /api/v1/jobs/{id}`).
-`src/api/websocket.ts` (`SystemSocket`) is implemented and unit-tested but
-no page mounts it yet.
+The API serves the production build itself, on this computer only. Then:
+
+- `/setup#token=...` creates the sign-in, `/setup#reset=...` sets a new password. The launcher makes
+  the one-time token; the page removes it from the address bar at once.
+- `GET /setup/keys` says `desktop: true`. The setup check then has key forms and "Restart now". In a development checkout it shows the instructions instead.
+- The Content-Security-Policy allows one outside address: GitHub's latest-release API, asked only
+  when the user presses "Check for updates" on the About page.
+- `/dev/*` pages are not in the production build.
 
 ## End-to-end tests
 
@@ -60,11 +62,12 @@ worker running with the development cookie settings, plus an owner:
 
 ```bash
 # in apps/api (PostgreSQL migrated, owner created with create-owner)
-SESSION_COOKIE_NAME=trading_session_dev SESSION_COOKIE_SECURE=false   uv run trading-platform api &
+SESSION_COOKIE_NAME=trading_session_dev SESSION_COOKIE_SECURE=false uv run trading-platform api &
 uv run trading-platform worker &
 
 # in apps/web
 E2E_OWNER_EMAIL=you@example.com E2E_OWNER_PASSWORD=... pnpm test:e2e
 ```
 
-Without `E2E_OWNER_EMAIL`/`E2E_OWNER_PASSWORD` those specs skip.
+Without `E2E_OWNER_EMAIL`/`E2E_OWNER_PASSWORD` those specs skip. Set `E2E_BASE_URL` to run the
+suite against a server that is already running, for example one with its own test database.

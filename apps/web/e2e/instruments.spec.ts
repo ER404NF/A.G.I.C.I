@@ -47,7 +47,7 @@ test('search finds a seeded instrument and opens its identity page', async ({ pa
   await expect(chart).toBeVisible()
   await expect(chart.locator('canvas').first()).toBeVisible()
   await expect(
-    page.getByText('No stored market data exists for this instrument and timeframe yet.'),
+    page.getByText('There is no price data for this instrument and timeframe yet.'),
   ).toBeVisible()
   await page.getByRole('button', { name: '15m' }).click()
   await expect(page.getByRole('button', { name: '15m' })).toHaveAttribute('aria-pressed', 'true')
@@ -218,7 +218,7 @@ test('a backfilled crypto instrument draws real candles with its named source', 
   await page.goto(`/app/instrument/${btc!.instrument_id}`)
   const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
   await expect(status).toBeVisible({ timeout: 15_000 })
-  test.skip(/No stored market data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
+  test.skip(/There is no price data/.test((await status.textContent()) ?? ''), 'no bars backfilled')
   await expect(status).toContainText(/\d+ bars · source coinbase_exchange/)
   const canvas = page.getByRole('region', { name: /^BTC-USD candlestick chart/ }).locator('canvas')
   await expect(canvas.first()).toBeVisible()
@@ -259,7 +259,7 @@ test.describe.serial('charts that change shared state', () => {
     const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
     await expect(status).toBeVisible({ timeout: 15_000 })
     test.skip(
-      /No stored market data/.test((await status.textContent()) ?? ''),
+      /There is no price data/.test((await status.textContent()) ?? ''),
       'no bars backfilled',
     )
 
@@ -416,7 +416,7 @@ test.describe.serial('charts that change shared state', () => {
     const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
     await expect(status).toBeVisible({ timeout: 15_000 })
     test.skip(
-      /No stored market data/.test((await status.textContent()) ?? ''),
+      /There is no price data/.test((await status.textContent()) ?? ''),
       'no bars backfilled',
     )
 
@@ -484,7 +484,7 @@ test.describe.serial('charts that change shared state', () => {
     const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
     await expect(status).toBeVisible({ timeout: 15_000 })
     test.skip(
-      /No stored market data/.test((await status.textContent()) ?? ''),
+      /There is no price data/.test((await status.textContent()) ?? ''),
       'no bars backfilled',
     )
     const list = page.getByRole('list', { name: 'Indicators on the chart' })
@@ -553,7 +553,7 @@ test.describe.serial('charts that change shared state', () => {
     const status = page.getByRole('status').filter({ hasText: /bars|No stored market data/ })
     await expect(status).toBeVisible({ timeout: 15_000 })
     test.skip(
-      /No stored market data/.test((await status.textContent()) ?? ''),
+      /There is no price data/.test((await status.textContent()) ?? ''),
       'no bars backfilled',
     )
     await expect.poll(() => bars.length, { timeout: 10_000 }).toBeGreaterThan(0)

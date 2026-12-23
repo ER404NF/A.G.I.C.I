@@ -36,18 +36,11 @@ from trading_platform.indicators.recursion import (
     rsi_value,
     true_range_of,
 )
+from trading_platform.indicators.versions import CompatibilityProfile
 
 Series = list[float | None]
 
 REBASE_INTERVAL = 4096  # M6.22: rebuild the SMA running sum from the window this often
-
-
-class CompatibilityProfile(StrEnum):
-    PLATFORM_V1 = "PLATFORM_V1"
-    TALIB_0_7_1 = "TALIB_0_7_1"  # differs only where the spec says so (OBV seed)
-    # Named by the spec (M6.3) but NOT implemented: bit parity with TradingView is unverified, so
-    # the registry refuses it instead of quietly computing PLATFORM_V1 under that label.
-    TRADINGVIEW_V6_REFERENCE = "TRADINGVIEW_V6_REFERENCE"
 
 
 class PointState(StrEnum):

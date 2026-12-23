@@ -1,35 +1,51 @@
 version: 2
+
+# One pull request a week per part instead of one per package. Major versions stay separate: they need
+# an ADR (AGENTS.md).
 updates:
-  # apps/api's Python dependencies (pyproject.toml + uv.lock, M1.29).
-  - package-ecosystem: "pip"
+  # "uv", not "pip": it updates uv.lock together with pyproject.toml. With "pip" only pyproject.toml
+  # changed, and every such pull request failed at `uv sync --locked`.
+  - package-ecosystem: "uv"
     directory: "/apps/api"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    groups:
+      python:
+        update-types: ["minor", "patch"]
 
-  # compose.yaml's postgres:18 image (M1.29: "never use latest for
-  # database or runtime images in release definitions" — Dependabot
-  # keeps the pinned major tag current as new patch releases ship).
-  - package-ecosystem: "docker-compose"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-
-  # GitHub Actions workflows (backend.yml/frontend.yml, M1.28.2 — now
-  # built, both using several versioned actions: actions/checkout,
-  # actions/setup-python, astral-sh/setup-uv, pnpm/action-setup,
-  # actions/setup-node).
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-
-  # apps/web's npm/pnpm dependencies (package.json + the shared
-  # workspace pnpm-lock.yaml at repo root, M1.12/M1.29). `directory`
-  # points at the workspace root, matching Dependabot's pnpm-workspace
-  # support (one shared lockfile, not a per-package one).
+  # apps/web and the shared pnpm-lock.yaml at the repository root (M1.12/M1.29).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    groups:
+      web:
+        update-types: ["minor", "patch"]
+    ignore:
+      # pinned exactly: the chart's licence and behaviour were checked for this version (ADR-0068)
+      - dependency-name: "lightweight-charts"
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      rust:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # compose.yaml's postgres image (M1.29: never "latest").
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"

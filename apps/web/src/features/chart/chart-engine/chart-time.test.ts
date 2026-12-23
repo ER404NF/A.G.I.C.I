@@ -5,6 +5,7 @@ import {
   ChartTimeIndex,
   epochNsToChartSeconds,
   exchangeZoneFor,
+  formatAxisTick,
   formatChartTime,
   parseEpochNs,
   resolveDisplayZone,
@@ -108,5 +109,18 @@ describe('ChartTimeIndex', () => {
     const a = bar(0)
     index.add(a)
     expect(() => index.add({ ...a, startNs: a.startNs + 1n })).toThrow(RangeError) // same second
+  })
+})
+
+describe('formatAxisTick', () => {
+  it('names the day for daily bars, whatever the zone makes of their start', () => {
+    expect(formatAxisTick(utc('2026-03-09T00:00:00Z'), 'UTC', true)).toBe('9 Mar')
+    expect(formatAxisTick(utc('2026-03-09T00:00:00Z'), 'Europe/Istanbul', true)).toBe('9 Mar')
+  })
+
+  it('shows the time inside a day and the date where a day begins', () => {
+    expect(formatAxisTick(utc('2026-03-09T14:30:00Z'), 'UTC', false)).toBe('14:30')
+    expect(formatAxisTick(utc('2026-03-09T00:00:00Z'), 'UTC', false)).toBe('9 Mar')
+    expect(formatAxisTick(utc('2026-03-09T00:00:00Z'), 'Europe/Istanbul', false)).toBe('03:00')
   })
 })

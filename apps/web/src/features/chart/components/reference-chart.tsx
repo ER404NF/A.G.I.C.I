@@ -10,6 +10,7 @@ import {
   useState,
   type JSX,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import { useOnThemeChange } from '../../../hooks/use-theme-change'
 import { imageFileName, saveCanvasImage } from '../../../lib/save-canvas-image'
@@ -32,6 +33,8 @@ import {
 export interface ReferenceChartProps {
   symbol: string
   instrumentType: string
+  // said when the series is not stored; null leaves the plain sentence
+  missing?: ReactNode
 }
 
 const KEYS_HELP =
@@ -45,7 +48,11 @@ function Notice({ children }: { children: string }): JSX.Element {
   )
 }
 
-export function ReferenceChart({ symbol, instrumentType }: ReferenceChartProps): JSX.Element {
+export function ReferenceChart({
+  symbol,
+  instrumentType,
+  missing = null,
+}: ReferenceChartProps): JSX.Element {
   const link = referenceLinkFor(instrumentType, symbol)
   const seriesList = useReferenceSeries(link !== null)
   const series = useMemo(
@@ -67,6 +74,7 @@ export function ReferenceChart({ symbol, instrumentType }: ReferenceChartProps):
     return <Notice>The reference data could not be loaded. Nothing was changed.</Notice>
   }
   if (series === null) {
+    if (missing !== null) return <>{missing}</>
     return <Notice>This reference series is not in the data store.</Notice>
   }
   if (observations.isPending) return <Notice>Loading reference data…</Notice>
@@ -191,7 +199,7 @@ function ReferenceLine({ symbol, providerId, points, note }: ReferenceLineProps)
     return <Notice>These reference values cannot be drawn faithfully, so nothing is shown.</Notice>
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div data-plain className="flex flex-col gap-2">
       <ul aria-label="Data source" className="flex flex-wrap items-center gap-1">
         <li
           className="inline-flex items-center rounded-tp-md border border-tp-line-strong bg-tp-surface px-2 py-0.5 text-xs font-semibold text-tp-text"

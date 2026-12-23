@@ -87,7 +87,7 @@ export function FundamentalsPanel({ issuers }: { issuers: PanelIssuer[] }): JSX.
   if (!preferred) {
     return (
       <p className="text-sm text-tp-text-2">
-        No issuer is linked to this instrument, so there are no filings or fundamentals to show.
+        Company filings and figures are not collected in this version.
       </p>
     )
   }

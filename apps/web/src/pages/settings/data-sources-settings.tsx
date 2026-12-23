@@ -16,6 +16,7 @@ import {
   useSourceHealth,
   type SourceHealth,
 } from '../../services/instrument-master.service'
+import { useSetupKeys } from '../../services/setup.service'
 
 const LEGEND_ORDER: CapabilityStatus[] = [
   'available',
@@ -31,6 +32,7 @@ const LEGEND_ORDER: CapabilityStatus[] = [
 export function DataSourcesSettings(): JSX.Element {
   usePageTitle('Data Sources')
   const { data, isPending, isError, refetch } = useCapabilities()
+  const keys = useSetupKeys()
 
   return (
     <section aria-labelledby="data-sources-heading" className="flex flex-col gap-6">
@@ -68,10 +70,11 @@ export function DataSourcesSettings(): JSX.Element {
 
       {data && <SourceList capabilities={data} />}
 
-      {/* Below the list on purpose, and only once the list has settled: a section under a list whose
+      {/* Not in the installed app: it downloads no lists.
+          Below the list on purpose, and only once the list has settled: a section under a list whose
           length is not known yet is pushed down when the list arrives (measured: layout shift 0.101
           at 1440x900, e2e/layout-shift.spec.ts). */}
-      {!isPending && <InstrumentMasterSources />}
+      {!isPending && !keys.isPending && !keys.data?.desktop && <InstrumentMasterSources />}
     </section>
   )
 }
@@ -114,13 +117,15 @@ function InstrumentMasterSources(): JSX.Element {
   const { data, isPending, isError } = useSourceHealth()
   return (
     <div>
-      <h2 className="mb-2 text-base font-semibold text-tp-text">Instrument master sources</h2>
+      <h2 className="mb-2 text-base font-semibold text-tp-text">Instrument list sources</h2>
       {isPending && <Skeleton className="h-14 w-full" />}
       {isError && (
-        <p className="text-sm text-tp-text-2">Instrument source health is unavailable right now.</p>
+        <p className="text-sm text-tp-text-2">
+          The state of the instrument list is not available right now.
+        </p>
       )}
       {data && (
-        <ul className="flex flex-col gap-2" aria-label="Instrument master sources">
+        <ul className="flex flex-col gap-2" aria-label="Instrument list sources">
           {data.map((source) => (
             <SourceHealthRow key={source.source_id} source={source} />
           ))}
@@ -155,25 +160,13 @@ function SourceHealthRow({ source }: { source: SourceHealth }): JSX.Element {
           <dt className="inline text-tp-muted">Records: </dt>
           <dd className="inline">{source.record_count ?? 'unknown'}</dd>
         </div>
-        <div>
-          <dt className="inline text-tp-muted">Parser version: </dt>
-          <dd className="inline">{source.parser_version ?? 'unknown'}</dd>
-        </div>
-        {source.content_sha256 && (
-          <div className="sm:col-span-2">
-            <dt className="inline text-tp-muted">Snapshot hash: </dt>
-            <dd className="tp-wrap inline font-mono">{source.content_sha256.slice(0, 16)}…</dd>
-          </div>
-        )}
       </dl>
       {source.last_error && (
         <p className="mt-1 text-sm text-tp-text-2">Last problem: {source.last_error}</p>
       )}
       {source.rights_note && <p className="mt-1 text-xs text-tp-muted">{source.rights_note}</p>}
       {source.last_verified === 'not verified' && (
-        <p className="text-xs text-tp-muted">
-          Source location and format have not been verified against the live source yet.
-        </p>
+        <p className="text-xs text-tp-muted">This source has not been tried with real data yet.</p>
       )}
     </li>
   )

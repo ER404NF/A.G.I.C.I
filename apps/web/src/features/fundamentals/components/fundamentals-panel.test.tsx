@@ -89,6 +89,7 @@ const FILING = {
   is_inline_xbrl: true,
   amendment_of: null,
   parse_status: null,
+  languages: [],
 }
 
 function queryOf(calls: ApiCall[], path: string): URLSearchParams[] {
@@ -348,6 +349,41 @@ describe('filings', () => {
     },
   })
 
+  it('badges an amendment, the consolidation scope and the languages, in a table that scrolls', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/v1/issuers/iss-1/fundamentals': fundamentals({}),
+      'GET /api/v1/issuers/iss-1/filings': {
+        status: 200,
+        body: {
+          issuer_id: 'iss-1',
+          total: 1,
+          limit: 25,
+          offset: 0,
+          filings: [
+            {
+              ...FILING,
+              source: 'KAP',
+              form_type: 'FR',
+              is_amendment: true,
+              in_v1_scope: false,
+              consolidation_scope: 'UNCONSOLIDATED',
+              languages: ['en', 'tr'],
+            },
+          ],
+        },
+      },
+    })
+    renderPanel()
+    await user.click(await screen.findByRole('tab', { name: 'Filings' }))
+    const row = (await screen.findAllByRole('row'))[1] as HTMLElement
+    expect(within(row).getByText('amendment')).toBeTruthy()
+    expect(within(row).getByText('unconsolidated')).toBeTruthy()
+    expect(within(row).getByText('en / tr')).toBeTruthy()
+    // the wide table scrolls inside its own box instead of widening a phone page (M8 row 133)
+    expect(row.closest('table')?.parentElement?.className).toContain('overflow-x-auto')
+  })
+
   it('lists filings with three different times, filters, and pages', async () => {
     const user = userEvent.setup()
     const calls = mockApi({
@@ -467,7 +503,7 @@ describe('the issuer', () => {
   it('says so when no issuer is linked', () => {
     mockApi({})
     renderPanel([])
-    expect(screen.getByText(/No issuer is linked to this instrument/)).toBeTruthy()
+    expect(screen.getByText(/not collected in this version/)).toBeTruthy()
   })
 
   it('lets you pick between issuers and loads the one chosen', async () => {

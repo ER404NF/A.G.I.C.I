@@ -49,3 +49,31 @@
   --color-focus-ring: #1f5fd6;
   --color-scrim: rgb(14 21 36 / 0.45);
 }
+
+/* Paper: ink black on paper white with bright orange. The default theme. Text and the accent
+   TEXT colour stay dark enough for WCAG AA on paper (styles/contrast.test.ts checks them); the
+   neon highlight colour is only ever a FILL behind ink-black text, never text itself. */
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --color-app-bg: #f7f3ea;
+  --color-panel-bg: #fffdf8;
+  --color-surface: #efe9da;
+  --color-surface-elevated: #ffffff;
+  --color-border: #b9b09b;
+  --color-border-strong: #1a1612;
+  --color-text: #14110f;
+  --color-text-secondary: #3b362e;
+  --color-text-muted: #5b5448;
+  --color-accent: #b83800;
+  --color-accent-hover: #9a2f00;
+  --color-on-accent: #ffffff;
+  --color-positive: #0b6b42;
+  --color-negative: #b42323;
+  --color-warning: #8a5a00;
+  --color-danger: #b42323;
+  --color-focus-ring: #e04e00;
+  --color-scrim: rgb(20 17 15 / 0.5);
+  --color-ink: #14110f;
+  --color-highlight: #ff5f00;
+  --color-highlight-hover: #ff7a29;
+}

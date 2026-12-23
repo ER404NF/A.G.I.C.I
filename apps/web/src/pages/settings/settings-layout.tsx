@@ -10,11 +10,16 @@ const LINK = 'tp-target flex items-center rounded-tp-md px-3 font-semibold hover
 export function SettingsLayout(): JSX.Element {
   return (
     <div className="mx-auto grid max-w-[960px] gap-6 px-4 py-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="Settings" className="flex flex-row gap-1 md:flex-col">
+      <nav
+        aria-label="Settings"
+        className="flex flex-row flex-wrap content-start gap-1 md:flex-col md:flex-nowrap"
+      >
         {[
           { to: ROUTES.settings, label: 'Overview', end: true },
+          { to: ROUTES.settingsSetup, label: 'Setup check', end: false },
           { to: ROUTES.settingsAppearance, label: 'Appearance', end: false },
           { to: ROUTES.settingsDataSources, label: 'Data sources', end: false },
+          { to: ROUTES.settingsAbout, label: 'About', end: false },
         ].map((item) => (
           <NavLink
             key={item.to}

@@ -9,6 +9,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from tests.integration.conftest import Factory
+from trading_platform.instruments.fx_pairs import ensure_fx_pairs
 from trading_platform.instruments.master_service import refresh_from_snapshot
 from trading_platform.instruments.models import (
     Instrument,
@@ -187,3 +188,14 @@ async def test_dry_run_writes_nothing_then_a_real_run_applies(
         factory, SnapshotStore(tmp_path), SEC_SOURCE_ID, snap, now=at + timedelta(hours=1)
     )
     assert real.applied and await _count(factory, Issuer) == 3
+
+
+async def test_a_currency_pair_in_the_database_does_not_stop_the_sec_list(
+    factory: Factory, tmp_path: Path
+) -> None:
+    async with factory() as session, session.begin():
+        assert await ensure_fx_pairs(session, now=T0) > 0  # they have no venue
+    await _seed(factory, tmp_path)
+    result = await _import(factory, tmp_path, SEC_SOURCE_ID, _sec(SEC_ROWS), 1)
+    assert result.applied
+    assert await _count(factory, IssuerInstrumentLink) == 4

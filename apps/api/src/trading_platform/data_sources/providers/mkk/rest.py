@@ -254,6 +254,22 @@ class MkkRestClient:
         body = self._json(f"disclosureDetail/{disclosure_index}", params)
         return parse_one(DisclosureDetail, body, "disclosureDetail")
 
+    def disclosure_detail_raw(
+        self, disclosure_index: str, *, file_type: str = "data"
+    ) -> tuple[bytes, DisclosureDetail]:
+        """The detail together with the exact bytes received, for the immutable raw store."""
+
+        if not _INDEX.match(disclosure_index):
+            raise ValueError("disclosure_index must be 1-15 digits")
+        if not _FILE_TYPE.match(file_type):
+            raise ValueError("file_type must be html or data")
+        response = self._get(f"disclosureDetail/{disclosure_index}", {"fileType": file_type})
+        try:
+            body = response.json()
+        except ValueError as exc:
+            raise MkkApiError("PARSE", "the response is not JSON") from exc
+        return response.content, parse_one(DisclosureDetail, body, "disclosureDetail")
+
     def download_attachment(self, attachment_id: str) -> bytes:
         """An attachment exactly as the gateway sends it (the spec: binary)."""
 

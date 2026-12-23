@@ -15,6 +15,7 @@ import {
   type CreateInput,
   type PersistedDrawing,
 } from '../features/drawings/drawing-mapper'
+import { ownedBy } from '../features/drawings/drawing-visibility'
 
 type PatchBody = components['schemas']['DrawingPatch']
 
@@ -25,17 +26,47 @@ export function isDrawingConflict(error: unknown): boolean {
 // A drawing this client does not know (a newer tool or scope) is skipped, never guessed at.
 export async function listDrawings(
   instrumentId: string,
+  layoutId: string | null,
+  chartSlotId: string | null,
   signal?: AbortSignal,
 ): Promise<PersistedDrawing[]> {
   const { data, error } = await api.GET('/api/v1/drawings', {
-    params: { query: { instrument_id: instrumentId } },
+    params: {
+      query: {
+        instrument_id: instrumentId,
+        ...(layoutId === null ? {} : { layout_id: layoutId }),
+        ...(chartSlotId === null ? {} : { chart_slot_id: chartSlotId }),
+      },
+    },
     ...(signal === undefined ? {} : { signal }),
   })
   if (!data) throw new ApiRequestError(normalizeApiError(error))
   return data.drawings.flatMap((dto) => {
     const mapped = fromDto(dto)
-    return mapped === null ? [] : [mapped]
+    return mapped === null || !belongsToView(mapped, instrumentId, layoutId, chartSlotId)
+      ? []
+      : [mapped]
   })
+}
+
+// The list endpoint already applies this predicate. Repeating it at the trust boundary protects the
+// cache from a stale/misrouted response and is essential for GET-one reactions to cross-tab events.
+function belongsToView(
+  persisted: PersistedDrawing,
+  instrumentId: string,
+  layoutId: string | null,
+  chartSlotId: string | null,
+): boolean {
+  return ownedBy(
+    {
+      scope: persisted.scope,
+      instrumentId: persisted.instrumentId,
+      layoutId: persisted.layoutId,
+      chartId: persisted.chartSlotId,
+      paneRole: persisted.drawing.anchors[0]?.paneRole ?? 'PRICE',
+    },
+    { instrumentId, layoutId, chartId: chartSlotId },
+  )
 }
 
 export async function createDrawing(input: CreateInput): Promise<PersistedDrawing> {
@@ -49,6 +80,7 @@ export async function createDrawing(input: CreateInput): Promise<PersistedDrawin
 // Only the fields a caller names are sent; an omitted field is left alone by the server.
 export interface DrawingChanges {
   anchors?: DrawingAnchor[]
+  geometryOptions?: Record<string, unknown>
   style?: DrawingStyle
   text?: string | null
   locked?: boolean
@@ -59,6 +91,7 @@ export interface DrawingChanges {
 function toPatchBody(expectedVersion: number, changes: DrawingChanges): PatchBody {
   const body: PatchBody = { expected_version: expectedVersion }
   if (changes.anchors !== undefined) body.anchors = changes.anchors.map(anchorToDto)
+  if (changes.geometryOptions !== undefined) body.geometry_options = changes.geometryOptions
   if (changes.style !== undefined) body.style = changes.style
   if (changes.text !== undefined) body.text = changes.text
   if (changes.locked !== undefined) body.locked = changes.locked
@@ -112,6 +145,7 @@ export function withChanges(
 ): PersistedDrawing {
   const drawing = { ...persisted.drawing }
   if (changes.anchors !== undefined) drawing.anchors = changes.anchors
+  const geometryOptions = changes.geometryOptions ?? persisted.geometryOptions
   if (changes.style !== undefined) drawing.style = changes.style
   if (changes.text !== undefined) drawing.text = changes.text
   if (changes.locked !== undefined) drawing.locked = changes.locked
@@ -127,7 +161,7 @@ export function withChanges(
   // the version here means the echo is already recognized as "held" the instant it can possibly
   // arrive, from either order.
   drawing.version += 1
-  return { ...persisted, drawing }
+  return { ...persisted, drawing, geometryOptions }
 }
 
 export const SAVE_FAILED = 'Could not save the drawing. Nothing was changed.'
@@ -153,12 +187,16 @@ export interface DrawingsApi {
   removeLocal(drawingId: string): void // a confirmed remote DELETE: drop it, no server call of our own
 }
 
-export function useDrawings(instrumentId: string): DrawingsApi {
+export function useDrawings(
+  instrumentId: string,
+  layoutId: string | null = null,
+  chartSlotId: string | null = null,
+): DrawingsApi {
   const queryClient = useQueryClient()
-  const key = queryKeys.drawings(instrumentId)
+  const key = queryKeys.drawings(instrumentId, layoutId, chartSlotId)
   const query = useQuery({
     queryKey: key,
-    queryFn: ({ signal }) => listDrawings(instrumentId, signal),
+    queryFn: ({ signal }) => listDrawings(instrumentId, layoutId, chartSlotId, signal),
     staleTime: 30_000,
   })
   const [message, setMessage] = useState<string | null>(null)
@@ -189,7 +227,9 @@ export function useDrawings(instrumentId: string): DrawingsApi {
     async (input: CreateInput) => {
       try {
         const created = await createDrawing(input)
-        write((list) => [...list, created])
+        if (belongsToView(created, instrumentId, layoutId, chartSlotId)) {
+          write((list) => [...list, created])
+        }
         setMessage(null)
         return created
       } catch (error) {
@@ -197,7 +237,7 @@ export function useDrawings(instrumentId: string): DrawingsApi {
         return null
       }
     },
-    [write, fail],
+    [write, fail, instrumentId, layoutId, chartSlotId],
   )
 
   const update = useCallback(
@@ -245,7 +285,7 @@ export function useDrawings(instrumentId: string): DrawingsApi {
     async (drawingId: string) => {
       try {
         const fresh = await getDrawing(drawingId)
-        if (fresh === null) {
+        if (fresh === null || !belongsToView(fresh, instrumentId, layoutId, chartSlotId)) {
           write((list) => list.filter((entry) => entry.drawing.id !== drawingId))
           return
         }
@@ -259,7 +299,7 @@ export function useDrawings(instrumentId: string): DrawingsApi {
         // drawing just stays at whatever it last was until the next event or page load corrects it
       }
     },
-    [write],
+    [write, instrumentId, layoutId, chartSlotId],
   )
 
   const removeLocal = useCallback(

@@ -251,6 +251,7 @@ class TestErrors:
         assert seen == ["/products/ETH-USD/candles"]
 
 
+@pytest.mark.usefixtures("coinbase_on")
 class TestCapabilitiesAndRegistry:
     def test_it_says_what_it_cannot_do(self) -> None:
         assert CAPABILITIES.realtime_channels == frozenset()

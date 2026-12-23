@@ -18,11 +18,13 @@ from trading_platform.db.models.auth_session import AuthSession
 from trading_platform.db.models.job import Job
 from trading_platform.db.models.user import User
 from trading_platform.drawings import models as _drawing_models  # noqa: F401
+from trading_platform.execution import models as _execution_models  # noqa: F401
 from trading_platform.fundamentals import models as _fundamentals_models  # noqa: F401
 from trading_platform.indicators import layout_models as _indicator_layout_models  # noqa: F401
 from trading_platform.instruments import models as _instrument_models  # noqa: F401
 from trading_platform.marketdata import db_models as _marketdata_models  # noqa: F401
 from trading_platform.news import models as _news_models  # noqa: F401
+from trading_platform.traders import models as _trader_models  # noqa: F401
 from trading_platform.watchlists import models as _watchlist_models  # noqa: F401
 
 __all__ = ["AuditEvent", "AuthSession", "Job", "User"]

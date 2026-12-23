@@ -1,0 +1,89 @@
+/* The Paper theme: pages look drawn on paper (hand-wobbled corners, ink outlines, a soft grain,
+   handwriting for titles, an orange marker for what is selected).
+
+   Left alone on purpose: charts, indicators and anything that works a wallet (orders, limits,
+   wallet tabs and buttons). They carry `data-plain`, which switches the paper effects off inside
+   them so a price or a button never looks hand-drawn. Colours come from themes.css. */
+
+:root[data-theme='paper'] {
+  /* corners that look drawn with a pen: each corner a little different */
+  --radius-sm: 8px 3px 7px 3px / 3px 7px 3px 8px;
+  --radius-md: 13px 4px 11px 5px / 5px 11px 4px 13px;
+  --radius-lg: 18px 5px 15px 6px / 6px 15px 5px 18px;
+
+  /* local fonts only (no remote requests): the first handwriting face that exists wins */
+  --font-hand: 'Ink Free', 'Segoe Print', 'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --paper-squiggle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='8' viewBox='0 0 36 8'><path d='M0 4 Q4.5 0 9 4 T18 4 T27 4 T36 4' fill='none' stroke='%23ff5f00' stroke-width='2.4' stroke-linecap='round'/></svg>");
+}
+
+:root[data-theme='paper'] body {
+  background-color: var(--color-app-bg);
+  background-image: var(--paper-grain);
+}
+
+/* the large flat areas let the paper show through */
+:root[data-theme='paper'] main,
+:root[data-theme='paper'] header {
+  background-color: transparent;
+}
+
+/* titles are handwritten, with an orange squiggle under the page title */
+:root[data-theme='paper'] :is(h1, h2, h3, h4, [role='tab']) {
+  font-family: var(--font-hand);
+  font-size-adjust: 0.55; /* handwriting looks small at the same size; this evens it out */
+  letter-spacing: 0.01em;
+}
+:root[data-theme='paper'] h1 {
+  width: fit-content;
+  padding-bottom: 10px;
+  background: var(--paper-squiggle) left bottom / 36px 8px repeat-x;
+}
+
+/* ink outlines with a soft offset, like a box drawn with a felt pen */
+:root[data-theme='paper'] :is(.rounded-tp-md, .rounded-tp-lg).border {
+  box-shadow: 2px 3px 0 rgb(20 17 15 / 0.13);
+}
+:root[data-theme='paper'] :is(.rounded-tp-md, .rounded-tp-lg).border-tp-line-strong {
+  border-width: 1.5px;
+}
+
+/* what is selected is marked with a neon orange highlighter */
+:root[data-theme='paper'] :is([aria-current='page'], [role='tab'][aria-selected='true']) {
+  background-color: transparent;
+  background-image: linear-gradient(transparent 52%, rgb(255 95 0 / 0.55) 52%);
+  color: var(--color-ink);
+}
+
+/* primary buttons: neon orange with ink-black text (the deep orange stays for text and links) */
+:root[data-theme='paper'] .bg-tp-accent {
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-ink);
+}
+:root[data-theme='paper'] .hover\:bg-tp-accent-hover:hover {
+  background-color: var(--color-highlight-hover);
+}
+
+/* inputs look like a line drawn on the page */
+:root[data-theme='paper'] :is(input, select, textarea) {
+  background-color: var(--color-panel-bg);
+}
+
+/* ---- the exceptions: charts, indicators and wallet controls stay clean ---- */
+:root[data-theme='paper'] [data-plain] {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+:root[data-theme='paper'] [data-plain] :is(h1, h2, h3, h4, [role='tab']) {
+  font-family: var(--font-ui);
+  letter-spacing: normal;
+}
+:root[data-theme='paper'] [data-plain] .border,
+:root[data-theme='paper'] [data-plain].border {
+  box-shadow: none;
+}
+:root[data-theme='paper'] [data-plain] :is([role='tab'][aria-selected='true']) {
+  background-image: none;
+}

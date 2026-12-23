@@ -34,9 +34,9 @@ jobs:
         # sandbox has no way to verify against a real Actions run, so
         # pinned explicitly instead. Keep this in sync with root
         # `package.json`'s `packageManager` field.
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          version: 12.4.1
+          version: 12.10.0
 
       - uses: actions/setup-node@v4
         with:

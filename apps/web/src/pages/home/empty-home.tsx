@@ -17,7 +17,7 @@ export function EmptyHome(): JSX.Element {
       <section aria-labelledby="home-search-heading" className="w-full text-center">
         <h1
           id="home-search-heading"
-          className="mb-6 text-2xl font-semibold text-tp-text sm:text-[32px] sm:leading-tight"
+          className="mx-auto mb-6 text-2xl font-semibold text-tp-text sm:text-[32px] sm:leading-tight"
         >
           Search markets
         </h1>

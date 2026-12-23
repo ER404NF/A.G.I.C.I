@@ -45,6 +45,9 @@ from trading_platform.marketdata.providers.contracts import BarFetchRequest, Bar
 from trading_platform.marketdata.providers.errors import ProviderError, ProviderErrorCategory
 from trading_platform.marketdata.ratelimit import RequestPriority
 
+# the repair logic is shown with the adapters of a checkout that has Coinbase switched on
+pytestmark = pytest.mark.usefixtures("coinbase_on")
+
 NOW = datetime(2026, 9, 21, 12, 0, tzinfo=UTC)
 BTC = uuid.UUID(int=2)
 AAPL = INSTRUMENT

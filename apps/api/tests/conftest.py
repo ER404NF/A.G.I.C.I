@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import asyncio
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 
-from trading_platform.core.config import Settings
+from tests.checkout_guard import checkout_settings_stay_untouched  # noqa: F401
+from trading_platform.core.config import Settings, get_settings
 
 if sys.platform == "win32":
     # psycopg's async mode cannot run on Windows's default ProactorEventLoop
@@ -69,13 +70,30 @@ def settings_factory(tmp_path: Path) -> Callable[..., Settings]:
 
 
 @pytest.fixture
+def coinbase_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Coinbase as a checkout run from source may use it. It is off by default and can never be on
+    in the installed app (tests/unit/data_sources/test_coinbase_off.py)."""
+
+    monkeypatch.setenv("MARKET_DATA_COINBASE_ENABLED", "true")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture
 def no_alpaca_keys(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Alpaca's two key variables are absent, whatever this machine's environment or ``.env``
     holds: the settings read an empty file instead of the repository's. A test that depends on
     whether the Alpaca adapter can be built must not depend on whose keys are on the host."""
 
+    try:  # the repository's file may say where the database password is: keep that one fact
+        password_file = str(get_settings().database.password_file.resolve())
+    except ValueError:  # no usable settings here: nothing to keep
+        pass
+    else:
+        monkeypatch.setenv("POSTGRES_PASSWORD_FILE", password_file)
     empty = tmp_path / "no-alpaca-keys.env"
     empty.write_text("", encoding="utf-8")
     monkeypatch.setitem(Settings.model_config, "env_file", str(empty))
-    for name in ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY"):
+    for name in ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "TIINGO_API_KEY"):
         monkeypatch.delenv(name, raising=False)

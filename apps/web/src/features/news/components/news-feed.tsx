@@ -12,6 +12,7 @@ import {
   type NewsFilters,
 } from '../../../services/news.service'
 import { NewsCard } from './news-card'
+import { NewsEmpty } from './news-empty'
 import { NewsFilterPanel } from './news-filters'
 
 const SEARCH_DELAY_MS = 300
@@ -149,17 +150,12 @@ export function NewsFeed(): JSX.Element {
           }
         />
       )}
-      {feed.isSuccess && items.length === 0 && (
+      {feed.isSuccess && items.length === 0 && !hasFilters(filters) && <NewsEmpty />}
+      {feed.isSuccess && items.length === 0 && hasFilters(filters) && (
         <EmptyState
           icon={<Newspaper aria-hidden="true" className="h-10 w-10" />}
-          title={
-            hasFilters(filters) ? 'Nothing matches these filters' : 'No news has been collected yet'
-          }
-          description={
-            hasFilters(filters)
-              ? 'Try fewer filters or a different search.'
-              : 'Headlines appear here once the collector has read a feed. Run “trading-platform news sources sync”, then “trading-platform news poll”.'
-          }
+          title="Nothing matches these filters"
+          description="Try fewer filters or a different search."
         />
       )}
       {items.length > 0 && (

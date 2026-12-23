@@ -70,7 +70,7 @@ export function EventsFeed(): JSX.Element {
           description={
             eventType
               ? 'Try another type, or clear the filter.'
-              : 'Events appear once filings have been turned into events with “trading-platform news filings”, or headlines typed with “trading-platform news classify”.'
+              : 'This version does not collect events by itself, so this page stays empty until events are added to its database.'
           }
         />
       )}

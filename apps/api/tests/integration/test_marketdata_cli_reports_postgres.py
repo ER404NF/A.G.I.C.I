@@ -383,6 +383,7 @@ async def test_reference_refresh_with_one_source_calls_only_that_one(
     assert calls == ["ecb"] and len(reports) == 1
 
 
+@pytest.mark.usefixtures("coinbase_on")
 async def test_stream_test_against_coinbase_reports_events_gaps_and_connection_state(
     factory: Factory, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

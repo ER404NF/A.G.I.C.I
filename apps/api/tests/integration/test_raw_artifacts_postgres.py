@@ -611,6 +611,7 @@ class TestTheHandlersKeepRawAnswers:
         assert len(list((tmp_path / "raw" / "market_data").rglob("*.json.gz"))) == 1
         assert len(await manifest(factory)) == 1
 
+    @pytest.mark.usefixtures("coinbase_on")
     async def test_the_gap_repair_job_keeps_what_it_fetched_too(
         self,
         factory: Factory,

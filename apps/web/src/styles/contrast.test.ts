@@ -29,6 +29,7 @@ function parseTheme(selectorPattern: RegExp): Record<string, string> {
 const themes: Record<string, Record<string, string>> = {
   dark: parseTheme(/:root,\s*:root\[data-theme='dark'\]\s*\{([^}]*)\}/),
   light: parseTheme(/:root\[data-theme='light'\]\s*\{([^}]*)\}/),
+  paper: parseTheme(/:root\[data-theme='paper'\]\s*\{([^}]*)\}/),
 }
 
 function channel(value: number): number {

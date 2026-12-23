@@ -43,7 +43,7 @@ START, END = 1_700_000_000 * NS_PER_SECOND, 1_900_000_000 * NS_PER_SECOND
 
 
 def service(session: Any, root: Path) -> MarketDataQueryService:
-    policy = SourcePolicy()
+    policy = SourcePolicy(enabled_overrides={"coinbase_exchange": True})
     resolver = MarketDataResolver(policy, ResolverConfig(alpaca_configured=False))
     return MarketDataQueryService(
         session,

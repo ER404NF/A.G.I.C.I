@@ -163,10 +163,10 @@ test('login returns to the originally requested protected route (M2.9)', async (
   await expect(page).toHaveTitle(/^News — /)
 })
 
-test('an unsafe returnTo is ignored: login lands on /app', async ({ page }) => {
+test('an unsafe returnTo is ignored: login lands on /app', async ({ page, baseURL }) => {
   await page.goto('/login?returnTo=https%3A%2F%2Fevil.example')
   await page.getByLabel('Username').fill(email!)
   await page.getByLabel('Password', { exact: true }).fill(password!)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/127\.0\.0\.1:5173\/app$/)
+  await expect(page).toHaveURL(new URL('/app', baseURL).href)
 })

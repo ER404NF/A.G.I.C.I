@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started with A.G.I.C.I.</title>
+  <meta name="description" content="How to download, check and install A.G.I.C.I. on Windows, create your sign-in, open a first chart and make a virtual wallet.">
+  <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://er404nf.github.io/A.G.I.C.I/getting-started.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A.G.I.C.I.">
+  <meta property="og:title" content="Getting started with A.G.I.C.I.">
+  <meta property="og:description" content="How to download, check and install A.G.I.C.I. on Windows, create your sign-in, open a first chart and make a virtual wallet.">
+  <meta property="og:url" content="https://er404nf.github.io/A.G.I.C.I/getting-started.html">
+  <meta property="og:image" content="https://er404nf.github.io/A.G.I.C.I/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A.G.I.C.I. Charts and virtual wallets on your own computer. Free and open source. Beta for Windows 10 and 11.">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="top">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./">A.G.I.C.I.</a>
+      <ul>
+        <li><a href="./"><span>Home</span></a></li>
+        <li><a href="getting-started.html" aria-current="page"><span>Getting started</span></a></li>
+        <li><a href="faq.html"><span>FAQ</span></a></li>
+        <li><a href="privacy.html"><span>Privacy</span></a></li>
+        <li><a href="disclaimer.html"><span>Disclaimer</span></a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I"><span>Source code</span></a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <div class="page read">
+    <h1>Getting started</h1>
+    <p class="lead">From download to your first start. You need Windows 10 (version 1809 or newer) or Windows 11, 64-bit, and an internet connection.</p>
+
+    <h2 id="download">1. Download</h2>
+    <p>Open the <a href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">latest release on GitHub</a>. Under &ldquo;Assets&rdquo;, click <code>AGICI-Setup-0.1.0.exe</code> (the number changes with each version). Download <code>SHA256SUMS.txt</code> too. Only download the app from there.</p>
+
+    <h2 id="warning">2. The &ldquo;unknown publisher&rdquo; warning</h2>
+    <p>Windows shows this warning for programs without a paid or sponsored digital signature, and for new programs few people have downloaded. A.G.I.C.I. is not signed yet, so you will probably see it. The warning does not say the file is harmful. It also does not say it is safe. So check the file first.</p>
+
+    <h3 id="verify">Check the file</h3>
+    <ol>
+      <li>Open the folder with the download. Right-click an empty spot and choose &ldquo;Open in Terminal&rdquo;. On Windows 10, hold <kbd>Shift</kbd>, right-click, and choose &ldquo;Open PowerShell window here&rdquo;.</li>
+      <li>Type this and press Enter:
+        <pre tabindex="0" aria-label="Command"><code>Get-FileHash .\AGICI-Setup-0.1.0.exe</code></pre></li>
+      <li>Open <code>SHA256SUMS.txt</code> and compare the long code. It must be the same. Capital and small letters do not matter.</li>
+    </ol>
+    <p>If the codes differ, delete the file and download it again. If they still differ, do not run it, and <a href="https://github.com/ER404NF/A.G.I.C.I/issues">tell us</a>. A matching code means you have the same file that is on our GitHub page.</p>
+
+    <h3>Run it</h3>
+    <p>Double-click the installer. If a blue &ldquo;Windows protected your PC&rdquo; window appears, click &ldquo;More info&rdquo;, then &ldquo;Run anyway&rdquo;.</p>
+    <p>Some Windows 11 computers have <a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> switched on. It blocks unsigned programs, and Microsoft gives no way to allow a single one. We do not advise turning it off just for this app. Please wait for a signed version.</p>
+
+    <h2 id="first-run">3. First run</h2>
+    <ol>
+      <li>Open &ldquo;A.G.I.C.I.&rdquo; from the Start menu.</li>
+      <li>Wait about a minute the first time. The app sets up its database and opens its own window.</li>
+      <li>Create your sign-in with an email address and a password of at least 8 characters. It exists only on your computer, and no email is sent. If you forget the password, open &ldquo;Reset A.G.I.C.I. password&rdquo; in the Start menu.</li>
+      <li>Add your own free Tiingo token for currency charts (<a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/docs/guide/keys.md#currency-pairs-tiingo">how to get one</a>), press Save, then &ldquo;Restart now&rdquo;. Or press &ldquo;Skip for now&rdquo; and do it later in Setup.</li>
+      <li>Press &ldquo;Open EUR/USD&rdquo; to see your first chart.</li>
+    </ol>
+    <p>To stop the app, close its window.</p>
+
+    <figure>
+      <img src="assets/screenshots/first-run.png" width="1440" height="900" loading="lazy" alt="The first-run page where you create your sign-in.">
+      <figcaption>The first screen. Your sign-in stays on your computer.</figcaption>
+    </figure>
+    <h2 id="wallet">4. Look around</h2>
+    <p>Stocks, crypto and practice orders are not in this version. You can do this:</p>
+    <ol>
+      <li>Search for one of the 10 currency pairs, for example GBP/USD. Add an indicator or draw a line on its chart.</li>
+      <li>Open &ldquo;News&rdquo;. Headlines arrive while the app is open.</li>
+      <li>Save a pair to a watchlist.</li>
+      <li>Open &ldquo;Wallets&rdquo;, create one with any starting amount, and set its risk limits.</li>
+      <li>Open &ldquo;Setup&rdquo; to see which local AI model fits your computer.</li>
+    </ol>
+
+    <h2 id="more">More</h2>
+    <p>The full <a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/docs/guide/README.md">user guide</a> covers optional keys, local AI, backup, updating and removing the app.</p>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>A.G.I.C.I. is free software under the Apache License 2.0, made by ER404NF and violettflynn. Virtual money only. Not financial advice.</p>
+      <ul>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/releases/latest">Download</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/docs/guide/README.md">User guide</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/issues">Report a problem</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/SECURITY.md">Report a security hole</a></li>
+        <li><a href="https://github.com/ER404NF/A.G.I.C.I/blob/main/LICENSE">Licence</a></li>
+      </ul>
+      <p>This website sets no cookies and has no trackers. It is hosted by GitHub, which can see visits like any web host.</p>
+    </div>
+  </footer>
+</body>
+</html>

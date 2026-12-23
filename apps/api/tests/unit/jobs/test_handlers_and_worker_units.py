@@ -29,6 +29,7 @@ def test_registry_is_a_static_mapping_with_the_retry_safe_self_test() -> None:
         "system.self_test",
         "market_data.backfill",
         "market_data.gap_repair",
+        "instruments.refresh",  # ADR-0103
     }
     assert HANDLERS[SELF_TEST_JOB_TYPE].retry_safe is True
 

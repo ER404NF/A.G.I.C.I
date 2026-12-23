@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from trading_platform.core.clock import FrozenClock, SystemClock
@@ -405,6 +406,43 @@ async def test_the_lease_is_renewed_while_a_long_handler_runs(factory: Factory) 
     await task
 
     assert first is not None and later is not None and later > first
+    assert (await _row(factory, job_id)).status == "succeeded"
+
+
+async def test_a_dropped_connection_while_renewing_does_not_end_renewal(factory: Factory) -> None:
+    """One failed renewal must not leave the rest of a long job without a lease."""
+
+    async def slow(context: JobContext) -> dict[str, Any]:
+        await asyncio.sleep(0.8)
+        return {}
+
+    calls = 0
+
+    def flaky() -> AsyncSession:
+        nonlocal calls
+        calls += 1
+        if calls == 2:  # 1 is the claim, 2 is the first renewal
+            raise SQLAlchemyError("connection dropped")
+        return factory()
+
+    clock = SystemClock()
+    job_id = await _enqueue(factory, clock, "t.job")
+    worker = Worker(
+        session_factory=flaky,
+        clock=clock,
+        handlers={"t.job": HandlerSpec(slow, True)},
+        config=WorkerConfig(lease_seconds=0.3),  # a renewal every 0.1s
+        worker_id="test-worker",
+    )
+
+    task = asyncio.create_task(worker.run_once())
+    await asyncio.sleep(0.15)  # the first renewal has failed by now
+    first = (await _row(factory, job_id)).lease_expires_at
+    await asyncio.sleep(0.45)
+    later = (await _row(factory, job_id)).lease_expires_at
+    await task
+
+    assert first is not None and later is not None and later > first  # renewal carried on
     assert (await _row(factory, job_id)).status == "succeeded"
 
 

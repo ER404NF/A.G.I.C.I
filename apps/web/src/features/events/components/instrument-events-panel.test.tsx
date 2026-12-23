@@ -192,11 +192,11 @@ describe('the events panel', () => {
     expect(screen.queryByRole('button', { name: 'Show older events' })).toBeNull()
   })
 
-  it('says why an empty list is empty and what to run', async () => {
+  it('says why an empty list is empty, without a command to run', async () => {
     mockApi({ [PATH]: page([]) })
     renderPanel()
     expect(await screen.findByText('No events recorded for this instrument')).toBeTruthy()
-    expect(screen.getByText(/trading-platform news filings/)).toBeTruthy()
+    expect(screen.getByText(/does not collect events or filings by itself/)).toBeTruthy()
   })
 
   it('reports a failure and retries', async () => {

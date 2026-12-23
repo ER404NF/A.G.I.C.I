@@ -28,6 +28,7 @@ import { barToLwcCandle, barToLwcVolume } from '../adapters/bar-to-lwc'
 import type { CanonicalChartBar, ChartPriceScaleMode } from './chart.types'
 import { placeEventMarkers, type MarkerEvent } from './chart-event-markers'
 import type { IndicatorPlot } from './chart-indicators'
+import { createPriceFormatter } from './chart-price-format'
 import type { ChartControllerPort, RangeReport, VisibleRange } from './chart-session'
 import { DrawingsPrimitive, type DrawingHit, type DrawingItem } from './lwc-drawings-primitive'
 import { createTextMeasurer } from '../../drawings/drawing-canvas'
@@ -43,7 +44,7 @@ import type {
 import { withAlpha } from '../../../lib/color'
 import { decimalToChartNumber } from '../../../lib/decimal'
 import { timed } from './chart-perf'
-import { epochNsToChartSeconds, formatChartTime } from './chart-time'
+import { epochNsToChartSeconds, formatAxisTick, formatChartTime } from './chart-time'
 import type { LwcLinePoint } from './chart-mode'
 
 export interface ChartColors {
@@ -98,6 +99,7 @@ const ZOOM_STEP_OUT = 1.25
 const MIN_VISIBLE_BARS = 5
 const RIGHT_OFFSET_DESKTOP_PX = 64
 const TOUCH_EVENTS = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const
+const DRAWING_VIEW_TOUCH_EVENTS = ['touchmove', 'touchend'] as const
 const RIGHT_OFFSET_MOBILE_PX = 32
 const SCALE_MODES: Record<ChartPriceScaleMode, PriceScaleMode> = {
   PRICE: PriceScaleMode.Normal,
@@ -106,17 +108,32 @@ const SCALE_MODES: Record<ChartPriceScaleMode, PriceScaleMode> = {
   INDEXED: PriceScaleMode.IndexedTo100,
 }
 
+// A daily bar can start 23 hours after the one before it (a clock change).
+const DAILY_GAP_SECONDS = 23 * 3600
+
+// The library's own default: the price axis shows cents until the data has more digits.
+const AXIS_MIN_PRECISION = 2
+const PRECISION_SAMPLE_BARS = 100
+
 export class LwcChartController implements ChartControllerPort {
   private readonly chart: IChartApi
   private readonly container: HTMLElement
   private frame: { count: number; compact: boolean } | null = null
   private readonly dataListeners = new Set<() => void>()
+  private readonly drawingViewListeners = new Set<() => void>()
   private readonly sizeHandler = (): void => {
     if (this.frame !== null && !this.disposed) this.applyFrame(this.frame.count, this.frame.compact)
+    this.announceDrawingView()
   }
   // the first touch of the chart (pointer, wheel, finger, key) makes the view the person's own
   private readonly releaseFrame = (): void => {
     this.frame = null
+  }
+  // Lightweight Charts repaints continuously during a native pinch, but its logical-range callback
+  // is not guaranteed for every intermediate frame. DOM overlays projected from the chart still
+  // need the same invalidation cadence; touchend guarantees one final projection after the gesture.
+  private readonly touchDrawingViewHandler = (): void => {
+    this.announceDrawingView()
   }
   private readonly candles: ISeriesApi<'Candlestick'>
   private readonly volume: ISeriesApi<'Histogram'>
@@ -124,6 +141,7 @@ export class LwcChartController implements ChartControllerPort {
   private colors: ChartColors
   private volumeVisible = true
   private bars: CanonicalChartBar[] = []
+  private pricePrecision = AXIS_MIN_PRECISION
   private indicatorSeries = new Map<string, ISeriesApi<'Line' | 'Histogram'>>()
   private indicatorPlots: readonly IndicatorPlot[] = []
   private readonly drawings: DrawingsPrimitive
@@ -131,7 +149,10 @@ export class LwcChartController implements ChartControllerPort {
   private markerLayer: ISeriesMarkersPluginApi<Time> | null = null
   private disposed = false
   // kept so dispose can unsubscribe the very same function (M5.239 item 23)
-  private readonly rangeHandler = (range: LogicalRange | null): void => this.report(range)
+  private readonly rangeHandler = (range: LogicalRange | null): void => {
+    this.report(range)
+    this.announceDrawingView()
+  }
 
   constructor(container: HTMLElement, colors: ChartColors, onRange: (report: RangeReport) => void) {
     this.onRange = onRange
@@ -199,12 +220,30 @@ export class LwcChartController implements ChartControllerPort {
     this.chart.timeScale().subscribeSizeChange(this.sizeHandler)
     for (const type of TOUCH_EVENTS)
       container.addEventListener(type, this.releaseFrame, { passive: true })
+    for (const type of DRAWING_VIEW_TOUCH_EVENTS)
+      container.addEventListener(type, this.touchDrawingViewHandler, { passive: true })
   }
 
   setData(bars: readonly CanonicalChartBar[]): void {
     if (this.disposed) return
     this.bars = [...bars]
+    this.fitPricePrecision(bars.slice(-PRECISION_SAMPLE_BARS), AXIS_MIN_PRECISION)
     this.render()
+  }
+
+  // M5.96: never a fixed two decimals. The axis shows the digits the prices have (a currency pair
+  // has five), read from the newest bars; a live bar can only add digits.
+  private fitPricePrecision(bars: readonly CanonicalChartBar[], least: number): void {
+    const sampled = createPriceFormatter(
+      { instrumentType: '' },
+      bars.flatMap((bar) => [bar.open, bar.high, bar.low, bar.close]),
+    )
+    const precision = Math.max(least, sampled.precision)
+    if (precision === this.pricePrecision) return
+    this.pricePrecision = precision
+    this.candles.applyOptions({
+      priceFormat: { type: 'price', precision, minMove: 10 ** -precision },
+    })
   }
 
   private render(): void {
@@ -220,6 +259,7 @@ export class LwcChartController implements ChartControllerPort {
     this.syncDrawingAxis()
     this.renderEventMarkers()
     this.announceData()
+    this.announceDrawingView()
   }
 
   // The chart's bars changed (a load, a prepend, a live bar): the OHLCV legend reads the newest again.
@@ -237,6 +277,7 @@ export class LwcChartController implements ChartControllerPort {
   setScaleMode(mode: ChartPriceScaleMode): void {
     if (this.disposed) return
     this.chart.priceScale('right').applyOptions({ mode: SCALE_MODES[mode] })
+    this.announceDrawingView()
   }
 
   // The library's double-click reset: price autoscale on, time scale back to its default spacing.
@@ -245,6 +286,7 @@ export class LwcChartController implements ChartControllerPort {
     this.frame = null
     this.chart.priceScale('right').applyOptions({ autoScale: true })
     this.chart.timeScale().resetTimeScale()
+    this.announceDrawingView()
   }
 
   // M5 DoD UX volume (05-B2): the volume strip can be hidden; the price range then uses the space.
@@ -255,6 +297,7 @@ export class LwcChartController implements ChartControllerPort {
     this.chart.priceScale('right').applyOptions({
       scaleMargins: { top: 0.08, bottom: visible ? VOLUME_HEIGHT_FRACTION + 0.03 : 0.05 },
     })
+    this.announceDrawingView()
   }
 
   isVolumeVisible(): boolean {
@@ -303,9 +346,21 @@ export class LwcChartController implements ChartControllerPort {
       },
       timeScale: {
         tickMarkFormatter: (time: Time) =>
-          typeof time === 'number' ? formatChartTime(time, zone, 'time') : String(time),
+          typeof time === 'number' ? formatAxisTick(time, zone, this.hasDailyBars()) : String(time),
       },
     })
+  }
+
+  // Bars a day or more apart: the axis then names days, never a time of day.
+  private hasDailyBars(): boolean {
+    const last = this.bars.at(-1)
+    const previous = this.bars.at(-2)
+    if (last === undefined || previous === undefined) return false
+    const gap = epochNsToChartSeconds(last.startNs) - epochNsToChartSeconds(previous.startNs)
+    const first = this.bars[0]!
+    const second = this.bars[1]!
+    const firstGap = epochNsToChartSeconds(second.startNs) - epochNsToChartSeconds(first.startNs)
+    return Math.min(gap, firstGap) >= DAILY_GAP_SECONDS
   }
 
   // M5.39-M5.40 (05-B15): after the first load the latest `count` bars fill the pane, with the
@@ -388,9 +443,10 @@ export class LwcChartController implements ChartControllerPort {
     this.chart.setCrosshairPosition(decimalToChartNumber(bar.close), toTime(bar), this.candles)
   }
 
-  // M5.206: the chart as it is drawn now, as a canvas (null once the chart is gone).
+  // M5.206/M7.131 step 36: include the top layer so project-owned drawing primitives are part of the
+  // exported image. The crosshair remains transient UI and is deliberately excluded.
   takeScreenshot(): HTMLCanvasElement | null {
-    return this.disposed ? null : this.chart.takeScreenshot()
+    return this.disposed ? null : this.chart.takeScreenshot(true, false)
   }
 
   // prefers-reduced-motion: no inertia after a touch drag (the library animates nothing else).
@@ -453,6 +509,7 @@ export class LwcChartController implements ChartControllerPort {
     const last = this.bars[this.bars.length - 1]
     if (last !== undefined && last.startNs === bar.startNs) this.bars[this.bars.length - 1] = bar
     else this.bars.push(bar)
+    this.fitPricePrecision([bar], this.pricePrecision)
     timed('update', () => {
       this.candles.update({ ...barToLwcCandle(bar), time: toTime(bar) })
       this.volume.update(this.volumePoint(bar))
@@ -460,6 +517,7 @@ export class LwcChartController implements ChartControllerPort {
       this.renderEventMarkers()
     })
     this.announceData()
+    this.announceDrawingView()
   }
 
   restoreViewport(range: VisibleRange): void {
@@ -509,6 +567,7 @@ export class LwcChartController implements ChartControllerPort {
     const panes = this.chart.panes()
     panes[0]?.setStretchFactor(3)
     for (const pane of panes.slice(1)) pane.setStretchFactor(1)
+    this.announceDrawingView()
   }
 
   // M6.172 `style.color`: an explicit override wins; otherwise indicators are told apart by their
@@ -590,15 +649,24 @@ export class LwcChartController implements ChartControllerPort {
 
   // -- drawing tools (M7): the app owns the drawings; the chart only paints and answers the pointer ----
   setDrawings(items: readonly DrawingItem[]): void {
-    if (!this.disposed) this.drawings.setItems(items)
+    if (!this.disposed) {
+      this.drawings.setItems(items)
+      this.announceDrawingView()
+    }
   }
 
   setDraftDrawing(draft: DrawingItem | null): void {
-    if (!this.disposed) this.drawings.setDraft(draft)
+    if (!this.disposed) {
+      this.drawings.setDraft(draft)
+      this.announceDrawingView()
+    }
   }
 
   setSelectedDrawing(id: string | null): void {
-    if (!this.disposed) this.drawings.setSelected(id)
+    if (!this.disposed) {
+      this.drawings.setSelected(id)
+      this.announceDrawingView()
+    }
   }
 
   hitTestDrawing(point: Point, pointer: PointerKind = 'mouse'): DrawingHit | null {
@@ -624,6 +692,17 @@ export class LwcChartController implements ChartControllerPort {
 
   paneRect(): Rect {
     return this.drawings.paneRect()
+  }
+
+  subscribeDrawingView(listener: () => void): () => void {
+    if (this.disposed) return () => undefined
+    this.drawingViewListeners.add(listener)
+    return () => this.drawingViewListeners.delete(listener)
+  }
+
+  private announceDrawingView(): void {
+    if (this.disposed) return
+    for (const listener of [...this.drawingViewListeners]) listener()
   }
 
   // The chart's own event surface, for the pointer layer. The chart canvas is where clicks land.
@@ -673,7 +752,10 @@ export class LwcChartController implements ChartControllerPort {
     this.disposed = true
     this.chart.timeScale().unsubscribeVisibleLogicalRangeChange(this.rangeHandler)
     this.chart.timeScale().unsubscribeSizeChange(this.sizeHandler)
+    this.drawingViewListeners.clear()
     for (const type of TOUCH_EVENTS) this.container.removeEventListener(type, this.releaseFrame)
+    for (const type of DRAWING_VIEW_TOUCH_EVENTS)
+      this.container.removeEventListener(type, this.touchDrawingViewHandler)
     this.chart.remove()
   }
 
@@ -801,7 +883,7 @@ export class LwcLineController {
   }
 
   takeScreenshot(): HTMLCanvasElement | null {
-    return this.disposed ? null : this.chart.takeScreenshot()
+    return this.disposed ? null : this.chart.takeScreenshot(true, false)
   }
 
   // The chart's one crosshair as the observation date under it (null when the pointer is off the

@@ -1,9 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createBrowserRouter, redirect, type RouteObject } from 'react-router'
-import { SystemDiagnosticsPage } from '../features/dev-diagnostics/SystemDiagnosticsPage'
 import { HomePage } from '../pages/home/home-page'
 import { LoginPage } from '../pages/login/login-page'
-import { publicOnlyLoader, protectedLoader, rootLoader } from './auth-loader'
+import { firstRunLoader, publicOnlyLoader, protectedLoader, rootLoader } from './auth-loader'
 import { ProtectedLayout } from './protected-layout'
 import { PublicOnlyLayout } from './public-only-layout'
 import { RouteErrorBoundary } from './route-error-boundary'
@@ -25,6 +24,20 @@ export function appRoutes(queryClient: QueryClient): RouteObject[] {
       element: <PublicOnlyLayout />,
       errorElement: <RouteErrorBoundary />,
       children: [{ index: true, element: <LoginPage /> }],
+    },
+    {
+      path: ROUTES.setup,
+      element: <PublicOnlyLayout />,
+      errorElement: <RouteErrorBoundary />,
+      children: [
+        {
+          index: true,
+          loader: firstRunLoader(queryClient),
+          lazy: async () => ({
+            Component: (await import('../pages/setup/first-run-page')).FirstRunPage,
+          }),
+        },
+      ],
     },
     {
       path: ROUTES.app,
@@ -61,13 +74,44 @@ export function appRoutes(queryClient: QueryClient): RouteObject[] {
               }),
             },
             {
+              path: APP_CHILD.settingsSetup,
+              lazy: async () => ({
+                Component: (await import('../pages/settings/setup-check')).SetupCheck,
+              }),
+            },
+            {
               path: APP_CHILD.settingsDataSources,
               lazy: async () => ({
                 Component: (await import('../pages/settings/data-sources-settings'))
                   .DataSourcesSettings,
               }),
             },
+            {
+              path: APP_CHILD.settingsAbout,
+              lazy: async () => ({
+                Component: (await import('../pages/settings/about-page')).AboutPage,
+              }),
+            },
           ],
+        },
+        {
+          path: APP_CHILD.demo,
+          lazy: async () => {
+            const { DemoPage } = await import('../pages/demo/demo-page')
+            return { Component: () => <DemoPage /> }
+          },
+        },
+        {
+          path: APP_CHILD.traders,
+          lazy: async () => ({
+            Component: (await import('../pages/traders/traders-page')).TradersPage,
+          }),
+        },
+        {
+          path: APP_CHILD.agent,
+          lazy: async () => ({
+            Component: (await import('../pages/agent/agent-page')).AgentPage,
+          }),
         },
         {
           path: APP_CHILD.watchlists,
@@ -92,7 +136,15 @@ export function appRoutes(queryClient: QueryClient): RouteObject[] {
             loader: protectedLoader(queryClient),
             element: <ProtectedLayout />,
             errorElement: <RouteErrorBoundary />,
-            children: [{ path: 'system', element: <SystemDiagnosticsPage /> }],
+            children: [
+              {
+                path: 'system',
+                lazy: async () => ({
+                  Component: (await import('../features/dev-diagnostics/SystemDiagnosticsPage'))
+                    .SystemDiagnosticsPage,
+                }),
+              },
+            ],
           },
         ]
       : []),

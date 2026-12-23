@@ -24,6 +24,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from trading_platform.api.dependencies import get_clock, get_db
@@ -36,6 +37,7 @@ from trading_platform.fundamentals.diff import DiffMode, FactView, compare
 from trading_platform.fundamentals.domain.filings import V1_FORMS, is_amendment_form
 from trading_platform.fundamentals.models import (
     CompanyEventRow,
+    FilingDocumentRow,
     NormalizedFinancialFactRow,
     RegulatoryFiling,
 )
@@ -90,6 +92,7 @@ class FilingOut(BaseModel):
     is_inline_xbrl: bool | None
     amendment_of: uuid.UUID | None
     parse_status: str | None
+    languages: list[str]  # of the stored documents (M8.44); empty when the source states none
 
 
 class FilingListResponse(BaseModel):
@@ -319,7 +322,7 @@ class FilingFactsResponse(BaseModel):
 
 
 # -- mapping helpers ------------------------------------------------------------------------------
-def _filing(row: RegulatoryFiling) -> FilingOut:
+def _filing(row: RegulatoryFiling, languages: list[str] | None = None) -> FilingOut:
     return FilingOut(
         filing_id=row.filing_id,
         issuer_id=row.issuer_id,
@@ -344,7 +347,23 @@ def _filing(row: RegulatoryFiling) -> FilingOut:
         is_inline_xbrl=row.is_inline_xbrl,
         amendment_of=row.amendment_of,
         parse_status=row.parse_status,
+        languages=languages or [],
     )
+
+
+async def _languages(
+    session: AsyncSession, filing_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[str]]:
+    rows = await session.execute(
+        select(FilingDocumentRow.filing_id, FilingDocumentRow.language)
+        .where(FilingDocumentRow.filing_id.in_(filing_ids), FilingDocumentRow.language.is_not(None))
+        .distinct()
+        .order_by(FilingDocumentRow.filing_id, FilingDocumentRow.language)
+    )
+    found: dict[uuid.UUID, list[str]] = {}
+    for filing_id, language in rows.all():
+        found.setdefault(filing_id, []).append(str(language))
+    return found
 
 
 def _point_out(
@@ -508,12 +527,13 @@ async def issuer_filings(
         limit=limit,
         offset=offset,
     )
+    languages = await _languages(session, [r.filing_id for r in rows])
     return FilingListResponse(
         issuer_id=issuer_id,
         total=total,
         limit=limit,
         offset=offset,
-        filings=[_filing(r) for r in rows],
+        filings=[_filing(r, languages.get(r.filing_id)) for r in rows],
     )
 
 
@@ -526,7 +546,7 @@ async def get_filing(
     row = await session.get(RegulatoryFiling, filing_id)
     if row is None:
         raise ApiError(ErrorCode.RESOURCE_NOT_FOUND, "Filing not found.")
-    return _filing(row)
+    return _filing(row, (await _languages(session, [filing_id])).get(filing_id))
 
 
 def _view(row: NormalizedFinancialFactRow, concept: str | None) -> FactView:
@@ -571,6 +591,7 @@ async def filing_diff(
     mode: Literal[
         "filing_vs_previous_version", "amendment_diff", "period_over_period", "year_over_year"
     ] = "filing_vs_previous_version",
+    as_of: datetime | None = None,
 ) -> DiffResponse:
     """Compare this filing's numbers with another filing of the same issuer (M8.33, M8.34).
 
@@ -578,6 +599,9 @@ async def filing_diff(
     same-period modes show what this filing says about the periods the other reported (a
     restatement, an amendment); the period modes set each filing's own reporting period against the
     other's. ``amendment_diff`` needs the current filing to be an amendment.
+
+    With ``as_of`` the comparison uses only what was knowable then (M8.67): a filing first knowable
+    later does not exist yet, and neither does any fact version.
     """
 
     if filing_id == against:
@@ -586,6 +610,22 @@ async def filing_diff(
     previous = await session.get(RegulatoryFiling, against)
     if current is None or previous is None:
         raise ApiError(ErrorCode.RESOURCE_NOT_FOUND, "Filing not found.")
+    if as_of is not None:
+        _resolve_knowledge(as_of, None)  # refuses a moment without a time zone
+        moment = as_of
+        if any(
+            max(row.accepted_at or row.first_observed_at, row.first_observed_at) > moment
+            for row in (current, previous)
+        ):
+            raise ApiError(ErrorCode.RESOURCE_NOT_FOUND, "Filing not found.")
+
+    async def known(row: RegulatoryFiling) -> list[FactView]:
+        return [
+            _view(fact, concept)
+            for fact, concept in await filing_facts(session, row.filing_id, row.issuer_id)
+            if as_of is None or fact.knowledge_start <= as_of
+        ]
+
     if current.issuer_id != previous.issuer_id:
         raise ApiError(
             ErrorCode.VALIDATION_ERROR, "Only filings of the same issuer can be compared."
@@ -599,11 +639,8 @@ async def filing_diff(
         )
     result = compare(
         chosen,
-        [_view(r, c) for r, c in await filing_facts(session, current.filing_id, current.issuer_id)],
-        [
-            _view(r, c)
-            for r, c in await filing_facts(session, previous.filing_id, previous.issuer_id)
-        ],
+        await known(current),
+        await known(previous),
         current_report_end=current.report_period_end,
         previous_report_end=previous.report_period_end,
     )

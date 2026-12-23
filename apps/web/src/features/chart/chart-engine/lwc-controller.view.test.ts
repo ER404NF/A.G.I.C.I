@@ -18,6 +18,7 @@ const lib = vi.hoisted(() => ({
   primitivePalettes: 0,
   chartOptions: {} as Record<string, unknown>,
   shots: 0,
+  shotArgs: [] as [boolean, boolean][],
   logicalRange: null as { from: number; to: number } | null,
   logicalSet: [] as { from: number; to: number }[],
   crosshairSet: [] as unknown[][],
@@ -35,8 +36,9 @@ vi.mock('lightweight-charts', () => ({
   createSeriesMarkers: () => ({ setMarkers: () => undefined }),
   createChart: (_container: unknown, options: Record<string, unknown>) => ({
     recorded: (lib.chartOptions = options),
-    takeScreenshot: () => {
+    takeScreenshot: (addTopLayer: boolean, includeCrosshair: boolean) => {
       lib.shots += 1
+      lib.shotArgs.push([addTopLayer, includeCrosshair])
       return document.createElement('canvas')
     },
     addSeries: (kind: string, options: Record<string, unknown> = {}) => {
@@ -127,6 +129,7 @@ beforeEach(() => {
   lib.scrolled = 0
   lib.primitivePalettes = 0
   lib.shots = 0
+  lib.shotArgs = []
   lib.logicalRange = null
   lib.logicalSet = []
   lib.crosshairSet = []
@@ -549,6 +552,7 @@ describe('screenshot (05-03, M5.206)', () => {
     const canvas = controller.takeScreenshot()
     expect(canvas).toBeInstanceOf(HTMLCanvasElement)
     expect(lib.shots).toBe(1)
+    expect(lib.shotArgs).toEqual([[true, false]])
   })
 
   it('has no picture once the chart is gone', () => {

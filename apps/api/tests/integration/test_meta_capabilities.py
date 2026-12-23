@@ -10,7 +10,7 @@ import yaml
 from fastapi.testclient import TestClient
 
 from tests.unit.auth.fakes import PASSWORD, build_auth_app
-from trading_platform.api.routes.meta import get_credential_lookup
+from trading_platform.api.routes.meta import get_credential_lookup, list_capabilities
 
 CANARY = "CANARY-secret-7f3a91"
 
@@ -64,11 +64,40 @@ def test_returns_the_real_registry_as_sanitized_capabilities(settings_factory, t
         }
     assert by_id["fred"]["status"] == "configured"  # key "present"
     assert by_id["alpaca_iex"]["status"] == "blocked"  # keys "absent"
-    assert by_id["coinbase"]["status"] == "available"
+    assert "coinbase" not in by_id  # off until its one setting turns it on: not named
     assert by_id["twelve_data"]["status"] == "blocked"  # disabled in the registry
     assert by_id["mkk_kap_prod"]["status"] == "blocked"
     assert by_id["ai_research"]["status"] == "blocked"  # no model key in this configuration
     assert "offline" not in {c["status"] for c in by_id.values()}
+
+
+def test_coinbase_is_named_only_where_its_setting_is_on(settings_factory, tmp_path) -> None:
+    app, _ = _client(settings_factory, tmp_path, market_data_coinbase_enabled=True)
+    with TestClient(app) as client:
+        _sign_in(client)
+        body = client.get("/api/v1/meta/capabilities").json()
+    by_id = {c["id"]: c for c in body["capabilities"]}
+    assert by_id["coinbase"]["status"] == "available"
+
+
+def test_the_installed_app_names_only_what_it_uses(settings_factory, tmp_path) -> None:
+    (tmp_path / "index.html").write_text("x", encoding="utf-8")
+    settings = settings_factory(
+        desktop_mode=True,
+        desktop_web_root=tmp_path,
+        app_host="127.0.0.1",
+        app_port=8010,
+        app_frontend_origin="http://127.0.0.1:8010",
+        market_data_coinbase_enabled=True,
+    )
+    found = list_capabilities(None, settings, lambda names: dict.fromkeys(names, True))
+    by_id = {c.id: c.status for c in found.capabilities}
+    assert by_id == {
+        "tiingo": "configured",
+        "ecb_press": "available",
+        "federal_reserve": "available",
+        "ai_research": "blocked",
+    }
 
 
 def test_the_ai_entry_says_configured_once_a_model_key_exists(settings_factory, tmp_path) -> None:

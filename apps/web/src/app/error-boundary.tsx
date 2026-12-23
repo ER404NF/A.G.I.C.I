@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Button } from '../components/ui/button'
 
 interface Props {
   children: ReactNode
@@ -28,9 +29,17 @@ export class AppErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.error) {
       return (
-        <div role="alert">
-          <h1>Something went wrong</h1>
-          <p>An unexpected error occurred. Please reload the page.</p>
+        <div
+          role="alert"
+          className="flex min-h-full flex-col items-center justify-center gap-4 px-4 py-10 text-center"
+        >
+          <h1 className="text-2xl font-semibold text-tp-text">Something went wrong</h1>
+          <p className="text-tp-text-2">
+            An unexpected error occurred. Please reload the page. Your saved data is not affected.
+          </p>
+          <Button variant="primary" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
         </div>
       )
     }

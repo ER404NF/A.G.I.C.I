@@ -229,11 +229,13 @@ describe('the scheduled events tab', () => {
     expect(screen.queryByRole('button', { name: 'Show later entries' })).toBeNull()
   })
 
-  it('says the calendar is empty, and how to fill it, instead of inventing entries', async () => {
+  it('says the calendar is empty and why, instead of inventing entries', async () => {
     mockApi({ [PATH]: page([]) })
     renderTab()
     expect(await screen.findByText('Nothing is scheduled')).toBeTruthy()
-    expect(screen.getByText(/news schedule add/)).toBeTruthy()
+    expect(
+      screen.getByText(/does not collect a calendar by itself. Nothing is guessed/),
+    ).toBeTruthy()
     expect(screen.queryByRole('list', { name: /Scheduled events/ })).toBeNull()
   })
 

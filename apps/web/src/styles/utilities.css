@@ -24,3 +24,47 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Progress bars in the app's own colours. Without a value the bar moves, so it reads as "working"
+   and not as a full or an empty bar. */
+progress {
+  appearance: none;
+  height: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: var(--color-highlight, var(--color-accent));
+}
+progress::-moz-progress-bar {
+  background: var(--color-highlight, var(--color-accent));
+}
+progress:indeterminate {
+  background: linear-gradient(
+      90deg,
+      transparent 0 35%,
+      var(--color-highlight, var(--color-accent)) 35% 65%,
+      transparent 65%
+    )
+    0 0 / 200% 100% var(--color-surface);
+  animation: tp-progress 1.6s linear infinite;
+}
+@keyframes tp-progress {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  progress:indeterminate {
+    animation: none;
+    background-position: 50% 0;
+  }
+}

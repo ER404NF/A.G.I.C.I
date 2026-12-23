@@ -40,6 +40,9 @@ class RateLimitDecision:
 # A project default, not a hardcoded limit — callers may pass any rule.
 DEFAULT_LOGIN_RATE_LIMIT_RULE = RateLimitRule(max_attempts=5, window=timedelta(minutes=5))
 
+# How often ``InProcessRateLimiter.check`` looks for keys whose every attempt has left its window.
+_SWEEP_INTERVAL = timedelta(minutes=1)
+
 
 class RateLimiter(Protocol):
     async def check(self, key: str, rule: RateLimitRule) -> RateLimitDecision: ...
@@ -69,11 +72,29 @@ class InProcessRateLimiter:
     def __init__(self, clock: Clock) -> None:
         self._clock = clock
         self._attempts: dict[str, deque[datetime]] = {}
+        # when a key's newest attempt leaves its window: from then on the key holds nothing
+        self._expires: dict[str, datetime] = {}
+        self._next_sweep: datetime | None = None
         self._lock = asyncio.Lock()
+
+    def _forget_expired(self, now: datetime) -> None:
+        """Drop keys whose every attempt has aged out (at most once per ``_SWEEP_INTERVAL``).
+
+        Without this a key lives until ``reset`` names it, so a stream of one-off keys (a failed
+        login for each new email address) would grow the table for as long as the process runs.
+        A forgotten key answers exactly as an aged-out one does: allowed, with a full budget."""
+
+        if self._next_sweep is not None and now < self._next_sweep:
+            return
+        self._next_sweep = now + _SWEEP_INTERVAL
+        for key in [key for key, expires in self._expires.items() if expires <= now]:
+            del self._expires[key]
+            self._attempts.pop(key, None)
 
     async def check(self, key: str, rule: RateLimitRule) -> RateLimitDecision:
         async with self._lock:
             now = self._clock.now()
+            self._forget_expired(now)
             window_start = now - rule.window
             attempts = self._attempts.setdefault(key, deque())
 
@@ -85,6 +106,11 @@ class InProcessRateLimiter:
                 return RateLimitDecision(allowed=False, remaining=0, retry_after=retry_after)
 
             attempts.append(now)
+            expires_at = now + rule.window
+            # A caller should normally bind one rule to each key namespace. If it does not, cleanup
+            # must still fail safe: a later shorter rule may not forget attempts that remain
+            # relevant to an earlier longer window.
+            self._expires[key] = max(self._expires.get(key, expires_at), expires_at)
             return RateLimitDecision(allowed=True, remaining=rule.max_attempts - len(attempts))
 
     async def peek(self, key: str, rule: RateLimitRule) -> RateLimitDecision:
@@ -113,3 +139,4 @@ class InProcessRateLimiter:
 
         async with self._lock:
             self._attempts.pop(key, None)
+            self._expires.pop(key, None)

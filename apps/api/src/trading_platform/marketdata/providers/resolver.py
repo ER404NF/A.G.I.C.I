@@ -37,6 +37,7 @@ class InstrumentContext:
 @dataclass(frozen=True)
 class ResolverConfig:
     alpaca_configured: bool = False
+    tiingo_configured: bool = False
     official_bist_coverage: bool = False  # exact imported-bulletin coverage for this instrument
 
 
@@ -78,6 +79,8 @@ _TREASURY = frozenset(
     }
 )
 BIST_MIC = "XIST"
+NO_STOCKS = "there is no US stock price source in this version"
+NO_CRYPTO = "there is no crypto price source in this version"
 
 
 def _none(reason: str, requested: str | None = None) -> MarketDataSourceDecision:
@@ -103,6 +106,8 @@ class MarketDataResolver:
 
         kind = instrument.instrument_type
         if kind in _US_EQUITY_LIKE and instrument.market_mic in US_MICS:
+            if not self._policy.is_enabled("alpaca"):
+                return _none(NO_STOCKS)
             return self._pick(
                 "alpaca",
                 "iex",
@@ -119,8 +124,19 @@ class MarketDataResolver:
             )
             return self._bist(purpose, deployment_mode, covered)
         if kind is InstrumentType.CRYPTO_SPOT_PAIR:
+            if not self._policy.is_enabled("coinbase_exchange"):
+                return _none(NO_CRYPTO)
             return self._pick(
                 "coinbase_exchange", "public_rest", True, "", purpose, deployment_mode
+            )
+        if kind is InstrumentType.FX_SPOT_PAIR:
+            return self._pick(
+                "tiingo",
+                "fx",
+                self._config.tiingo_configured,
+                "Tiingo is not configured",
+                purpose,
+                deployment_mode,
             )
         if kind is InstrumentType.FX_REFERENCE_PAIR:
             if data_kind is not DataKind.REFERENCE:

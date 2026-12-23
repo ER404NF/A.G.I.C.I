@@ -11,6 +11,7 @@ const lib = vi.hoisted(() => ({
   priceScaleApplied: [] as Record<string, unknown>[],
   fitted: 0,
   shots: 0,
+  shotArgs: [] as [boolean, boolean][],
   removed: 0,
   logicalRange: null as { from: number; to: number } | null,
   logicalSet: [] as { from: number; to: number }[],
@@ -55,8 +56,9 @@ vi.mock('lightweight-charts', () => ({
       setCrosshairPosition: (...args: unknown[]) => lib.crosshairPositions.push(args),
       clearCrosshairPosition: () => (lib.crosshairCleared += 1),
       chartElement: () => lib.element,
-      takeScreenshot: () => {
+      takeScreenshot: (addTopLayer: boolean, includeCrosshair: boolean) => {
         lib.shots += 1
+        lib.shotArgs.push([addTopLayer, includeCrosshair])
         return document.createElement('canvas')
       },
       remove: () => (lib.removed += 1),
@@ -85,6 +87,7 @@ beforeEach(() => {
   lib.priceScaleApplied = []
   lib.fitted = 0
   lib.shots = 0
+  lib.shotArgs = []
   lib.removed = 0
   lib.logicalRange = null
   lib.logicalSet = []
@@ -238,6 +241,7 @@ describe('LwcLineController (05-B9)', () => {
   it('takes its picture from the library', () => {
     expect(make().takeScreenshot()).toBeInstanceOf(HTMLCanvasElement)
     expect(lib.shots).toBe(1)
+    expect(lib.shotArgs).toEqual([[true, false]])
   })
 
   it('does nothing after dispose, and disposes once', () => {

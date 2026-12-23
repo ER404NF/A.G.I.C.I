@@ -53,6 +53,9 @@ cd apps/api && uv run python ../../scripts/generate_market_data_sources.py
   source"); nothing about them has been confirmed by calling Alpaca. Coinbase Exchange's REST
   candles and public WebSocket were run against the live service (2026-10-09, 2026-11-03); its
   request rate is the one Coinbase documents (10 requests per second per IP).
+* **Tiingo (forex) is for the chart only and held in memory only** (`TiingoFxTransport`,
+  `TiingoFxHistory`), so the adapter column, which lists adapters that store candles, says none. It
+  has never been run against the live service (needs a token).
 * **yfinance's limits are assumptions** taken from the project specification and were never
   verified against the provider.
 * **Execution is denied for every provider.** Paper and live execution purposes are not allowed in

@@ -260,9 +260,7 @@ describe('import and export (M3.12.9)', () => {
       type: 'text/csv',
     })
     await user.upload(await screen.findByLabelText(/Import a watchlist file/), file)
-    const importButton = screen.getByRole('button', {
-      name: /^Import \d+ instruments$/,
-    }) as HTMLButtonElement
+    const importButton = screen.getByRole('button', { name: 'Import' }) as HTMLButtonElement
     expect(importButton.disabled).toBe(true) // nothing has been checked yet
 
     await user.click(screen.getByRole('button', { name: 'Check file' }))

@@ -88,6 +88,13 @@ async function mockApi(
   await page.route('**/api/v1/auth/login', (route) =>
     route.fulfill({ status: opts.login ?? 401, json: { error: { code: 'X', message: 'x' } } }),
   )
+  // the installed app's setup state, as a development checkout reports it
+  await page.route('**/api/v1/setup', (route) =>
+    route.fulfill({ status: 200, json: { needs_action: 0, items: [] } }),
+  )
+  await page.route('**/api/v1/setup/keys', (route) =>
+    route.fulfill({ status: 200, json: { desktop: false, items: [] } }),
+  )
   await page.route('**/api/v1/meta/capabilities', (route) =>
     route.fulfill({ status: 200, json: CAPABILITIES }),
   )
@@ -189,7 +196,7 @@ for (const name of ['desktop', 'mobile'] as const) {
     test('news, settings, data sources', async ({ page }) => {
       await mockApi(page)
       await page.goto('/app/news')
-      await page.getByText('No news has been collected yet').first().waitFor()
+      await page.getByText('No news source is switched on').first().waitFor()
       await settle(page)
       await expect(page).toHaveScreenshot(`news-empty-${name}.png`, SHOT)
 

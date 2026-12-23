@@ -18,7 +18,7 @@ name: Rust
       - "apps/api/tests/integration/test_rust_owned_jobs_postgres.py"
       - "apps/api/src/trading_platform/jobs/**"
       - "apps/api/src/trading_platform/marketdata/**"
-      - "apps/api/alembic/**"
+      - "apps/api/migrations/**"
       - ".github/workflows/rust.yml"
   pull_request:
     paths: *paths
@@ -65,7 +65,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4
         with:
           enable-cache: true
           cache-dependency-glob: "apps/api/uv.lock"
@@ -133,7 +133,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4
         with:
           enable-cache: true
           cache-dependency-glob: "apps/api/uv.lock"

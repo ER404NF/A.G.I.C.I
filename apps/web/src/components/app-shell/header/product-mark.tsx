@@ -10,7 +10,7 @@ export function ProductMark(): JSX.Element {
     <Link
       to={ROUTES.app}
       aria-label={`${PRODUCT_NAME} home`}
-      className="tp-target flex shrink-0 items-center gap-2 rounded-tp-md pr-2 font-semibold text-tp-text"
+      className="tp-target flex shrink-0 items-center justify-center gap-2 rounded-tp-md font-semibold text-tp-text sm:pr-2"
     >
       <span
         aria-hidden="true"

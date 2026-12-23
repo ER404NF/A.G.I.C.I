@@ -45,7 +45,12 @@ def map_filing(
         instrument_id=f"US:SEC:{formatted_cik}",
         regulator="SEC",
         form_type=filing.form_type,
-        period_end=date.fromisoformat(filing.report_date) if filing.report_date else date.today(),
+        # Many forms carry no report date. The filed date then stands in as an explicit placeholder
+        # (as in rss.map_discovery_entry), never today's date: that would give the same filing a
+        # different period_end depending on the day it happened to be ingested.
+        period_end=date.fromisoformat(filing.report_date)
+        if filing.report_date
+        else filed_at.date(),
         filed_at=filed_at,
         first_observed_at=observed_at,
         accepted_at=accepted_at,

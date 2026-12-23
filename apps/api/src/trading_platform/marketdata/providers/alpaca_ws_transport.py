@@ -48,6 +48,9 @@ from trading_platform.marketdata.providers.errors import (
 )
 
 logger = logging.getLogger(__name__)
+# At debug level the websocket library logs whole frames: the login and every price. Never here.
+_WIRE = logging.getLogger(f"{__name__}.wire")
+_WIRE.setLevel(logging.INFO)
 
 PROVIDER_ID = "alpaca"
 DEFAULT_CHANNELS: tuple[str, ...] = ("trades", "bars")
@@ -110,7 +113,7 @@ class AlpacaWsTransport:
 
     async def connect(self) -> None:
         try:
-            self._connection = await websockets.connect(self._url, open_timeout=10)
+            self._connection = await websockets.connect(self._url, open_timeout=10, logger=_WIRE)
         except InvalidStatus as exc:
             status = exc.response.status_code
             raise ProviderError(

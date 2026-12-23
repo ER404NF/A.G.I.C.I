@@ -346,7 +346,7 @@ test('fifty mounts and unmounts of the chart leave no growth behind', async ({ p
   await prepare(page, scenario(2_000))
   await login(page)
   await expect(page.getByRole('status').filter({ hasText: /\d bars · source/ })).toBeVisible()
-  const link = page.getByRole('link', { name: 'Trading Research home' })
+  const link = page.getByRole('link', { name: 'A.G.I.C.I. home' })
   const baseline = await heapBytes(page)
   for (let cycle = 0; cycle < 50; cycle += 1) {
     await link.click()

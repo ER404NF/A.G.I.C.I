@@ -8,6 +8,9 @@ cannot hurt itself by hammering or hurt another.
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -383,3 +386,72 @@ async def test_an_unregistered_source_is_a_configuration_error(
     with pytest.raises(UnknownSourceError):
         await harness.poll(Server(ok(feed("x"))))
     assert await harness.count(NewsIngestionRun) == 0
+
+
+# -- running for weeks unattended -------------------------------------------------------------
+async def test_a_night_offline_is_not_followed_by_hours_of_silence(harness: Harness) -> None:
+    policy = PollPolicy(max_attempts=1)
+    offline = Server(httpx.ConnectError("no network"))
+    for _ in range(40):
+        result = await harness.poll(offline, policy)
+        harness.clock.advance(timedelta(minutes=30))
+    assert result.circuit_open_until is not None
+    assert result.circuit_open_until - (harness.clock.now() - timedelta(minutes=30)) <= timedelta(
+        minutes=10
+    )
+    back = await harness.poll(Server(ok(feed("FOMC statement"))), policy)
+    assert back.outcome is PollOutcome.OK
+
+
+async def test_a_long_retry_after_does_not_hold_up_the_other_feeds(harness: Harness) -> None:
+    server = Server(httpx.Response(429, headers={"Retry-After": "3000"}))
+    result = await harness.poll(server)
+    assert harness.sleeps == [] and len(server.requests) == 1
+    assert result.circuit_open_until == T0 + timedelta(seconds=3000)
+
+
+async def test_a_paused_feed_is_recorded_once_however_often_it_is_looked_at(
+    harness: Harness,
+) -> None:
+    policy = PollPolicy(max_attempts=1, failure_threshold=1)
+    for _ in range(4):
+        await harness.poll(Server(httpx.Response(500)), policy)
+        harness.clock.advance(timedelta(minutes=1))
+    assert [r.outcome for r in await harness.runs()] == ["FETCH_FAILED", "CIRCUIT_OPEN"]
+
+
+async def test_a_pause_written_by_a_wrong_clock_is_not_obeyed_for_a_year(harness: Harness) -> None:
+    harness.clock.advance(timedelta(days=365))
+    await harness.poll(Server(httpx.Response(403)))
+    harness.clock.advance(timedelta(days=-365))
+    assert (await harness.poll(Server(ok(feed("x"))))).outcome is PollOutcome.OK
+
+
+async def test_a_feed_that_drips_forever_is_given_up(harness: Harness) -> None:
+    async def drip() -> AsyncIterator[bytes]:
+        while True:
+            yield b" "
+            await asyncio.sleep(0.01)
+
+    server = Server(httpx.Response(200, content=drip()))
+    policy = PollPolicy(max_attempts=1, request_timeout=timedelta(seconds=0.2))
+    result = await asyncio.wait_for(harness.poll(server, policy), 20)
+    assert result.outcome is PollOutcome.FETCH_FAILED and "too long" in (result.error or "")
+
+
+async def test_one_item_the_database_cannot_hold_does_not_cost_the_feed(harness: Harness) -> None:
+    noise = "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(400))
+    body = (
+        "<rss><channel><title>t</title>"
+        f"<item><title>bad</title><guid>{noise}</guid></item>"
+        "<item><title>good</title><guid>g1</guid></item></channel></rss>"
+    ).encode()
+    result = await harness.poll(Server(ok(body)))
+    assert result.outcome is PollOutcome.OK
+    assert (result.items_new, result.items_skipped) == (1, 1)
+
+
+async def test_an_unreadable_encoding_is_a_parse_failure(harness: Harness) -> None:
+    for name in ("shift_jis", "nonsense"):
+        body = f'<?xml version="1.0" encoding="{name}"?><rss><channel/></rss>'.encode()
+        assert (await harness.poll(Server(ok(body)))).outcome is PollOutcome.PARSE_FAILED

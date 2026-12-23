@@ -110,6 +110,16 @@ class AlgorithmDefinition:
         return max(5 * max(exact, 1), 250)
 
 
+@dataclass(frozen=True)
+class IndicatorDocumentation:
+    """Catalog-only metadata that accompanies one canonical registry definition."""
+
+    formula_summary: str
+    required_inputs: tuple[str, ...]
+    source_section: str
+    source_anchor: str
+
+
 def _int(name: str, default: int, minimum: int = 1, maximum: int = 5000) -> ParamDef:
     return ParamDef(name, "int", default, float(minimum), float(maximum))
 
@@ -495,6 +505,110 @@ ALGORITHMS: Mapping[str, AlgorithmDefinition] = {
         ),
     )
 }
+
+
+INDICATOR_DOCUMENTATION: Mapping[str, IndicatorDocumentation] = {
+    "sma": IndicatorDocumentation(
+        "Arithmetic mean of the last length source values.",
+        ("selected price source",),
+        "M6.20-M6.22 SMA",
+        "m620-sma-----simple-moving-average",
+    ),
+    "ema": IndicatorDocumentation(
+        "Exponential mean with alpha 2/(length+1), seeded by the first length-value SMA.",
+        ("selected price source",),
+        "M6.23-M6.25 EMA",
+        "m623-ema-----exponential-moving-average",
+    ),
+    "wma": IndicatorDocumentation(
+        "Linear weighted mean with weights 1 through length, newest value weighted highest.",
+        ("selected price source",),
+        "M6.26-M6.27 WMA",
+        "m626-wma-----linearly-weighted-moving-average",
+    ),
+    "rma": IndicatorDocumentation(
+        "Wilder moving average, mean-seeded then updated with alpha 1/length.",
+        ("selected price source",),
+        "M6.28-M6.29 RMA",
+        "m628-rma--wilder-smoothing",
+    ),
+    "rsi": IndicatorDocumentation(
+        "100 - 100/(1 + Wilder-average gain / Wilder-average loss).",
+        ("selected price source",),
+        "M6.30-M6.34 RSI",
+        "m630-rsi-----relative-strength-index",
+    ),
+    "macd": IndicatorDocumentation(
+        "Fast EMA minus slow EMA, with an EMA signal and line-minus-signal histogram.",
+        ("selected price source",),
+        "M6.35-M6.38 MACD",
+        "m635-macd",
+    ),
+    "bb": IndicatorDocumentation(
+        "Moving-average basis plus/minus multiplier times raw-window population deviation.",
+        ("selected price source",),
+        "M6.39-M6.43 Bollinger Bands",
+        "m639-bollinger-bands",
+    ),
+    "atr": IndicatorDocumentation(
+        "Wilder average of true range, including the previous-close overnight gap.",
+        ("high", "low", "close"),
+        "M6.44-M6.46 ATR",
+        "m644-atr-----average-true-range",
+    ),
+    "natr": IndicatorDocumentation(
+        "Average True Range divided by close and expressed as a percentage.",
+        ("high", "low", "close"),
+        "M6.70 NATR",
+        "m670-optional-natr",
+    ),
+    "stoch": IndicatorDocumentation(
+        "Close position inside the rolling high-low range, smoothed into K and D.",
+        ("high", "low", "close"),
+        "M6.47-M6.50 Stochastic",
+        "m647-stochastic-oscillator",
+    ),
+    "vwap": IndicatorDocumentation(
+        "Anchor-cumulative typical-price times volume divided by cumulative volume.",
+        ("high", "low", "close", "volume", "M4 session/period anchor ids"),
+        "M6.51-M6.56 VWAP",
+        "m651-vwap",
+    ),
+    "dmi": IndicatorDocumentation(
+        "Wilder-smoothed directional movement and true range, with DX smoothed into ADX.",
+        ("high", "low", "close"),
+        "M6.57-M6.62 DMI/ADX",
+        "m657-adx--dmi",
+    ),
+    "roc": IndicatorDocumentation(
+        "Percentage change from the source value length bars earlier.",
+        ("selected price source",),
+        "M6.63-M6.64 ROC",
+        "m663-roc-----rate-of-change",
+    ),
+    "obv": IndicatorDocumentation(
+        "Cumulative signed volume: add, subtract or hold according to close direction.",
+        ("close", "volume"),
+        "M6.65-M6.68 OBV",
+        "m665-obv-----on-balance-volume",
+    ),
+    "vwma": IndicatorDocumentation(
+        "Rolling source-times-volume sum divided by rolling volume sum.",
+        ("selected price source", "volume"),
+        "M6.69 VWMA",
+        "m669-optional-vwma",
+    ),
+}
+
+
+def _check_documentation_complete() -> None:
+    missing = set(ALGORITHMS) - set(INDICATOR_DOCUMENTATION)
+    extra = set(INDICATOR_DOCUMENTATION) - set(ALGORITHMS)
+    if missing or extra:
+        raise RuntimeError(f"indicator documentation mismatch: missing={missing} extra={extra}")
+
+
+_check_documentation_complete()
 
 
 def find_algorithm(name: str) -> AlgorithmDefinition | None:

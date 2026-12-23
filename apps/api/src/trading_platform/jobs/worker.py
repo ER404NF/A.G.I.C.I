@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from trading_platform.core.clock import Clock
@@ -241,14 +242,20 @@ class Worker:
         interval = self._config.lease_seconds / 3
         while True:
             await asyncio.sleep(interval)
-            async with self._session_factory() as session:
-                renewed = await JobRepository(session).renew_lease(
-                    job_id,
-                    worker_id=self.worker_id,
-                    lease_expires_at=self._clock.now()
-                    + timedelta(seconds=self._config.lease_seconds),
-                )
-                await session.commit()
+            try:
+                async with self._session_factory() as session:
+                    renewed = await JobRepository(session).renew_lease(
+                        job_id,
+                        worker_id=self.worker_id,
+                        lease_expires_at=self._clock.now()
+                        + timedelta(seconds=self._config.lease_seconds),
+                    )
+                    await session.commit()
+            except SQLAlchemyError:
+                # A dropped connection must not end renewal for the rest of the job: the next tick
+                # tries again, and the lease only lapses if the database stays away for all of it.
+                logger.warning("lease renewal failed; will retry", exc_info=True)
+                continue
             if not renewed:
                 logger.warning("lease lost for running job")
                 return

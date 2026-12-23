@@ -56,6 +56,8 @@ from trading_platform.marketdata.freshness import (
     MarketState,
     compute_freshness,
 )
+from trading_platform.marketdata.fx_history import TIMEFRAMES as FX_TIMEFRAMES
+from trading_platform.marketdata.fx_history import FxHistory, Notice
 from trading_platform.marketdata.manual_import import PROVIDER_ID as IMPORT_PROVIDER_ID
 from trading_platform.marketdata.models import MarketBar
 from trading_platform.marketdata.parquet_store import HistoricalBarStore
@@ -72,6 +74,12 @@ from trading_platform.marketdata.providers.resolver import (
     DataKind,
     InstrumentContext,
     MarketDataResolver,
+)
+from trading_platform.marketdata.session_memory import (
+    CHART_ONLY,
+    MEMORY_ONLY_PROVIDERS,
+    NO_DOWNLOAD,
+    SessionMemory,
 )
 
 DEFAULT_LIMIT = 5000
@@ -118,6 +126,7 @@ class BarsResult:
     source: SourceInfo | None
     bars: list[MarketBar] = field(default_factory=list)
     unavailable_reason: str | None = None
+    notice: Notice | None = None
     requested_provider: str | None = None
     fallback_reason: str | None = None
     quality_changed: bool = False
@@ -159,6 +168,50 @@ class CoverageReport:
     open_gaps: list[GapInfo] = field(default_factory=list)
 
 
+def _latest_from_memory(
+    memory: SessionMemory, instrument_id: uuid.UUID
+) -> tuple[LatestMarketQuote | None, None, LatestMarketBar | None]:
+    """In the shape of the stored rows, but never added to a session."""
+
+    quote, bar = memory.quote(instrument_id), memory.last_bar(instrument_id)
+    return (
+        LatestMarketQuote(
+            instrument_id=instrument_id,
+            provider_id=quote.provider_id,
+            feed_id=quote.feed_id,
+            bid_price=quote.bid_price,
+            bid_size=quote.bid_size,
+            ask_price=quote.ask_price,
+            ask_size=quote.ask_size,
+            event_time_ns=quote.event_time_ns,
+            received_at_ns=quote.received_at_ns,
+            quality=quote.quality.value,
+        )
+        if quote is not None
+        else None,
+        None,
+        LatestMarketBar(
+            instrument_id=instrument_id,
+            provider_id=bar.provider_id,
+            feed_id=bar.feed_id,
+            timeframe_seconds=bar.timeframe_seconds,
+            bar_start_ns=bar.bar_start_ns,
+            bar_end_ns=bar.bar_end_ns,
+            open=bar.open,
+            high=bar.high,
+            low=bar.low,
+            close=bar.close,
+            volume=bar.volume,
+            revision=bar.revision,
+            settlement_state=bar.settlement_state.value,
+            last_observed_at_ns=bar.last_observed_at_ns,
+            quality=bar.quality.value,
+        )
+        if bar is not None
+        else None,
+    )
+
+
 class MarketDataQueryService:
     def __init__(
         self,
@@ -168,7 +221,11 @@ class MarketDataQueryService:
         policy: SourcePolicy,
         *,
         deployment_mode: DeploymentMode = DeploymentMode.LOCAL_PERSONAL,
+        fx: FxHistory | None = None,
     ) -> None:
+        # given only to the chart: without it, data that may not be kept is refused
+        self._fx = fx
+        self._memory: SessionMemory | None = fx.memory if fx is not None else None
         self._session = session
         self._store = store
         self._resolver = resolver
@@ -307,6 +364,10 @@ class MarketDataQueryService:
         if provider is None or quality is None:
             result.unavailable_reason = str(facts.get("reason") or "no source is available")
             return result
+        if provider in MEMORY_ONLY_PROVIDERS:
+            return await self._bars_from_memory(
+                result, SourceInfo(provider, feed or "", quality), start_ns, end_ns, limit
+            )
 
         stored_feed = await self._stored_feed(instrument_id, provider, timeframe_seconds, feed)
         if stored_feed is None:
@@ -355,6 +416,37 @@ class MarketDataQueryService:
         )
         return result
 
+    async def _bars_from_memory(
+        self, result: BarsResult, source: SourceInfo, start_ns: int, end_ns: int, limit: int
+    ) -> BarsResult:
+        if self._fx is None:
+            result.unavailable_reason = CHART_ONLY
+            return result
+        if result.timeframe_seconds not in FX_TIMEFRAMES:
+            result.unavailable_reason = "currency charts do not have this candle size"
+            return result
+        instrument = await self._session.get(Instrument, result.instrument_id)
+        if instrument is None:
+            raise InstrumentNotFoundError(str(result.instrument_id))
+        candles = await self._fx.candles(
+            result.instrument_id, instrument.display_symbol, result.timeframe_seconds
+        )
+        result.notice = candles.notice
+        if not candles.bars:
+            result.unavailable_reason = candles.notice.message if candles.notice else None
+            return result
+        result.source = source
+        first, last = candles.bars[0], candles.bars[-1]
+        result.covered = [(first.bar_start_ns, last.bar_end_ns)]
+        found = [b for b in candles.bars if start_ns <= b.bar_start_ns < end_ns]
+        limit = max(1, min(limit, MAX_LIMIT))
+        # the newest are kept: a chart that asked for too much still ends at now
+        result.bars, result.truncated = found[-limit:], len(found) > limit
+        result.complete = (
+            candles.complete and not result.truncated and first.bar_start_ns <= start_ns
+        )
+        return result
+
     async def _gaps(
         self, instrument_id: uuid.UUID, provider: str, feed: str, timeframe: int
     ) -> list[GapInfo]:
@@ -395,6 +487,8 @@ class MarketDataQueryService:
             )
             if provider is None or quality is None:
                 unavailable[instrument_id] = str(facts.get("reason") or "no source is available")
+            elif provider in MEMORY_ONLY_PROVIDERS and self._memory is None:
+                unavailable[instrument_id] = CHART_ONLY
             else:
                 lineage[instrument_id] = (provider, feed, quality)
 
@@ -416,6 +510,9 @@ class MarketDataQueryService:
             quote = quotes.get(instrument_id)
             trade = trades.get(instrument_id)
             bar = bars.get(instrument_id)
+            if provider in MEMORY_ONLY_PROVIDERS and self._memory is not None:
+                # never what an earlier build may have stored
+                quote, trade, bar = _latest_from_memory(self._memory, instrument_id)
             feed = next(
                 (row.feed_id for row in (quote, trade, bar) if row is not None), default_feed
             )
@@ -640,6 +737,9 @@ class MarketDataQueryService:
         )
         if provider is None or quality is None:
             plan.unavailable_reason = str(facts.get("reason") or "no source is available")
+            return plan
+        if provider in MEMORY_ONLY_PROVIDERS:
+            plan.unavailable_reason = NO_DOWNLOAD
             return plan
         if feed is None:
             plan.unavailable_reason = f"{provider} has no feed configured for this instrument"

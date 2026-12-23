@@ -1,0 +1,33 @@
+A.G.I.C.I.
+==========
+
+Practise trading with VIRTUAL money on your own Windows computer.
+It cannot place a real order. It is not financial advice. This is a beta.
+There are no crypto or stock prices yet, so virtual orders cannot be filled.
+
+
+YOU WANT TO USE THE APP
+-----------------------
+You do not need this folder. Download the installer (AGICI-Setup-...exe) from
+
+    https://github.com/ER404NF/A.G.I.C.I/releases/latest
+
+and open it. It brings everything it needs. The user guide is here:
+
+    https://github.com/ER404NF/A.G.I.C.I/tree/main/docs/guide
+
+
+YOU WANT TO CHANGE THE APP
+--------------------------
+This folder is the source code. Double-click Start.cmd to run it from here.
+The first time it lists the programs it needs (uv, Node.js 24, pnpm,
+PostgreSQL 18) and asks before it installs them. It then keeps its settings
+in the file .env and its database in the folder postgres-data, both inside
+this folder. They are separate from an installed app.
+
+To stop: click the black window and press Ctrl+C.
+
+More: README.md and CONTRIBUTING.md. How the installer is made:
+packaging\README.md.
+
+Never send the file .env, the folder secrets or your keys to anyone.

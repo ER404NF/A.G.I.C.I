@@ -35,12 +35,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from trading_platform.api.dependencies import get_clock, get_db
 from trading_platform.api.errors import ApiError, ErrorCode
+from trading_platform.api.routes.news_storage import shrink_days
 from trading_platform.api.utc import UtcDatetime
 from trading_platform.auth.dependencies import require_owner
 from trading_platform.core.clock import Clock
 from trading_platform.core.config import get_settings
 from trading_platform.db.models.user import User
 from trading_platform.instruments.models import Venue
+from trading_platform.news.compact import display_summary
 from trading_platform.news.event_queries import (
     Entity,
     entities_for,
@@ -113,6 +115,10 @@ class NewsItemOut(BaseModel):
     is_official: bool
     title: str
     summary: str | None
+    # what the News table shows: the same text, or a two-line version of an old article when the
+    # owner's storage setting asks for it (``summary`` itself is never shortened)
+    display_summary: str | None = None
+    summary_shortened: bool = False
     language: str | None
     canonical_url: str | None
     # the publisher's claim, with how far it can be trusted (M9.13)
@@ -450,6 +456,7 @@ async def list_sources(
 async def list_news(
     owner: Annotated[User, Depends(require_owner)],
     session: Annotated[AsyncSession, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
     source_id: Annotated[str | None, Query(max_length=64)] = None,
     official_only: bool = False,
     q: Annotated[str | None, Query(max_length=200)] = None,
@@ -586,17 +593,25 @@ async def list_news(
             last.first_observed_at, last.published_at or last.first_observed_at, last.news_id
         )
     entities = await entities_for(session, {row[3] for row in page if row[3] is not None}, as_of)
+    items = [
+        to_item_out(
+            row[0],
+            row[1],
+            row[4] if as_of is not None else None,
+            row[2],
+            entities.get(row[3], []) if row[3] is not None else [],
+        )
+        for row in page
+    ]
+    days = await shrink_days(session, owner.id)
+    now = clock.now()
+    for item, row in zip(items, page, strict=True):
+        seen = row[0].published_at or row[0].first_observed_at
+        item.display_summary, item.summary_shortened = display_summary(
+            item.summary, seen, now, days
+        )
     return NewsListResponse(
-        items=[
-            to_item_out(
-                row[0],
-                row[1],
-                row[4] if as_of is not None else None,
-                row[2],
-                entities.get(row[3], []) if row[3] is not None else [],
-            )
-            for row in page
-        ],
+        items=items,
         next_cursor=next_cursor,
         as_of=as_of,
     )

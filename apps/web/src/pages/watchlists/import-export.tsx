@@ -135,7 +135,7 @@ export function ImportExport(): JSX.Element {
             disabled={!file || busy || !report || !report.dry_run || report.totals.would_add === 0}
             onClick={() => void apply()}
           >
-            Import {report?.dry_run ? report.totals.would_add : 0} instruments
+            {report?.dry_run ? `Import ${report.totals.would_add} instruments` : 'Import'}
           </Button>
         </div>
       </div>
