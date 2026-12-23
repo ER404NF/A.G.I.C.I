@@ -21,6 +21,9 @@ const anchor = async (toolbar: Locator): Promise<{ x: number; y: number }> =>
   }))
 
 async function pan(page: Page, chart: Locator, deltaX: number): Promise<void> {
+  // With wider system fonts the toolbars wrap and push the chart partly below the screen, where a
+  // touch would hit nothing.
+  await chart.evaluate((element) => element.scrollIntoView({ block: 'center' }))
   const box = await chart.boundingBox()
   if (box === null) throw new Error('chart has no browser layout box')
   const x = box.x + box.width * 0.6

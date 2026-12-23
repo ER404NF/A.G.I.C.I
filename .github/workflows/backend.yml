@@ -76,8 +76,12 @@ jobs:
       - name: Ruff format check
         run: uv run ruff format --check .
 
-      - name: mypy
-        run: uv run mypy src
+      # The launcher runs only on Windows, so it is checked with the Windows types.
+      - name: mypy (server)
+        run: uv run mypy src/trading_platform
+
+      - name: mypy (Windows launcher)
+        run: uv run mypy --platform win32 src/agici_desktop
 
       - name: Write CI-only secret file
         # M1.6.3: Settings reads the DB password from a file, never a
