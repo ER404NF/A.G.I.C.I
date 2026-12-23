@@ -51,7 +51,7 @@ class NotFound(HoldingError):
     pass
 
 
-class Reason(StrEnum):
+class MatchReason(StrEnum):
     SAME_NAME = "SAME_NAME"  # equal apart from words like "Inc" and spaces
     STARTS_ALIKE = "STARTS_ALIKE"  # one name begins with the other
     SIMILAR_SPELLING = "SIMILAR_SPELLING"
@@ -68,7 +68,7 @@ class OwnerName:
 @dataclass(frozen=True)
 class Suggestion:
     owner: OwnerName
-    reason: Reason
+    reason: MatchReason
 
 
 @dataclass(frozen=True)
@@ -99,15 +99,15 @@ def suggest(holding_name: str, owners: Iterable[OwnerName]) -> list[Suggestion]:
         other = "".join(core)
         shorter = min(len(wanted), len(core))
         if other == joined:
-            found.append((0, 0.0, Suggestion(owner, Reason.SAME_NAME)))
+            found.append((0, 0.0, Suggestion(owner, MatchReason.SAME_NAME)))
         elif wanted[:shorter] == core[:shorter] and len("".join(wanted[:shorter])) >= 3:
-            found.append((1, 0.0, Suggestion(owner, Reason.STARTS_ALIKE)))
+            found.append((1, 0.0, Suggestion(owner, MatchReason.STARTS_ALIKE)))
         else:
             matcher = SequenceMatcher(None, joined, other, autojunk=False)
             if matcher.real_quick_ratio() >= _SIMILAR and matcher.quick_ratio() >= _SIMILAR:
                 ratio = matcher.ratio()
                 if ratio >= _SIMILAR:
-                    found.append((2, -ratio, Suggestion(owner, Reason.SIMILAR_SPELLING)))
+                    found.append((2, -ratio, Suggestion(owner, MatchReason.SIMILAR_SPELLING)))
     found.sort(key=lambda f: (f[0], f[1], -f[2].owner.facilities, f[2].owner.name))
     return [suggestion for _, _, suggestion in found[:_MAX_SUGGESTIONS]]
 

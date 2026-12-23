@@ -79,6 +79,7 @@ export const PRIVATE_QUERY_ROOTS = [
   'watchlists',
   'demo',
   'traders',
+  'exposure',
   'agent',
   'indicators',
   'sections',

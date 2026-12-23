@@ -1,0 +1,426 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.05a9eba7e839e9b5ac98356b26d5fa8c2e11a79e.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -83.15,
+       31.47
+      ],
+      [
+       -83.11,
+       31.48
+      ],
+      [
+       -83.06,
+       31.55
+      ],
+      [
+       -83.06,
+       31.61
+      ],
+      [
+       -83.01,
+       31.64
+      ],
+      [
+       -83.01,
+       31.66
+      ],
+      [
+       -83,
+       31.66
+      ],
+      [
+       -83,
+       31.78
+      ],
+      [
+       -82.98,
+       31.79
+      ],
+      [
+       -82.86,
+       31.78
+      ],
+      [
+       -82.84,
+       31.81
+      ],
+      [
+       -82.79,
+       31.84
+      ],
+      [
+       -82.79,
+       31.85
+      ],
+      [
+       -82.76,
+       31.86
+      ],
+      [
+       -82.73,
+       31.88
+      ],
+      [
+       -82.47,
+       31.71
+      ],
+      [
+       -83.04,
+       31.26
+      ],
+      [
+       -83.03,
+       31.28
+      ],
+      [
+       -83.06,
+       31.33
+      ],
+      [
+       -83.14,
+       31.4
+      ],
+      [
+       -83.15,
+       31.47
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.05a9eba7e839e9b5ac98356b26d5fa8c2e11a79e.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.05a9eba7e839e9b5ac98356b26d5fa8c2e11a79e.001.1",
+    "areaDesc": "Appling, GA; Atkinson, GA; Bacon, GA; Coffee, GA; Jeff Davis, GA",
+    "geocode": {
+     "SAME": [
+      "013001",
+      "013003",
+      "013005",
+      "013069",
+      "013161"
+     ],
+     "UGC": [
+      "GAC001",
+      "GAC003",
+      "GAC005",
+      "GAC069",
+      "GAC161"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/GAC001",
+     "https://api.weather.gov/zones/county/GAC003",
+     "https://api.weather.gov/zones/county/GAC005",
+     "https://api.weather.gov/zones/county/GAC069",
+     "https://api.weather.gov/zones/county/GAC161"
+    ],
+    "references": [],
+    "sent": "2026-12-23T17:31:00-05:00",
+    "effective": "2026-12-23T17:31:00-05:00",
+    "onset": "2026-12-23T17:31:00-05:00",
+    "expires": "2026-12-23T18:15:00-05:00",
+    "ends": "2026-12-23T18:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Severe Thunderstorm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Jacksonville FL",
+    "headline": "Severe Thunderstorm Warning issued December 23 at 5:31PM EST until December 23 at 6:15PM EST by NWS Jacksonville FL",
+    "description": null,
+    "instruction": null,
+    "response": "Shelter",
+    "note": null,
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVR"
+     ],
+     "NationalWeatherService": [
+      "SVW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d849688b53491c8f6473f23e575bc0405e07b593.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -83.52,
+       31.12
+      ],
+      [
+       -83.68,
+       31.11
+      ],
+      [
+       -83.54,
+       31.3
+      ],
+      [
+       -83.4,
+       31.44
+      ],
+      [
+       -83.42,
+       31.55
+      ],
+      [
+       -83.18,
+       31.65
+      ],
+      [
+       -83.17,
+       31.68
+      ],
+      [
+       -83,
+       31.67
+      ],
+      [
+       -83.01,
+       31.66
+      ],
+      [
+       -83.01,
+       31.64
+      ],
+      [
+       -83.03,
+       31.64
+      ],
+      [
+       -83.06,
+       31.61
+      ],
+      [
+       -83.06,
+       31.56
+      ],
+      [
+       -83.08,
+       31.52
+      ],
+      [
+       -83.11,
+       31.48
+      ],
+      [
+       -83.15,
+       31.46
+      ],
+      [
+       -83.14,
+       31.43
+      ],
+      [
+       -83.14,
+       31.4
+      ],
+      [
+       -83.12,
+       31.39
+      ],
+      [
+       -83.09,
+       31.35
+      ],
+      [
+       -83.52,
+       31.12
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d849688b53491c8f6473f23e575bc0405e07b593.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.d849688b53491c8f6473f23e575bc0405e07b593.001.1",
+    "areaDesc": "Berrien, GA; Colquitt, GA; Cook, GA; Irwin, GA; Tift, GA",
+    "geocode": {
+     "SAME": [
+      "013019",
+      "013071",
+      "013075",
+      "013155",
+      "013277"
+     ],
+     "UGC": [
+      "GAC019",
+      "GAC071",
+      "GAC075",
+      "GAC155",
+      "GAC277"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/GAC019",
+     "https://api.weather.gov/zones/county/GAC071",
+     "https://api.weather.gov/zones/county/GAC075",
+     "https://api.weather.gov/zones/county/GAC155",
+     "https://api.weather.gov/zones/county/GAC277"
+    ],
+    "references": [],
+    "sent": "2026-12-23T17:22:00-05:00",
+    "effective": "2026-12-23T17:22:00-05:00",
+    "onset": "2026-12-23T17:22:00-05:00",
+    "expires": "2026-12-23T21:15:00-05:00",
+    "ends": "2026-12-23T21:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Immediate",
+    "event": "Flash Flood Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tallahassee FL",
+    "headline": "Flash Flood Warning issued December 23 at 5:22PM EST until December 23 at 9:15PM EST by NWS Tallahassee FL",
+    "description": null,
+    "instruction": null,
+    "response": "Avoid",
+    "note": null,
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "FFW"
+     ],
+     "NationalWeatherService": [
+      "FFW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.003.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.003.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.003.2",
+    "areaDesc": "Tillamook County Coast",
+    "geocode": {
+     "SAME": [
+      "041057"
+     ],
+     "UGC": [
+      "ORZ102"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/ORZ102"
+    ],
+    "references": [],
+    "sent": "2026-12-23T14:25:00-08:00",
+    "effective": "2026-12-23T14:25:00-08:00",
+    "onset": "2026-12-24T09:00:00-08:00",
+    "expires": "2026-12-24T16:00:00-08:00",
+    "ends": "2026-12-24T16:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Coastal Flood Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Portland OR",
+    "headline": "Coastal Flood Advisory issued December 23 at 2:25PM PST until December 24 at 4:00PM PST by NWS Portland OR",
+    "description": null,
+    "instruction": null,
+    "response": "Monitor",
+    "note": null,
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "CFY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.004.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.004.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9713373944e74b5fb586626da14aad91af97984e.004.2",
+    "areaDesc": "Central Coast of Oregon",
+    "geocode": {
+     "SAME": [
+      "041041",
+      "041039"
+     ],
+     "UGC": [
+      "ORZ103"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/ORZ103"
+    ],
+    "references": [],
+    "sent": "2026-12-23T14:25:00-08:00",
+    "effective": "2026-12-23T14:25:00-08:00",
+    "onset": "2026-12-24T09:00:00-08:00",
+    "expires": "2026-12-24T16:00:00-08:00",
+    "ends": "2026-12-24T16:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Coastal Flood Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Portland OR",
+    "headline": "Coastal Flood Advisory issued December 23 at 2:25PM PST until December 24 at 4:00PM PST by NWS Portland OR",
+    "description": null,
+    "instruction": null,
+    "response": "Monitor",
+    "note": null,
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "CFY"
+     ]
+    }
+   }
+  }
+ ]
+}

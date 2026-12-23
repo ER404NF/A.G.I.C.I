@@ -9,6 +9,7 @@ export const ROUTES = {
   watchlists: '/app/watchlists',
   demo: '/app/demo',
   traders: '/app/traders',
+  exposure: '/app/exposure',
   agent: '/app/agent',
   settings: '/app/settings',
   settingsAppearance: '/app/settings/appearance',
@@ -31,6 +32,7 @@ export const APP_CHILD = {
   watchlists: 'watchlists',
   demo: 'demo',
   traders: 'traders',
+  exposure: 'exposure',
   agent: 'agent',
   settings: 'settings',
   settingsAppearance: 'appearance',
@@ -44,7 +46,7 @@ export const APP_CHILD = {
 // An allowlist of this app's own protected routes, not a blocklist of bad
 // inputs: anything that is not exactly one of these is refused.
 const SAFE_PATH =
-  /^\/app(?:\/(?:news|watchlists|demo|traders|agent|settings(?:\/(?:appearance|data-sources|setup|about))?|instrument\/[A-Za-z0-9._~%-]+))?\/?(?:[?#][^\s\\]*)?$/
+  /^\/app(?:\/(?:news|watchlists|demo|traders|exposure|agent|settings(?:\/(?:appearance|data-sources|setup|about))?|instrument\/[A-Za-z0-9._~%-]+))?\/?(?:[?#][^\s\\]*)?$/
 
 export function isSafeInternalReturnPath(value: string): boolean {
   // Anything that is not a plain rooted path is refused before the

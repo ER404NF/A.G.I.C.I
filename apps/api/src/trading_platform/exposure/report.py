@@ -24,6 +24,8 @@ GENERAL_LIMITS: Final = (
     "Being inside an affected area is not proof of damage. Nothing here says what happened at a "
     "site.",
     "Owner names are EPA's text for the year shown. Later sales are not in it.",
+    "EPA does not say when a year's list came out. This app assumes 1 November of the following "
+    "year when it looks from an earlier moment.",
     "This is not financial advice and gives no estimate of money at risk.",
 )
 _KIND_LIMITS: Final = {

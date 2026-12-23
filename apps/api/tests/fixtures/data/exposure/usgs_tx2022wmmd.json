@@ -1,0 +1,50 @@
+{
+ "type": "Feature",
+ "id": "tx2022wmmd",
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -103.9987871,
+   31.6367452,
+   6.902807617
+  ]
+ },
+ "properties": {
+  "mag": 5.4,
+  "place": "Coalson Draw, Texas",
+  "time": 1668634364481,
+  "updated": 1754066257595,
+  "status": "reviewed",
+  "types": ",dyfi,earthquake-name,general-text,ground-failure,internal-moment-tensor,losspager,moment-tensor,origin,phase-data,shakemap,",
+  "type": "earthquake",
+  "title": "M 5.4 - Coalson Draw, Texas",
+  "products": {
+   "shakemap": [
+    {
+     "id": "urn:usgs-product:us:shakemap:us7000iq7l:1669765984072",
+     "source": "us",
+     "code": "us7000iq7l",
+     "updateTime": 1669765984072,
+     "status": "UPDATE",
+     "preferredWeight": 82,
+     "properties": {
+      "map-status": "automatic",
+      "maxmmi": "6.57",
+      "process-timestamp": "2022-11-29T23:52:07Z",
+      "review-status": "automatic",
+      "version": "6"
+     },
+     "contents": {
+      "download/grid.xml": {
+       "contentType": "application/xml",
+       "lastModified": 1669765933000,
+       "length": 13700770,
+       "url": "https://earthquake.usgs.gov/product/shakemap/us7000iq7l/us/1669765984072/download/grid.xml",
+       "sha256": "shaIJzxnFOzTewMwTmjF6CC0HY4quvOXK5NyQ0bRpOs="
+      }
+     }
+    }
+   ]
+  }
+ }
+}

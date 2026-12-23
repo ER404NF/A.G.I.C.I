@@ -17,6 +17,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -96,6 +97,13 @@ class Chosen[Row]:
     evidence: Evidence
 
 
+def weakest(*parts: Chosen[Any] | None) -> Evidence:
+    """Observed only when every part is: one rebuilt part makes the whole answer rebuilt."""
+
+    observed = all(part is None or part.evidence is Evidence.OBSERVED for part in parts)
+    return Evidence.OBSERVED if observed else Evidence.RECONSTRUCTED
+
+
 @dataclass(frozen=True)
 class Coverage:
     sites_in_year: int
@@ -124,11 +132,7 @@ class ExposureView:
 
     @property
     def evidence(self) -> Evidence:
-        """Observed only when every part is."""
-
-        parts = [self.version, self.footprint, self.snapshot]
-        observed = all(part is None or part.evidence is Evidence.OBSERVED for part in parts)
-        return Evidence.OBSERVED if observed else Evidence.RECONSTRUCTED
+        return weakest(self.version, self.footprint, self.snapshot)
 
 
 # -- choosing records for a moment (pure) ----------------------------------------------------------
@@ -425,6 +429,7 @@ class EventSummary:
     event: ExposureEventRow
     version: Chosen[EventVersionRow]
     footprint: Chosen[FootprintRow] | None
+    evidence: Evidence
     sites: int | None  # None when there is no map or no facility list to count with
     holdings: tuple[uuid.UUID, ...]
 
@@ -476,11 +481,13 @@ async def list_events(
             sites = len(hit)
             for site in hit:
                 holdings.update(dict.fromkeys(_holdings_of(site, links)))
+        chosen = choose_version(versions[event.event_id], moment)
         out.append(
             EventSummary(
                 event,
-                choose_version(versions[event.event_id], moment),
+                chosen,
                 footprint,
+                weakest(chosen, footprint, snapshot),
                 sites,
                 tuple(holdings),
             )

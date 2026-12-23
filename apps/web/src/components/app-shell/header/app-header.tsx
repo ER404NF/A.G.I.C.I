@@ -2,7 +2,7 @@ import type { JSX } from 'react'
 import { Z } from '../../../lib/z-index'
 import { HeaderSearch } from './header-search'
 import { DemoNavButton } from './demo-nav-button'
-import { Bot, Settings, Users } from 'lucide-react'
+import { Bot, MapPinned, Settings, Users } from 'lucide-react'
 import { ROUTES } from '../../../router/routes'
 import { NavLinkButton } from './nav-link-button'
 import { NewsNavButton } from './news-nav-button'
@@ -28,6 +28,7 @@ export function AppHeader(): JSX.Element {
         <DemoNavButton />
         <NavLinkButton to={ROUTES.traders} label="AI traders" icon={Users} />
         <NewsNavButton />
+        <NavLinkButton to={ROUTES.exposure} label="Exposure" icon={MapPinned} />
         <NavLinkButton to={ROUTES.agent} label="Agent" icon={Bot} />
         <NavLinkButton to={ROUTES.settingsSetup} label="Setup" icon={Settings} />
         <SidebarToggle />

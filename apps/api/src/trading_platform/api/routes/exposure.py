@@ -30,9 +30,9 @@ from trading_platform.exposure.collector import Collector, TooManyRequests, User
 from trading_platform.exposure.holdings import (
     HoldingError,
     HoldingsService,
+    MatchReason,
     NotFound,
     OwnerName,
-    Reason,
 )
 from trading_platform.exposure.industries import industry
 from trading_platform.exposure.models import FacilitySnapshotRow, FootprintRow, SourceCheckRow
@@ -64,26 +64,26 @@ class _Model(BaseModel):
 # -- requests --------------------------------------------------------------------------------------
 
 
-class Switch(_Model):
+class ExposureSwitch(_Model):
     enabled: bool
 
 
-class HoldingAdd(_Model):
+class ExposureHoldingAdd(_Model):
     name: str = Field(min_length=1, max_length=400)
     ticker: str | None = Field(default=None, max_length=40)
     weight: Weight | None = None
 
 
-class HoldingsImport(_Model):
+class ExposureHoldingsImport(_Model):
     content: str = Field(min_length=1, max_length=1_000_000)
     apply: bool = False
 
 
-class OwnerSearch(_Model):
+class ExposureOwnerSearch(_Model):
     text: str = Field(min_length=1, max_length=200)
 
 
-class MatchDecision(_Model):
+class ExposureMatchDecision(_Model):
     holding_id: uuid.UUID
     owner_name: str = Field(min_length=1, max_length=1000)
     is_match: bool
@@ -92,18 +92,18 @@ class MatchDecision(_Model):
     valid_to: date | None = None
 
 
-class QuakeRequest(_Model):
+class ExposureQuakeRequest(_Model):
     usgs_event_id: str = Field(min_length=5, max_length=32)
 
 
-class YearRequest(_Model):
+class ExposureYearRequest(_Model):
     year: int = Field(ge=FIRST_YEAR, le=2100)
 
 
 # -- answers ---------------------------------------------------------------------------------------
 
 
-class SourceOut(_Model):
+class ExposureSourceOut(_Model):
     source_id: str
     name: str
     running: bool
@@ -114,13 +114,13 @@ class SourceOut(_Model):
     zone_only_alerts: int | None  # alerts that named zones only and are not shown
 
 
-class FacilityYearOut(_Model):
+class ExposureFacilityYearOut(_Model):
     year: int
     sites: int
     saved_at: UtcDatetime
 
 
-class RequestOut(_Model):
+class ExposureRequestOut(_Model):
     request_id: uuid.UUID
     kind: str
     what: str
@@ -129,16 +129,16 @@ class RequestOut(_Model):
     asked_at: UtcDatetime
 
 
-class StatusOut(_Model):
+class ExposureStatusOut(_Model):
     enabled: bool
     collecting: bool  # False when this server does not run the collector
-    sources: list[SourceOut]
-    facility_years: list[FacilityYearOut]
-    requests: list[RequestOut]
+    sources: list[ExposureSourceOut]
+    facility_years: list[ExposureFacilityYearOut]
+    requests: list[ExposureRequestOut]
     limits: list[str]
 
 
-class MatchOut(_Model):
+class ExposureMatchOut(_Model):
     match_id: uuid.UUID
     owner_name: str
     is_match: bool
@@ -148,20 +148,20 @@ class MatchOut(_Model):
     confirmed_at: UtcDatetime
 
 
-class HoldingOut(_Model):
+class ExposureHoldingOut(_Model):
     holding_id: uuid.UUID
     name: str
     ticker: str | None
     weight: str | None
     added_at: UtcDatetime
-    matches: list[MatchOut]
+    matches: list[ExposureMatchOut]
 
 
-class HoldingsOut(_Model):
-    holdings: list[HoldingOut]
+class ExposureHoldingsOut(_Model):
+    holdings: list[ExposureHoldingOut]
 
 
-class ImportLineOut(_Model):
+class ExposureImportLineOut(_Model):
     line: int
     name: str
     ticker: str | None
@@ -169,24 +169,24 @@ class ImportLineOut(_Model):
     problem: str | None
 
 
-class ImportOut(_Model):
+class ExposureImportOut(_Model):
     applied: bool
     good: int
-    lines: list[ImportLineOut]
+    lines: list[ExposureImportLineOut]
 
 
-class OwnerOut(_Model):
+class ExposureOwnerOut(_Model):
     name: str
     sites: int
     newest_year: int
-    reason: Reason | None = None
+    reason: MatchReason | None = None
 
 
-class OwnersOut(_Model):
-    owners: list[OwnerOut]
+class ExposureOwnersOut(_Model):
+    owners: list[ExposureOwnerOut]
 
 
-class EventOut(_Model):
+class ExposureEventOut(_Model):
     event_id: uuid.UUID
     kind: Kind
     source_event_id: str
@@ -202,16 +202,16 @@ class EventOut(_Model):
     holding_ids: list[uuid.UUID]
 
 
-class EventsOut(_Model):
-    events: list[EventOut]
+class ExposureEventsOut(_Model):
+    events: list[ExposureEventOut]
 
 
-class OwnerShareOut(_Model):
+class ExposureOwnerShareOut(_Model):
     name: str
     share: str | None
 
 
-class SiteOut(_Model):
+class ExposureSiteOut(_Model):
     facility_id: int
     name: str
     city: str | None
@@ -221,12 +221,12 @@ class SiteOut(_Model):
     industry_code: str
     industry: str
     value: float | None
-    owners: list[OwnerShareOut]
+    owners: list[ExposureOwnerShareOut]
     owner_note: str | None
     holding_ids: list[uuid.UUID]
 
 
-class HoldingHitOut(_Model):
+class ExposureHoldingHitOut(_Model):
     holding_id: uuid.UUID
     name: str
     ticker: str | None
@@ -236,18 +236,18 @@ class HoldingHitOut(_Model):
     known_later: bool
 
 
-class UnmatchedOut(_Model):
+class ExposureUnmatchedOut(_Model):
     name: str
     sites: int
 
 
-class RecordOut(_Model):
+class ExposureRecordOut(_Model):
     evidence: Evidence
     source_updated_at: UtcDatetime | None
     observed_at: UtcDatetime
 
 
-class FootprintOut(_Model):
+class ExposureFootprintOut(_Model):
     footprint_id: uuid.UUID
     product_id: str
     product_version: str | None
@@ -259,18 +259,18 @@ class FootprintOut(_Model):
     used: bool
 
 
-class YearOut(_Model):
+class ExposureYearOut(_Model):
     year: int
     available: bool
 
 
-class IndustryOut(_Model):
+class ExposureIndustryOut(_Model):
     code: str
     name: str
     sites: int
 
 
-class CoverageOut(_Model):
+class ExposureCoverageOut(_Model):
     sites_in_year: int
     sites_without_location: int
     sites_in_mapped_area: int
@@ -292,34 +292,34 @@ class ExposureOut(_Model):
     details: dict[str, Any]
     as_of: UtcDatetime | None
     evidence: Evidence
-    event_record: RecordOut
-    footprint_record: RecordOut | None
-    facility_record: RecordOut | None
+    event_record: ExposureRecordOut
+    footprint_record: ExposureRecordOut | None
+    facility_record: ExposureRecordOut | None
     facility_year: int | None
-    years: list[YearOut]
-    footprints: list[FootprintOut]
+    years: list[ExposureYearOut]
+    footprints: list[ExposureFootprintOut]
     minimum: float | None
-    sites: list[SiteOut]
-    holdings: list[HoldingHitOut]
-    unmatched_owners: list[UnmatchedOut]
-    industries: list[IndustryOut]
-    coverage: CoverageOut | None
+    sites: list[ExposureSiteOut]
+    holdings: list[ExposureHoldingHitOut]
+    unmatched_owners: list[ExposureUnmatchedOut]
+    industries: list[ExposureIndustryOut]
+    coverage: ExposureCoverageOut | None
     limits: list[str]
 
 
-class BandOut(_Model):
+class ExposureBandOut(_Model):
     value: int
     boxes: list[list[float]]  # [west, south, east, north]
 
 
-class AreaOut(_Model):
+class ExposureAreaOut(_Model):
     value: float | None
     rings: list[list[list[float]]]
 
 
-class MapOut(_Model):
-    bands: list[BandOut]
-    areas: list[AreaOut]
+class ExposureMapOut(_Model):
+    bands: list[ExposureBandOut]
+    areas: list[ExposureAreaOut]
 
 
 # -- helpers ---------------------------------------------------------------------------------------
@@ -354,8 +354,8 @@ async def _ready(request: Request, service: HoldingsService) -> Collector:
     return collector
 
 
-def _request_out(request: UserRequest) -> RequestOut:
-    return RequestOut(
+def _request_out(request: UserRequest) -> ExposureRequestOut:
+    return ExposureRequestOut(
         request_id=request.request_id,
         kind=request.kind,
         what=request.what,
@@ -373,8 +373,10 @@ def _not_future(as_of: datetime | None, clock: Clock) -> None:
 # -- status and switch -----------------------------------------------------------------------------
 
 
-@router.get("/status", response_model=StatusOut)
-async def get_status(request: Request, owner: Owner, session: Session, clock: Now) -> StatusOut:
+@router.get("/status", response_model=ExposureStatusOut)
+async def get_status(
+    request: Request, owner: Owner, session: Session, clock: Now
+) -> ExposureStatusOut:
     now = clock.now()
     collector = _collector(request)
     enabled = await _service(session, owner, clock).enabled()
@@ -391,7 +393,7 @@ async def get_status(request: Request, owner: Owner, session: Session, clock: No
         good = check.last_success_at if check else None
         late = good is None or now - good > policy.EVERY[source_id] * policy.STALE_INTERVALS
         sources.append(
-            SourceOut(
+            ExposureSourceOut(
                 source_id=source_id,
                 name=name,
                 running=collector is not None and source_id in collector.running,
@@ -407,12 +409,12 @@ async def get_status(request: Request, owner: Owner, session: Session, clock: No
         select(FacilitySnapshotRow).order_by(FacilitySnapshotRow.observed_at)
     ):
         newest[row.reporting_year] = row
-    return StatusOut(
+    return ExposureStatusOut(
         enabled=enabled,
         collecting=collector is not None,
         sources=sources,
         facility_years=[
-            FacilityYearOut(year=year, sites=row.row_count, saved_at=row.observed_at)
+            ExposureFacilityYearOut(year=year, sites=row.row_count, saved_at=row.observed_at)
             for year, row in sorted(newest.items(), reverse=True)
         ],
         requests=[_request_out(r) for r in collector.requests()] if collector else [],
@@ -422,7 +424,7 @@ async def get_status(request: Request, owner: Owner, session: Session, clock: No
 
 @router.put("/enabled", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Csrf])
 async def set_enabled(
-    body: Switch, request: Request, owner: Owner, session: Session, clock: Now
+    body: ExposureSwitch, request: Request, owner: Owner, session: Session, clock: Now
 ) -> Response:
     await _service(session, owner, clock).switch(body.enabled)
     await session.commit()
@@ -440,10 +442,10 @@ async def check_now(request: Request, owner: Owner, session: Session, clock: Now
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/requests/earthquake", response_model=RequestOut, dependencies=[Csrf])
+@router.post("/requests/earthquake", response_model=ExposureRequestOut, dependencies=[Csrf])
 async def request_earthquake(
-    body: QuakeRequest, request: Request, owner: Owner, session: Session, clock: Now
-) -> RequestOut:
+    body: ExposureQuakeRequest, request: Request, owner: Owner, session: Session, clock: Now
+) -> ExposureRequestOut:
     """USGS sees which past earthquake was asked for; the page says so."""
 
     event_id = body.usgs_event_id.strip().lower()
@@ -458,10 +460,10 @@ async def request_earthquake(
         raise ApiError(ErrorCode.RATE_LIMITED, str(exc)) from None
 
 
-@router.post("/requests/facility-year", response_model=RequestOut, dependencies=[Csrf])
+@router.post("/requests/facility-year", response_model=ExposureRequestOut, dependencies=[Csrf])
 async def request_facility_year(
-    body: YearRequest, request: Request, owner: Owner, session: Session, clock: Now
-) -> RequestOut:
+    body: ExposureYearRequest, request: Request, owner: Owner, session: Session, clock: Now
+) -> ExposureRequestOut:
     if body.year > clock.now().year:
         raise ApiError(ErrorCode.VALIDATION_ERROR, "That year has not happened yet.")
     collector = await _ready(request, _service(session, owner, clock))
@@ -474,14 +476,14 @@ async def request_facility_year(
 # -- holdings and matches --------------------------------------------------------------------------
 
 
-@router.get("/holdings", response_model=HoldingsOut)
-async def get_holdings(owner: Owner, session: Session, clock: Now) -> HoldingsOut:
+@router.get("/holdings", response_model=ExposureHoldingsOut)
+async def get_holdings(owner: Owner, session: Session, clock: Now) -> ExposureHoldingsOut:
     service = _service(session, owner, clock)
     rows = await service.holdings()
-    matches: dict[uuid.UUID, list[MatchOut]] = {}
+    matches: dict[uuid.UUID, list[ExposureMatchOut]] = {}
     for match in await service.matches([row.holding_id for row in rows]):
         matches.setdefault(match.holding_id, []).append(
-            MatchOut(
+            ExposureMatchOut(
                 match_id=match.match_id,
                 owner_name=match.owner_name,
                 is_match=match.decision == "MATCH",
@@ -491,9 +493,9 @@ async def get_holdings(owner: Owner, session: Session, clock: Now) -> HoldingsOu
                 confirmed_at=match.confirmed_at,
             )
         )
-    return HoldingsOut(
+    return ExposureHoldingsOut(
         holdings=[
-            HoldingOut(
+            ExposureHoldingOut(
                 holding_id=row.holding_id,
                 name=row.name,
                 ticker=row.ticker,
@@ -507,7 +509,9 @@ async def get_holdings(owner: Owner, session: Session, clock: Now) -> HoldingsOu
 
 
 @router.post("/holdings", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Csrf])
-async def add_holding(body: HoldingAdd, owner: Owner, session: Session, clock: Now) -> Response:
+async def add_holding(
+    body: ExposureHoldingAdd, owner: Owner, session: Session, clock: Now
+) -> Response:
     try:
         await _service(session, owner, clock).add(body.name, body.ticker, body.weight)
     except HoldingError as exc:
@@ -516,10 +520,10 @@ async def add_holding(body: HoldingAdd, owner: Owner, session: Session, clock: N
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/holdings/import", response_model=ImportOut, dependencies=[Csrf])
+@router.post("/holdings/import", response_model=ExposureImportOut, dependencies=[Csrf])
 async def import_holdings(
-    body: HoldingsImport, owner: Owner, session: Session, clock: Now
-) -> ImportOut:
+    body: ExposureHoldingsImport, owner: Owner, session: Session, clock: Now
+) -> ExposureImportOut:
     """Check first (``apply`` false), then apply. Lines with a problem are never added."""
 
     try:
@@ -527,11 +531,11 @@ async def import_holdings(
     except HoldingError as exc:
         raise _refused(exc) from None
     await session.commit()
-    return ImportOut(
+    return ExposureImportOut(
         applied=body.apply,
         good=sum(line.problem is None for line in lines),
         lines=[
-            ImportLineOut(
+            ExposureImportLineOut(
                 line=line.line,
                 name=line.name,
                 ticker=line.ticker,
@@ -557,33 +561,37 @@ async def remove_holding(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-def _owner_out(owner: OwnerName, reason: Reason | None = None) -> OwnerOut:
-    return OwnerOut(
+def _owner_out(owner: OwnerName, reason: MatchReason | None = None) -> ExposureOwnerOut:
+    return ExposureOwnerOut(
         name=owner.name, sites=owner.facilities, newest_year=owner.newest_year, reason=reason
     )
 
 
-@router.get("/holdings/{holding_id}/suggestions", response_model=OwnersOut)
+@router.get("/holdings/{holding_id}/suggestions", response_model=ExposureOwnersOut)
 async def get_suggestions(
     holding_id: uuid.UUID, owner: Owner, session: Session, clock: Now
-) -> OwnersOut:
+) -> ExposureOwnersOut:
     try:
         found = await _service(session, owner, clock).suggestions(holding_id)
     except HoldingError as exc:
         raise _refused(exc) from None
-    return OwnersOut(owners=[_owner_out(s.owner, s.reason) for s in found])
+    return ExposureOwnersOut(owners=[_owner_out(s.owner, s.reason) for s in found])
 
 
-@router.post("/owners/search", response_model=OwnersOut, dependencies=[Csrf])
-async def search_owners(body: OwnerSearch, owner: Owner, session: Session, clock: Now) -> OwnersOut:
+@router.post("/owners/search", response_model=ExposureOwnersOut, dependencies=[Csrf])
+async def search_owners(
+    body: ExposureOwnerSearch, owner: Owner, session: Session, clock: Now
+) -> ExposureOwnersOut:
     """A POST although it changes nothing: the words typed must not be part of an address."""
 
     found = await _service(session, owner, clock).search(body.text)
-    return OwnersOut(owners=[_owner_out(o) for o in found])
+    return ExposureOwnersOut(owners=[_owner_out(o) for o in found])
 
 
 @router.post("/matches", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Csrf])
-async def decide_match(body: MatchDecision, owner: Owner, session: Session, clock: Now) -> Response:
+async def decide_match(
+    body: ExposureMatchDecision, owner: Owner, session: Session, clock: Now
+) -> Response:
     try:
         await _service(session, owner, clock).decide(
             body.holding_id,
@@ -614,7 +622,7 @@ async def undo_match(match_id: uuid.UUID, owner: Owner, session: Session, clock:
 # -- events ----------------------------------------------------------------------------------------
 
 
-@router.get("/events", response_model=EventsOut)
+@router.get("/events", response_model=ExposureEventsOut)
 async def get_events(
     owner: Owner,
     session: Session,
@@ -622,14 +630,14 @@ async def get_events(
     as_of: AwareDatetime | None = None,
     kind: Kind | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
-) -> EventsOut:
+) -> ExposureEventsOut:
     _not_future(as_of, clock)
     found = await list_events(
         session, owner.id, now=clock.now(), as_of=as_of, kind=kind, limit=limit
     )
-    return EventsOut(
+    return ExposureEventsOut(
         events=[
-            EventOut(
+            ExposureEventOut(
                 event_id=item.event.event_id,
                 kind=item.event.kind,  # type: ignore[arg-type]  # the table allows only these
                 source_event_id=item.event.source_event_id,
@@ -639,7 +647,7 @@ async def get_events(
                 latitude=item.version.row.latitude,
                 longitude=item.version.row.longitude,
                 details=item.version.row.details,
-                evidence=item.version.evidence,
+                evidence=item.evidence,
                 has_map=item.footprint is not None,
                 sites=item.sites,
                 holding_ids=list(item.holdings),
@@ -649,7 +657,7 @@ async def get_events(
     )
 
 
-class ViewQuery(_Model):
+class ExposureViewQuery(_Model):
     as_of: AwareDatetime | None = None
     year: int | None = Field(default=None, ge=FIRST_YEAR, le=2100)
     footprint_id: uuid.UUID | None = None
@@ -658,7 +666,7 @@ class ViewQuery(_Model):
 
 
 async def _view(
-    session: AsyncSession, owner: User, clock: Clock, event_id: uuid.UUID, query: ViewQuery
+    session: AsyncSession, owner: User, clock: Clock, event_id: uuid.UUID, query: ExposureViewQuery
 ) -> ExposureView:
     _not_future(query.as_of, clock)
     try:
@@ -686,7 +694,7 @@ async def get_event(
     owner: Owner,
     session: Session,
     clock: Now,
-    query: Annotated[ViewQuery, Query()],
+    query: Annotated[ExposureViewQuery, Query()],
 ) -> ExposureOut:
     return _exposure_out(await _view(session, owner, clock, event_id, query))
 
@@ -697,7 +705,7 @@ async def get_report(
     owner: Owner,
     session: Session,
     clock: Now,
-    query: Annotated[ViewQuery, Query()],
+    query: Annotated[ExposureViewQuery, Query()],
 ) -> Response:
     """One self-contained page to keep or print."""
 
@@ -711,7 +719,7 @@ async def get_sites_csv(
     owner: Owner,
     session: Session,
     clock: Now,
-    query: Annotated[ViewQuery, Query()],
+    query: Annotated[ExposureViewQuery, Query()],
 ) -> Response:
     view = await _view(session, owner, clock, event_id, query)
     return _file(report.sites_csv(view), "text/csv", "exposure-sites.csv")
@@ -728,8 +736,8 @@ def _file(content: str, media_type: str, name: str) -> Response:
     )
 
 
-@router.get("/footprints/{footprint_id}/map", response_model=MapOut)
-async def get_map(footprint_id: uuid.UUID, _owner: Owner, session: Session) -> MapOut:
+@router.get("/footprints/{footprint_id}/map", response_model=ExposureMapOut)
+async def get_map(footprint_id: uuid.UUID, _owner: Owner, session: Session) -> ExposureMapOut:
     """The affected area for drawing. Thinned for the screen; no site's value comes from this."""
 
     if await session.get(FootprintRow, footprint_id) is None:
@@ -737,8 +745,12 @@ async def get_map(footprint_id: uuid.UUID, _owner: Owner, session: Session) -> M
     shape = shape_of(await load_shape(session, footprint_id))
     if isinstance(shape, IntensityGrid):
         bands = shape.bands(4)
-        return MapOut(bands=[BandOut(value=v, boxes=b) for v, b in sorted(bands.items())], areas=[])
-    return MapOut(bands=[], areas=[AreaOut(value=a.value, rings=a.rings) for a in shape])
+        return ExposureMapOut(
+            bands=[ExposureBandOut(value=v, boxes=b) for v, b in sorted(bands.items())], areas=[]
+        )
+    return ExposureMapOut(
+        bands=[], areas=[ExposureAreaOut(value=a.value, rings=a.rings) for a in shape]
+    )
 
 
 def _exposure_out(view: ExposureView) -> ExposureOut:
@@ -755,27 +767,27 @@ def _exposure_out(view: ExposureView) -> ExposureOut:
         details=version.row.details,
         as_of=view.as_of,
         evidence=view.evidence,
-        event_record=RecordOut(
+        event_record=ExposureRecordOut(
             evidence=version.evidence,
             source_updated_at=version.row.source_updated_at,
             observed_at=version.row.observed_at,
         ),
-        footprint_record=RecordOut(
+        footprint_record=ExposureRecordOut(
             evidence=footprint.evidence,
             source_updated_at=footprint.row.source_updated_at,
             observed_at=footprint.row.observed_at,
         )
         if footprint
         else None,
-        facility_record=RecordOut(
+        facility_record=ExposureRecordOut(
             evidence=snapshot.evidence, source_updated_at=None, observed_at=snapshot.row.observed_at
         )
         if snapshot
         else None,
         facility_year=snapshot.row.reporting_year if snapshot else None,
-        years=[YearOut(year=year, available=available) for year, available in view.years],
+        years=[ExposureYearOut(year=year, available=available) for year, available in view.years],
         footprints=[
-            FootprintOut(
+            ExposureFootprintOut(
                 footprint_id=row.footprint_id,
                 product_id=row.product_id,
                 product_version=row.product_version,
@@ -790,7 +802,7 @@ def _exposure_out(view: ExposureView) -> ExposureOut:
         ],
         minimum=view.minimum,
         sites=[
-            SiteOut(
+            ExposureSiteOut(
                 facility_id=hit.site.facility_id,
                 name=hit.site.name,
                 city=hit.site.city,
@@ -800,14 +812,17 @@ def _exposure_out(view: ExposureView) -> ExposureOut:
                 industry_code=industry(hit.site.naics_code)[0],
                 industry=industry(hit.site.naics_code)[1],
                 value=hit.value,
-                owners=[OwnerShareOut(name=o.name, share=_text(o.share)) for o in hit.site.owners],
+                owners=[
+                    ExposureOwnerShareOut(name=o.name, share=_text(o.share))
+                    for o in hit.site.owners
+                ],
                 owner_note=hit.site.owner_note,
                 holding_ids=list(hit.holdings),
             )
             for hit in view.hits
         ],
         holdings=[
-            HoldingHitOut(
+            ExposureHoldingHitOut(
                 holding_id=h.holding.holding_id,
                 name=h.holding.name,
                 ticker=h.holding.ticker,
@@ -818,11 +833,11 @@ def _exposure_out(view: ExposureView) -> ExposureOut:
             )
             for h in view.holdings
         ],
-        unmatched_owners=[UnmatchedOut(name=o.name, sites=o.sites) for o in view.unmatched],
+        unmatched_owners=[ExposureUnmatchedOut(name=o.name, sites=o.sites) for o in view.unmatched],
         industries=[
-            IndustryOut(code=code, name=name, sites=count)
+            ExposureIndustryOut(code=code, name=name, sites=count)
             for code, name, count in industries_of(view.hits)
         ],
-        coverage=CoverageOut(**vars(view.coverage)) if view.coverage else None,
+        coverage=ExposureCoverageOut(**vars(view.coverage)) if view.coverage else None,
         limits=report.limits(view.event.kind),
     )

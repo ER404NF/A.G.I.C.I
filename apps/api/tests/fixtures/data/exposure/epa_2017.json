@@ -1,0 +1,68 @@
+[
+ {
+  "facility_id": 1002897,
+  "facility_name": "RIDGECREST-INYOKERN SANITARY LANDFILL",
+  "city": "RIDGECREST",
+  "state": "CA",
+  "latitude": 35.6029,
+  "longitude": -117.7388,
+  "naics_code": "562212",
+  "year": 2017,
+  "parent_company": "Kern County Waste Management Department (100%);"
+ },
+ {
+  "facility_id": 1004830,
+  "facility_name": "ACE Cogeneration Company",
+  "city": "Trona",
+  "state": "CA",
+  "latitude": 35.7655,
+  "longitude": -117.3821,
+  "naics_code": "221112",
+  "year": 2017,
+  "parent_company": "ACE Cogeneration Company (100%);"
+ },
+ {
+  "facility_id": 1005308,
+  "facility_name": "Searles Valley Minerals",
+  "city": "Trona",
+  "state": "CA",
+  "latitude": 35.7633,
+  "longitude": -117.3803,
+  "naics_code": "212391",
+  "year": 2017,
+  "parent_company": "SEARLES VALLEY MINERALS INC (100%)"
+ },
+ {
+  "facility_id": 1000088,
+  "facility_name": "GSA Central Heating",
+  "city": "WASHINGTON",
+  "state": "DC",
+  "latitude": 38.8856,
+  "longitude": -77.0244,
+  "naics_code": "221330",
+  "year": 2017,
+  "parent_company": "US GOVERNMENT (%)"
+ },
+ {
+  "facility_id": 1000647,
+  "facility_name": "Vienna",
+  "city": "VIENNA",
+  "state": "MD",
+  "latitude": 38.4878,
+  "longitude": -75.8208,
+  "naics_code": "221112",
+  "year": 2017,
+  "parent_company": null
+ },
+ {
+  "facility_id": 1000051,
+  "facility_name": "Mariposa Energy, LLC",
+  "city": "Byron",
+  "state": "CA",
+  "latitude": 37.7965,
+  "longitude": -121.6049,
+  "naics_code": "221112",
+  "year": 2017,
+  "parent_company": "MITSUBISHI CORP (AMERICAS) (100%)"
+ }
+]
