@@ -31,7 +31,7 @@ export function HeaderSearch(): JSX.Element {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 justify-end">
+    <div className="flex shrink-0 grow justify-end">
       <Dialog.Root
         open={state.compactSearchOpen}
         onOpenChange={(open) =>

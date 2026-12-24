@@ -1,0 +1,121 @@
+{
+ "type": "Feature",
+ "id": "ci38457511",
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -117.5993333,
+   35.7695,
+   8
+  ]
+ },
+ "properties": {
+  "mag": 7.1,
+  "place": "Ridgecrest Earthquake Sequence",
+  "time": 1562383193040,
+  "updated": 1796311734745,
+  "status": "reviewed",
+  "types": ",dyfi,earthquake-name,event-sequence,finite-fault,focal-mechanism,general-link,general-text,geoserve,ground-failure,impact-text,losspager,moment-tensor,nearby-cities,oaf,origin,phase-data,poster,scitech-link,shakemap,",
+  "type": "earthquake",
+  "title": "M 7.1 - Ridgecrest Earthquake Sequence",
+  "products": {
+   "shakemap": [
+    {
+     "id": "urn:usgs-product:atlas:shakemap:ci38457511:1594160054783",
+     "source": "atlas",
+     "code": "ci38457511",
+     "updateTime": 1594160054783,
+     "status": "UPDATE",
+     "preferredWeight": 322,
+     "properties": {
+      "map-status": "automatic",
+      "maxmmi": "8.73",
+      "process-timestamp": "2020-06-03T01:17:33Z",
+      "review-status": "automatic",
+      "version": "1"
+     },
+     "contents": {
+      "download/grid.xml": {
+       "contentType": "application/xml",
+       "lastModified": 1591147278000,
+       "length": 16565257,
+       "url": "https://earthquake.usgs.gov/product/shakemap/ci38457511/atlas/1594160054783/download/grid.xml",
+       "sha256": "9PvPNukJiWPdwuqCZWl0wmi1DfXf20m5v5/65y6o4wY="
+      }
+     }
+    },
+    {
+     "id": "urn:usgs-product:ci:shakemap:ci38457511:1796311734745",
+     "source": "ci",
+     "code": "ci38457511",
+     "updateTime": 1796311734745,
+     "status": "UPDATE",
+     "preferredWeight": 231,
+     "properties": {
+      "map-status": "automatic",
+      "maxmmi": "8.933",
+      "process-timestamp": "2026-12-01T18:25:08Z",
+      "review-status": "automatic",
+      "version": "1"
+     },
+     "contents": {
+      "download/grid.xml": {
+       "contentType": "application/xml",
+       "lastModified": 1796149574000,
+       "length": 30748963,
+       "url": "https://earthquake.usgs.gov/product/shakemap/ci38457511/ci/1796311734745/download/grid.xml",
+       "sha256": "NpIE2lzU4gGNtL65m1XCDeOfKitGaRh5ZvqlvtYurpM="
+      }
+     }
+    },
+    {
+     "id": "urn:usgs-product:us:shakemap:ci38457511:1565900214365",
+     "source": "us",
+     "code": "ci38457511",
+     "updateTime": 1565900214365,
+     "status": "UPDATE",
+     "preferredWeight": 124,
+     "properties": {
+      "map-status": "automatic",
+      "maxmmi": "8.649",
+      "process-timestamp": "2019-08-15T20:09:25Z",
+      "review-status": "automatic",
+      "version": "7"
+     },
+     "contents": {
+      "download/grid.xml": {
+       "contentType": "application/xml",
+       "lastModified": 1565899797000,
+       "length": 16575318,
+       "url": "https://earthquake.usgs.gov/product/shakemap/ci38457511/us/1565900214365/download/grid.xml",
+       "sha256": "8O/7mv0TnsGZ2NOtf2uKpakDXWEevC17aeyoAav8Ztg="
+      }
+     }
+    },
+    {
+     "id": "urn:usgs-product:cgs:shakemap:ci38457511:1562695476308",
+     "source": "cgs",
+     "code": "ci38457511",
+     "updateTime": 1562695476308,
+     "status": "UPDATE",
+     "preferredWeight": 122,
+     "properties": {
+      "map-status": "RELEASED",
+      "maxmmi": "9.1",
+      "process-timestamp": "2019-07-09T17:52:00Z",
+      "version": "10"
+     },
+     "contents": {
+      "download/grid.xml": {
+       "contentType": "application/octet-stream",
+       "lastModified": 1562695384000,
+       "length": 73045053,
+       "url": "https://earthquake.usgs.gov/product/shakemap/ci38457511/cgs/1562695476308/download/grid.xml",
+       "sha256": "llyF1PGh4UWSjA3NoXHm0BR9hBX+e2NF2xneGl2fs5Q="
+      }
+     }
+    }
+   ]
+  }
+ }
+}

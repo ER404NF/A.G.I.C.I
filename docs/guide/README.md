@@ -9,6 +9,7 @@ For A.G.I.C.I. 0.1.0, a beta for Windows with virtual money only.
 5. [Local AI and AI traders](ai.md): what your computer needs, Ollama, the research assistant
 6. [Free keys](keys.md): Tiingo for currency charts, NVIDIA for the assistant
 7. [Backup, update, remove](backup-update-remove.md)
-8. [Troubleshooting](troubleshooting.md): common problems and where the logs are
+8. [Physical exposure](exposure.md): which US industrial sites an event reached, and your holdings. Not in 0.1.0
+9. [Troubleshooting](troubleshooting.md): common problems and where the logs are
 
 Also: [privacy](../../PRIVACY.md) and [disclaimer](../../DISCLAIMER.md).

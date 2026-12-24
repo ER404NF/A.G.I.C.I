@@ -19,6 +19,7 @@ from trading_platform.db.models.job import Job
 from trading_platform.db.models.user import User
 from trading_platform.drawings import models as _drawing_models  # noqa: F401
 from trading_platform.execution import models as _execution_models  # noqa: F401
+from trading_platform.exposure import models as _exposure_models  # noqa: F401
 from trading_platform.fundamentals import models as _fundamentals_models  # noqa: F401
 from trading_platform.indicators import layout_models as _indicator_layout_models  # noqa: F401
 from trading_platform.instruments import models as _instrument_models  # noqa: F401

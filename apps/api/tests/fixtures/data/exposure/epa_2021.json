@@ -1,0 +1,200 @@
+[
+ {
+  "facility_id": 1010335,
+  "facility_name": "Avalon CGF 1",
+  "city": "Kermit",
+  "state": "TX",
+  "latitude": 31.87186,
+  "longitude": -103.70185,
+  "naics_code": "211111",
+  "year": 2021,
+  "parent_company": "ANADARKO PETROLEUM CORP (100%)"
+ },
+ {
+  "facility_id": 1010691,
+  "facility_name": "Red Bluff Processing Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.877504,
+  "longitude": -103.937602,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "ENERGY TRANSFER LP (100%)"
+ },
+ {
+  "facility_id": 1010768,
+  "facility_name": "Ramsey Gas Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.877504,
+  "longitude": -103.937602,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "WESTERN MIDSTREAM PARTNERS LP (100%)"
+ },
+ {
+  "facility_id": 1011544,
+  "facility_name": "Delaware Compressor Station",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.59566,
+  "longitude": -104.07326,
+  "naics_code": "211111",
+  "year": 2021,
+  "parent_company": "REGENCY ENERGY PARTNERS LP (100%)"
+ },
+ {
+  "facility_id": 1012161,
+  "facility_name": "Hidalgo Cryogenic Gas Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.833072,
+  "longitude": -104.241394,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "MPLX LP (100%)"
+ },
+ {
+  "facility_id": 1012632,
+  "facility_name": "CR Permian Basin #430 G&B",
+  "city": "Pecos",
+  "state": "TX",
+  "latitude": 31.6428,
+  "longitude": -103.8597,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "EAGLECLAW MIDSTREAM SERVICES LLC (100%)"
+ },
+ {
+  "facility_id": 1013400,
+  "facility_name": "Orla Gas Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.809405,
+  "longitude": -103.895227,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "ENTERPRISE PRODUCTS PARTNERS LP (100%)"
+ },
+ {
+  "facility_id": 1013418,
+  "facility_name": "Sierra Grande Gas Processing Plant",
+  "city": "Pecos",
+  "state": "TX",
+  "latitude": 31.791256,
+  "longitude": -104.108766,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "EAGLECLAW MIDSTREAM SERVICES LLC (80%); SILVERBACK MIDSTREAM LLC (20%)"
+ },
+ {
+  "facility_id": 1013786,
+  "facility_name": "Peregrine Gas Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.82524,
+  "longitude": -103.90894,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "TARGA RESOURCES CORP (100%)"
+ },
+ {
+  "facility_id": 1013892,
+  "facility_name": "Bpx Energy Permian Basin Gathering & Boosting",
+  "city": "pecos",
+  "state": "TX",
+  "latitude": 31.8596,
+  "longitude": -104.01947,
+  "naics_code": "486210",
+  "year": 2021,
+  "parent_company": "BP AMERICA INC (100%)"
+ },
+ {
+  "facility_id": 1014335,
+  "facility_name": "Cardinal Delaware Basin - Pecos Gas Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.82524,
+  "longitude": -103.90894,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "MEDALLION MIDSTREAM 2 LLC (100%)"
+ },
+ {
+  "facility_id": 1014368,
+  "facility_name": "County Line Processing Plant",
+  "city": "Orla",
+  "state": "TX",
+  "latitude": 31.870244,
+  "longitude": -103.868664,
+  "naics_code": "211130",
+  "year": 2021,
+  "parent_company": "ALINDA CAPITAL PARTNERS LLC (100%)"
+ },
+ {
+  "facility_id": 1000088,
+  "facility_name": "GSA Central Heating",
+  "city": "WASHINGTON",
+  "state": "DC",
+  "latitude": 38.8856,
+  "longitude": -77.0244,
+  "naics_code": "221330",
+  "year": 2021,
+  "parent_company": "US GOVERNMENT (%)"
+ },
+ {
+  "facility_id": 1000647,
+  "facility_name": "Vienna",
+  "city": "VIENNA",
+  "state": "MD",
+  "latitude": 38.4878,
+  "longitude": -75.8208,
+  "naics_code": "221112",
+  "year": 2021,
+  "parent_company": null
+ },
+ {
+  "facility_id": 1000051,
+  "facility_name": "Mariposa Energy, LLC",
+  "city": "Byron",
+  "state": "CA",
+  "latitude": 37.7965,
+  "longitude": -121.6049,
+  "naics_code": "221112",
+  "year": 2021,
+  "parent_company": "MITSUBISHI CORP (AMERICAS) (100%)"
+ },
+ {
+  "facility_id": 1000184,
+  "facility_name": "DARTCO OF TEXAS WAXAHACHIE SITE",
+  "city": "WAXAHACHIE",
+  "state": "TX",
+  "latitude": 32.426944,
+  "longitude": -96.85,
+  "naics_code": "326140",
+  "year": 2021,
+  "parent_company": "DART CONTAINER CORP (96%); DART CONTAINER CORP (96%)"
+ },
+ {
+  "facility_id": 1008221,
+  "facility_name": "Apache Corp. Central - E. Texas Basin 260",
+  "city": "Tulsa",
+  "state": "OK",
+  "latitude": 36.073218,
+  "longitude": -95.922258,
+  "naics_code": "211111",
+  "year": 2021,
+  "parent_company": "APACHE CORP (100%);"
+ },
+ {
+  "facility_id": 1001051,
+  "facility_name": "Scherer",
+  "city": "JULIETTE",
+  "state": "GA",
+  "latitude": 33.0583,
+  "longitude": -83.8072,
+  "naics_code": "221112",
+  "year": 2021,
+  "parent_company": "JACKSONVILLE ELECTRIC AUTHORITY (6%); OGLETHORPE POWER CORP (30%); THE SOUTHERN CO (29%); NEXTERA ENERGY INC (19%); MUNICIPAL ELECTRIC AUTHORITY OF GEORGIA (15%); CITY OF DALTON (1%)"
+ }
+]

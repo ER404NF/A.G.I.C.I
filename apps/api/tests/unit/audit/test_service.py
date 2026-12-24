@@ -29,6 +29,12 @@ def test_all_nine_m1_audit_events_are_present() -> None:
     assert required <= {event.value for event in AuditEventName}
     extensions = {event.value for event in AuditEventName} - required
     assert extensions == {
+        # physical exposure (ADR-0105): switched on or off, holdings changed, an owner match decided
+        # or undone; the entries carry no holding or owner name
+        "exposure.holdings_changed",
+        "exposure.match_confirmed",
+        "exposure.match_undone",
+        "exposure.switched",
         "instrument.candidate_approved",
         "instrument.candidate_rejected",
         "instrument.lifecycle_set",

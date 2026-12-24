@@ -43,9 +43,12 @@ from trading_platform.core.logging import (
     log_event,
 )
 from trading_platform.core.rate_limit import InProcessRateLimiter
+from trading_platform.data_sources.config_loader import load_registry_from_yaml
+from trading_platform.data_sources.directory_fetch import HttpDirectoryFetcher
 from trading_platform.db.engine import create_database_engine
 from trading_platform.db.session import create_session_factory
 from trading_platform.execution.engine import DemoEngine
+from trading_platform.exposure.collector import build_collector
 from trading_platform.health.router import router as health_router
 from trading_platform.instruments.fx_pairs import ensure_fx_pairs
 from trading_platform.local_ai.hardware import detect_hardware
@@ -200,6 +203,21 @@ def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncCont
             engine = DemoEngine(app.state.session_factory, app.state.market_data_bus, resolver_for)
             app.state.demo_engine = engine
             demo_task = asyncio.create_task(engine.run(demo_stop), name="demo-trading-engine")
+        # ADR-0105: physical exposure. It contacts nothing until the user turns the page on.
+        exposure_stop = asyncio.Event()
+        exposure_task: asyncio.Task[None] | None = None
+        exposure_fetcher: HttpDirectoryFetcher | None = None
+        app.state.exposure_collector = None
+        if settings.exposure_collector_enabled:
+            collector, exposure_fetcher = build_collector(
+                app.state.session_factory,
+                SystemClock(),
+                load_registry_from_yaml(settings.data_source_config),
+            )
+            app.state.exposure_collector = collector
+            exposure_task = asyncio.create_task(
+                collector.run(exposure_stop), name="exposure-collector"
+            )
         # how many assistant chats may run at once follows this computer (local_ai), never fewer
         # than the limiter's own floor of one
         apply_chat_limit(get_run_limiter(), detect_hardware())
@@ -212,6 +230,14 @@ def _build_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncCont
         app.state.shutting_down = True
         # assistant runs belong to the server, so they must be stopped before the database goes
         await get_run_manager().shutdown()
+        exposure_stop.set()
+        if exposure_task is not None:
+            try:
+                await asyncio.wait_for(exposure_task, timeout=LIVE_STOP_GRACE_SECONDS)
+            except TimeoutError:
+                logger.warning("the exposure collector did not stop in time and was cancelled")
+        if exposure_fetcher is not None:
+            await exposure_fetcher.aclose()
         demo_stop.set()
         if demo_task is not None:  # before the feed it listens to goes away
             try:

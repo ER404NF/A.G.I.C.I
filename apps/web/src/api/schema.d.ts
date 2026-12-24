@@ -724,6 +724,314 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exposure/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Status */
+        get: operations["get_status_api_v1_exposure_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Enabled */
+        put: operations["set_enabled_api_v1_exposure_enabled_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/check-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Now
+         * @description Asks the earthquake, alert and storm feeds now. EPA's yearly list keeps its weekly check.
+         */
+        post: operations["check_now_api_v1_exposure_check_now_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/requests/earthquake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Earthquake
+         * @description USGS sees which past earthquake was asked for; the page says so.
+         */
+        post: operations["request_earthquake_api_v1_exposure_requests_earthquake_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/requests/facility-year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Facility Year */
+        post: operations["request_facility_year_api_v1_exposure_requests_facility_year_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Holdings */
+        get: operations["get_holdings_api_v1_exposure_holdings_get"];
+        put?: never;
+        /** Add Holding */
+        post: operations["add_holding_api_v1_exposure_holdings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/holdings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Holdings
+         * @description Check first (``apply`` false), then apply. Lines with a problem are never added.
+         */
+        post: operations["import_holdings_api_v1_exposure_holdings_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/holdings/{holding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Holding */
+        delete: operations["remove_holding_api_v1_exposure_holdings__holding_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/holdings/{holding_id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suggestions */
+        get: operations["get_suggestions_api_v1_exposure_holdings__holding_id__suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/owners/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search Owners
+         * @description A POST although it changes nothing: the words typed must not be part of an address.
+         */
+        post: operations["search_owners_api_v1_exposure_owners_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Match */
+        post: operations["decide_match_api_v1_exposure_matches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/matches/{match_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Match */
+        post: operations["undo_match_api_v1_exposure_matches__match_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Events */
+        get: operations["get_events_api_v1_exposure_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_v1_exposure_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/events/{event_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report
+         * @description One self-contained page to keep or print.
+         */
+        get: operations["get_report_api_v1_exposure_events__event_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/events/{event_id}/sites.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sites Csv */
+        get: operations["get_sites_csv_api_v1_exposure_events__event_id__sites_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exposure/footprints/{footprint_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Map
+         * @description The affected area for drawing. Thinned for the screen; no site's value comes from this.
+         */
+        get: operations["get_map_api_v1_exposure_footprints__footprint_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setup": {
         parameters: {
             query?: never;
@@ -3046,6 +3354,11 @@ export interface components {
             /** Note */
             note: string | null;
         };
+        /**
+         * Evidence
+         * @enum {string}
+         */
+        Evidence: "OBSERVED" | "RECONSTRUCTED";
         /** EvidencePackage */
         EvidencePackage: {
             /**
@@ -3083,6 +3396,472 @@ export interface components {
             covered_seconds: number;
             /** Complete */
             complete: boolean;
+        };
+        /** ExposureAreaOut */
+        ExposureAreaOut: {
+            /** Value */
+            value: number | null;
+            /** Rings */
+            rings: number[][][];
+        };
+        /** ExposureBandOut */
+        ExposureBandOut: {
+            /** Value */
+            value: number;
+            /** Boxes */
+            boxes: number[][];
+        };
+        /** ExposureCoverageOut */
+        ExposureCoverageOut: {
+            /** Sites In Year */
+            sites_in_year: number;
+            /** Sites Without Location */
+            sites_without_location: number;
+            /** Sites In Mapped Area */
+            sites_in_mapped_area: number;
+            /** Sites Affected */
+            sites_affected: number;
+            /** Affected Without Owner */
+            affected_without_owner: number;
+            /** Holdings */
+            holdings: number;
+            /** Holdings Without Match */
+            holdings_without_match: number;
+        };
+        /** ExposureEventOut */
+        ExposureEventOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "EARTHQUAKE" | "WEATHER_ALERT" | "STORM";
+            /** Source Event Id */
+            source_event_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            evidence: components["schemas"]["Evidence"];
+            /** Has Map */
+            has_map: boolean;
+            /** Sites */
+            sites: number | null;
+            /** Holding Ids */
+            holding_ids: string[];
+        };
+        /** ExposureEventsOut */
+        ExposureEventsOut: {
+            /** Events */
+            events: components["schemas"]["ExposureEventOut"][];
+        };
+        /** ExposureFacilityYearOut */
+        ExposureFacilityYearOut: {
+            /** Year */
+            year: number;
+            /** Sites */
+            sites: number;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+        };
+        /** ExposureFootprintOut */
+        ExposureFootprintOut: {
+            /**
+             * Footprint Id
+             * Format: uuid
+             */
+            footprint_id: string;
+            /** Product Id */
+            product_id: string;
+            /** Product Version */
+            product_version: string | null;
+            /** Review Status */
+            review_status: string | null;
+            /**
+             * Source Updated At
+             * Format: date-time
+             */
+            source_updated_at: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            evidence: components["schemas"]["Evidence"] | null;
+            /** Skipped Reason */
+            skipped_reason: string | null;
+            /** Used */
+            used: boolean;
+        };
+        /** ExposureHoldingAdd */
+        ExposureHoldingAdd: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker?: string | null;
+            /** Weight */
+            weight?: number | string | null;
+        };
+        /** ExposureHoldingHitOut */
+        ExposureHoldingHitOut: {
+            /**
+             * Holding Id
+             * Format: uuid
+             */
+            holding_id: string;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string | null;
+            /** Weight */
+            weight: string | null;
+            /** Sites */
+            sites: number;
+            /** Highest */
+            highest: number | null;
+            /** Known Later */
+            known_later: boolean;
+        };
+        /** ExposureHoldingOut */
+        ExposureHoldingOut: {
+            /**
+             * Holding Id
+             * Format: uuid
+             */
+            holding_id: string;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string | null;
+            /** Weight */
+            weight: string | null;
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Matches */
+            matches: components["schemas"]["ExposureMatchOut"][];
+        };
+        /** ExposureHoldingsImport */
+        ExposureHoldingsImport: {
+            /** Content */
+            content: string;
+            /**
+             * Apply
+             * @default false
+             */
+            apply: boolean;
+        };
+        /** ExposureHoldingsOut */
+        ExposureHoldingsOut: {
+            /** Holdings */
+            holdings: components["schemas"]["ExposureHoldingOut"][];
+        };
+        /** ExposureImportLineOut */
+        ExposureImportLineOut: {
+            /** Line */
+            line: number;
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string | null;
+            /** Weight */
+            weight: string | null;
+            /** Problem */
+            problem: string | null;
+        };
+        /** ExposureImportOut */
+        ExposureImportOut: {
+            /** Applied */
+            applied: boolean;
+            /** Good */
+            good: number;
+            /** Lines */
+            lines: components["schemas"]["ExposureImportLineOut"][];
+        };
+        /** ExposureIndustryOut */
+        ExposureIndustryOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Sites */
+            sites: number;
+        };
+        /** ExposureMapOut */
+        ExposureMapOut: {
+            /** Bands */
+            bands: components["schemas"]["ExposureBandOut"][];
+            /** Areas */
+            areas: components["schemas"]["ExposureAreaOut"][];
+        };
+        /** ExposureMatchDecision */
+        ExposureMatchDecision: {
+            /**
+             * Holding Id
+             * Format: uuid
+             */
+            holding_id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Is Match */
+            is_match: boolean;
+            /** Basis */
+            basis: string;
+            /** Valid From */
+            valid_from?: string | null;
+            /** Valid To */
+            valid_to?: string | null;
+        };
+        /** ExposureMatchOut */
+        ExposureMatchOut: {
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Is Match */
+            is_match: boolean;
+            /** Basis */
+            basis: string;
+            /** Valid From */
+            valid_from: string | null;
+            /** Valid To */
+            valid_to: string | null;
+            /**
+             * Confirmed At
+             * Format: date-time
+             */
+            confirmed_at: string;
+        };
+        /** ExposureOut */
+        ExposureOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "EARTHQUAKE" | "WEATHER_ALERT" | "STORM";
+            /** Source Event Id */
+            source_event_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ends At */
+            ends_at: string | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /** As Of */
+            as_of: string | null;
+            evidence: components["schemas"]["Evidence"];
+            event_record: components["schemas"]["ExposureRecordOut"];
+            footprint_record: components["schemas"]["ExposureRecordOut"] | null;
+            facility_record: components["schemas"]["ExposureRecordOut"] | null;
+            /** Facility Year */
+            facility_year: number | null;
+            /** Years */
+            years: components["schemas"]["ExposureYearOut"][];
+            /** Footprints */
+            footprints: components["schemas"]["ExposureFootprintOut"][];
+            /** Minimum */
+            minimum: number | null;
+            /** Sites */
+            sites: components["schemas"]["ExposureSiteOut"][];
+            /** Holdings */
+            holdings: components["schemas"]["ExposureHoldingHitOut"][];
+            /** Unmatched Owners */
+            unmatched_owners: components["schemas"]["ExposureUnmatchedOut"][];
+            /** Industries */
+            industries: components["schemas"]["ExposureIndustryOut"][];
+            coverage: components["schemas"]["ExposureCoverageOut"] | null;
+            /** Limits */
+            limits: string[];
+        };
+        /** ExposureOwnerOut */
+        ExposureOwnerOut: {
+            /** Name */
+            name: string;
+            /** Sites */
+            sites: number;
+            /** Newest Year */
+            newest_year: number;
+            reason?: components["schemas"]["MatchReason"] | null;
+        };
+        /** ExposureOwnerSearch */
+        ExposureOwnerSearch: {
+            /** Text */
+            text: string;
+        };
+        /** ExposureOwnerShareOut */
+        ExposureOwnerShareOut: {
+            /** Name */
+            name: string;
+            /** Share */
+            share: string | null;
+        };
+        /** ExposureOwnersOut */
+        ExposureOwnersOut: {
+            /** Owners */
+            owners: components["schemas"]["ExposureOwnerOut"][];
+        };
+        /** ExposureQuakeRequest */
+        ExposureQuakeRequest: {
+            /** Usgs Event Id */
+            usgs_event_id: string;
+        };
+        /** ExposureRecordOut */
+        ExposureRecordOut: {
+            evidence: components["schemas"]["Evidence"];
+            /** Source Updated At */
+            source_updated_at: string | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+        };
+        /** ExposureRequestOut */
+        ExposureRequestOut: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Kind */
+            kind: string;
+            /** What */
+            what: string;
+            /** State */
+            state: string;
+            /** Message */
+            message: string | null;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+        };
+        /** ExposureSiteOut */
+        ExposureSiteOut: {
+            /** Facility Id */
+            facility_id: number;
+            /** Name */
+            name: string;
+            /** City */
+            city: string | null;
+            /** State */
+            state: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Industry Code */
+            industry_code: string;
+            /** Industry */
+            industry: string;
+            /** Value */
+            value: number | null;
+            /** Owners */
+            owners: components["schemas"]["ExposureOwnerShareOut"][];
+            /** Owner Note */
+            owner_note: string | null;
+            /** Holding Ids */
+            holding_ids: string[];
+        };
+        /** ExposureSourceOut */
+        ExposureSourceOut: {
+            /** Source Id */
+            source_id: string;
+            /** Name */
+            name: string;
+            /** Running */
+            running: boolean;
+            /** Last Attempt At */
+            last_attempt_at: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+            /** Last Error */
+            last_error: string | null;
+            /** Stale */
+            stale: boolean;
+            /** Zone Only Alerts */
+            zone_only_alerts: number | null;
+        };
+        /** ExposureStatusOut */
+        ExposureStatusOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Collecting */
+            collecting: boolean;
+            /** Sources */
+            sources: components["schemas"]["ExposureSourceOut"][];
+            /** Facility Years */
+            facility_years: components["schemas"]["ExposureFacilityYearOut"][];
+            /** Requests */
+            requests: components["schemas"]["ExposureRequestOut"][];
+            /** Limits */
+            limits: string[];
+        };
+        /** ExposureSwitch */
+        ExposureSwitch: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** ExposureUnmatchedOut */
+        ExposureUnmatchedOut: {
+            /** Name */
+            name: string;
+            /** Sites */
+            sites: number;
+        };
+        /** ExposureYearOut */
+        ExposureYearOut: {
+            /** Year */
+            year: number;
+            /** Available */
+            available: boolean;
+        };
+        /** ExposureYearRequest */
+        ExposureYearRequest: {
+            /** Year */
+            year: number;
         };
         /** FeedHealthOut */
         FeedHealthOut: {
@@ -4174,6 +4953,11 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /**
+         * MatchReason
+         * @enum {string}
+         */
+        MatchReason: "SAME_NAME" | "STARTS_ALIKE" | "SIMILAR_SPELLING";
         /** MessageOut */
         MessageOut: {
             /**
@@ -7304,6 +8088,549 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_status_api_v1_exposure_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureStatusOut"];
+                };
+            };
+        };
+    };
+    set_enabled_api_v1_exposure_enabled_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureSwitch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_now_api_v1_exposure_check_now_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    request_earthquake_api_v1_exposure_requests_earthquake_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureQuakeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_facility_year_api_v1_exposure_requests_facility_year_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureYearRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_holdings_api_v1_exposure_holdings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureHoldingsOut"];
+                };
+            };
+        };
+    };
+    add_holding_api_v1_exposure_holdings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureHoldingAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_holdings_api_v1_exposure_holdings_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureHoldingsImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_holding_api_v1_exposure_holdings__holding_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                holding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_suggestions_api_v1_exposure_holdings__holding_id__suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                holding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureOwnersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_owners_api_v1_exposure_owners_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureOwnerSearch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureOwnersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_match_api_v1_exposure_matches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExposureMatchDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_match_api_v1_exposure_matches__match_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_events_api_v1_exposure_events_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+                kind?: ("EARTHQUAKE" | "WEATHER_ALERT" | "STORM") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureEventsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_api_v1_exposure_events__event_id__get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+                year?: number | null;
+                footprint_id?: string | null;
+                minimum?: number | null;
+                holdings?: "current" | "then";
+            };
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_exposure_events__event_id__report_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+                year?: number | null;
+                footprint_id?: string | null;
+                minimum?: number | null;
+                holdings?: "current" | "then";
+            };
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sites_csv_api_v1_exposure_events__event_id__sites_csv_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+                year?: number | null;
+                footprint_id?: string | null;
+                minimum?: number | null;
+                holdings?: "current" | "then";
+            };
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_map_api_v1_exposure_footprints__footprint_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                footprint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExposureMapOut"];
                 };
             };
             /** @description Validation Error */

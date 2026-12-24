@@ -72,6 +72,12 @@ class AuditEventName(StrEnum):
     SETUP_KEYS_SAVED = "setup.keys_saved"
     SETUP_KEYS_REMOVED = "setup.keys_removed"
     APP_RESTART_REQUESTED = "app.restart_requested"
+    # ADR-0105: turning collection on or off, and changes to holdings and owner matches. Counts and
+    # row IDs only: a holding or an owner name is never written to the audit log
+    EXPOSURE_SWITCHED = "exposure.switched"
+    EXPOSURE_HOLDINGS_CHANGED = "exposure.holdings_changed"
+    EXPOSURE_MATCH_CONFIRMED = "exposure.match_confirmed"
+    EXPOSURE_MATCH_UNDONE = "exposure.match_undone"
     CONFIGURATION_SECURITY_VIOLATION = "configuration.security_violation"
 
 

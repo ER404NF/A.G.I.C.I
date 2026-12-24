@@ -1,6 +1,7 @@
 import { Download, Upload } from 'lucide-react'
 import { useState, type ChangeEvent, type JSX } from 'react'
 import { Button } from '../../components/ui/button'
+import { downloadBlob } from '../../lib/download-blob'
 import { useToast } from '../../components/ui/toast'
 import {
   fetchExport,
@@ -13,17 +14,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../api/query-keys'
 
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(url)
-}
 
 // Export + import (M3.12.9). The import is always CHECKED first: nothing is written until
 // the person has seen which rows would be added, which are already there, and which could

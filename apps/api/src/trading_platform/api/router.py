@@ -26,6 +26,7 @@ from trading_platform.api.routes.drawings import router as drawings_router
 from trading_platform.api.routes.event_outcomes import router as event_outcomes_router
 from trading_platform.api.routes.events import router as events_router
 from trading_platform.api.routes.evidence import router as evidence_router
+from trading_platform.api.routes.exposure import router as exposure_router
 from trading_platform.api.routes.fundamentals import router as fundamentals_router
 from trading_platform.api.routes.indicator_layouts import router as indicator_layouts_router
 from trading_platform.api.routes.indicators import router as indicators_router
@@ -68,6 +69,7 @@ router.include_router(indicators_router)
 router.include_router(indicator_layouts_router)
 router.include_router(drawings_router)
 router.include_router(demo_trading_router)
+router.include_router(exposure_router)
 router.include_router(setup_check_router)
 router.include_router(setup_first_run_router)
 router.include_router(setup_keys_router)

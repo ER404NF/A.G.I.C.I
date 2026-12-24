@@ -2138,6 +2138,940 @@
         }
       }
     },
+    "/api/v1/exposure/status": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Status",
+        "operationId": "get_status_api_v1_exposure_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureStatusOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/enabled": {
+      "put": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Set Enabled",
+        "operationId": "set_enabled_api_v1_exposure_enabled_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureSwitch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/check-now": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Check Now",
+        "description": "Asks the earthquake, alert and storm feeds now. EPA's yearly list keeps its weekly check.",
+        "operationId": "check_now_api_v1_exposure_check_now_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/requests/earthquake": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Request Earthquake",
+        "description": "USGS sees which past earthquake was asked for; the page says so.",
+        "operationId": "request_earthquake_api_v1_exposure_requests_earthquake_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureQuakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/requests/facility-year": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Request Facility Year",
+        "operationId": "request_facility_year_api_v1_exposure_requests_facility_year_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureYearRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/holdings": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Holdings",
+        "operationId": "get_holdings_api_v1_exposure_holdings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureHoldingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Add Holding",
+        "operationId": "add_holding_api_v1_exposure_holdings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureHoldingAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/holdings/import": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Import Holdings",
+        "description": "Check first (``apply`` false), then apply. Lines with a problem are never added.",
+        "operationId": "import_holdings_api_v1_exposure_holdings_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureHoldingsImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/holdings/{holding_id}": {
+      "delete": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Remove Holding",
+        "operationId": "remove_holding_api_v1_exposure_holdings__holding_id__delete",
+        "parameters": [
+          {
+            "name": "holding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Holding Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/holdings/{holding_id}/suggestions": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Suggestions",
+        "operationId": "get_suggestions_api_v1_exposure_holdings__holding_id__suggestions_get",
+        "parameters": [
+          {
+            "name": "holding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Holding Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureOwnersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/owners/search": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Search Owners",
+        "description": "A POST although it changes nothing: the words typed must not be part of an address.",
+        "operationId": "search_owners_api_v1_exposure_owners_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureOwnerSearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureOwnersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/matches": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Decide Match",
+        "operationId": "decide_match_api_v1_exposure_matches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExposureMatchDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/matches/{match_id}/undo": {
+      "post": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Undo Match",
+        "operationId": "undo_match_api_v1_exposure_matches__match_id__undo_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/events": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Events",
+        "operationId": "get_events_api_v1_exposure_events_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "EARTHQUAKE",
+                    "WEATHER_ALERT",
+                    "STORM"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureEventsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/events/{event_id}": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Event",
+        "operationId": "get_event_api_v1_exposure_events__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2010
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "footprint_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Footprint Id"
+            }
+          },
+          {
+            "name": "minimum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Minimum"
+            }
+          },
+          {
+            "name": "holdings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "current",
+                "then"
+              ],
+              "type": "string",
+              "default": "current",
+              "title": "Holdings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/events/{event_id}/report": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Report",
+        "description": "One self-contained page to keep or print.",
+        "operationId": "get_report_api_v1_exposure_events__event_id__report_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2010
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "footprint_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Footprint Id"
+            }
+          },
+          {
+            "name": "minimum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Minimum"
+            }
+          },
+          {
+            "name": "holdings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "current",
+                "then"
+              ],
+              "type": "string",
+              "default": "current",
+              "title": "Holdings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/events/{event_id}/sites.csv": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Sites Csv",
+        "operationId": "get_sites_csv_api_v1_exposure_events__event_id__sites_csv_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2010
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "footprint_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Footprint Id"
+            }
+          },
+          {
+            "name": "minimum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 200,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Minimum"
+            }
+          },
+          {
+            "name": "holdings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "current",
+                "then"
+              ],
+              "type": "string",
+              "default": "current",
+              "title": "Holdings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exposure/footprints/{footprint_id}/map": {
+      "get": {
+        "tags": [
+          "exposure"
+        ],
+        "summary": "Get Map",
+        "description": "The affected area for drawing. Thinned for the screen; no site's value comes from this.",
+        "operationId": "get_map_api_v1_exposure_footprints__footprint_id__map_get",
+        "parameters": [
+          {
+            "name": "footprint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Footprint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureMapOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/setup": {
       "get": {
         "tags": [
@@ -9899,6 +10833,14 @@
         ],
         "title": "EventUpdatedOut"
       },
+      "Evidence": {
+        "type": "string",
+        "enum": [
+          "OBSERVED",
+          "RECONSTRUCTED"
+        ],
+        "title": "Evidence"
+      },
       "EvidencePackage": {
         "properties": {
           "contract": {
@@ -9973,6 +10915,1517 @@
           "complete"
         ],
         "title": "ExcursionOut"
+      },
+      "ExposureAreaOut": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "rings": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "rings"
+        ],
+        "title": "ExposureAreaOut"
+      },
+      "ExposureBandOut": {
+        "properties": {
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "boxes": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Boxes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "boxes"
+        ],
+        "title": "ExposureBandOut"
+      },
+      "ExposureCoverageOut": {
+        "properties": {
+          "sites_in_year": {
+            "type": "integer",
+            "title": "Sites In Year"
+          },
+          "sites_without_location": {
+            "type": "integer",
+            "title": "Sites Without Location"
+          },
+          "sites_in_mapped_area": {
+            "type": "integer",
+            "title": "Sites In Mapped Area"
+          },
+          "sites_affected": {
+            "type": "integer",
+            "title": "Sites Affected"
+          },
+          "affected_without_owner": {
+            "type": "integer",
+            "title": "Affected Without Owner"
+          },
+          "holdings": {
+            "type": "integer",
+            "title": "Holdings"
+          },
+          "holdings_without_match": {
+            "type": "integer",
+            "title": "Holdings Without Match"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sites_in_year",
+          "sites_without_location",
+          "sites_in_mapped_area",
+          "sites_affected",
+          "affected_without_owner",
+          "holdings",
+          "holdings_without_match"
+        ],
+        "title": "ExposureCoverageOut"
+      },
+      "ExposureEventOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EARTHQUAKE",
+              "WEATHER_ALERT",
+              "STORM"
+            ],
+            "title": "Kind"
+          },
+          "source_event_id": {
+            "type": "string",
+            "title": "Source Event Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "has_map": {
+            "type": "boolean",
+            "title": "Has Map"
+          },
+          "sites": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sites"
+          },
+          "holding_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Holding Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "kind",
+          "source_event_id",
+          "title",
+          "started_at",
+          "ends_at",
+          "latitude",
+          "longitude",
+          "details",
+          "evidence",
+          "has_map",
+          "sites",
+          "holding_ids"
+        ],
+        "title": "ExposureEventOut"
+      },
+      "ExposureEventsOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureEventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "title": "ExposureEventsOut"
+      },
+      "ExposureFacilityYearOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "sites",
+          "saved_at"
+        ],
+        "title": "ExposureFacilityYearOut"
+      },
+      "ExposureFootprintOut": {
+        "properties": {
+          "footprint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Footprint Id"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "product_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Version"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "source_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Source Updated At"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skipped_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped Reason"
+          },
+          "used": {
+            "type": "boolean",
+            "title": "Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "footprint_id",
+          "product_id",
+          "product_version",
+          "review_status",
+          "source_updated_at",
+          "observed_at",
+          "evidence",
+          "skipped_reason",
+          "used"
+        ],
+        "title": "ExposureFootprintOut"
+      },
+      "ExposureHoldingAdd": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ExposureHoldingAdd"
+      },
+      "ExposureHoldingHitOut": {
+        "properties": {
+          "holding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Holding Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          },
+          "highest": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest"
+          },
+          "known_later": {
+            "type": "boolean",
+            "title": "Known Later"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "holding_id",
+          "name",
+          "ticker",
+          "weight",
+          "sites",
+          "highest",
+          "known_later"
+        ],
+        "title": "ExposureHoldingHitOut"
+      },
+      "ExposureHoldingOut": {
+        "properties": {
+          "holding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Holding Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Added At"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureMatchOut"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "holding_id",
+          "name",
+          "ticker",
+          "weight",
+          "added_at",
+          "matches"
+        ],
+        "title": "ExposureHoldingOut"
+      },
+      "ExposureHoldingsImport": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 1000000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "apply": {
+            "type": "boolean",
+            "title": "Apply",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "ExposureHoldingsImport"
+      },
+      "ExposureHoldingsOut": {
+        "properties": {
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureHoldingOut"
+            },
+            "type": "array",
+            "title": "Holdings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "holdings"
+        ],
+        "title": "ExposureHoldingsOut"
+      },
+      "ExposureImportLineOut": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "name",
+          "ticker",
+          "weight",
+          "problem"
+        ],
+        "title": "ExposureImportLineOut"
+      },
+      "ExposureImportOut": {
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "title": "Applied"
+          },
+          "good": {
+            "type": "integer",
+            "title": "Good"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureImportLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "applied",
+          "good",
+          "lines"
+        ],
+        "title": "ExposureImportOut"
+      },
+      "ExposureIndustryOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "sites"
+        ],
+        "title": "ExposureIndustryOut"
+      },
+      "ExposureMapOut": {
+        "properties": {
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureBandOut"
+            },
+            "type": "array",
+            "title": "Bands"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureAreaOut"
+            },
+            "type": "array",
+            "title": "Areas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bands",
+          "areas"
+        ],
+        "title": "ExposureMapOut"
+      },
+      "ExposureMatchDecision": {
+        "properties": {
+          "holding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Holding Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Owner Name"
+          },
+          "is_match": {
+            "type": "boolean",
+            "title": "Is Match"
+          },
+          "basis": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Basis"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "holding_id",
+          "owner_name",
+          "is_match",
+          "basis"
+        ],
+        "title": "ExposureMatchDecision"
+      },
+      "ExposureMatchOut": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "is_match": {
+            "type": "boolean",
+            "title": "Is Match"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Confirmed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match_id",
+          "owner_name",
+          "is_match",
+          "basis",
+          "valid_from",
+          "valid_to",
+          "confirmed_at"
+        ],
+        "title": "ExposureMatchOut"
+      },
+      "ExposureOut": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EARTHQUAKE",
+              "WEATHER_ALERT",
+              "STORM"
+            ],
+            "title": "Kind"
+          },
+          "source_event_id": {
+            "type": "string",
+            "title": "Source Event Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "event_record": {
+            "$ref": "#/components/schemas/ExposureRecordOut"
+          },
+          "footprint_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExposureRecordOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facility_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExposureRecordOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facility_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Year"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureYearOut"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "footprints": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureFootprintOut"
+            },
+            "type": "array",
+            "title": "Footprints"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureSiteOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureHoldingHitOut"
+            },
+            "type": "array",
+            "title": "Holdings"
+          },
+          "unmatched_owners": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureUnmatchedOut"
+            },
+            "type": "array",
+            "title": "Unmatched Owners"
+          },
+          "industries": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureIndustryOut"
+            },
+            "type": "array",
+            "title": "Industries"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExposureCoverageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "kind",
+          "source_event_id",
+          "title",
+          "started_at",
+          "ends_at",
+          "latitude",
+          "longitude",
+          "details",
+          "as_of",
+          "evidence",
+          "event_record",
+          "footprint_record",
+          "facility_record",
+          "facility_year",
+          "years",
+          "footprints",
+          "minimum",
+          "sites",
+          "holdings",
+          "unmatched_owners",
+          "industries",
+          "coverage",
+          "limits"
+        ],
+        "title": "ExposureOut"
+      },
+      "ExposureOwnerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          },
+          "newest_year": {
+            "type": "integer",
+            "title": "Newest Year"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "sites",
+          "newest_year"
+        ],
+        "title": "ExposureOwnerOut"
+      },
+      "ExposureOwnerSearch": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ExposureOwnerSearch"
+      },
+      "ExposureOwnerShareOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "share"
+        ],
+        "title": "ExposureOwnerShareOut"
+      },
+      "ExposureOwnersOut": {
+        "properties": {
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureOwnerOut"
+            },
+            "type": "array",
+            "title": "Owners"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "owners"
+        ],
+        "title": "ExposureOwnersOut"
+      },
+      "ExposureQuakeRequest": {
+        "properties": {
+          "usgs_event_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 5,
+            "title": "Usgs Event Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "usgs_event_id"
+        ],
+        "title": "ExposureQuakeRequest"
+      },
+      "ExposureRecordOut": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Updated At"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence",
+          "source_updated_at",
+          "observed_at"
+        ],
+        "title": "ExposureRecordOut"
+      },
+      "ExposureRequestOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "asked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Asked At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "kind",
+          "what",
+          "state",
+          "message",
+          "asked_at"
+        ],
+        "title": "ExposureRequestOut"
+      },
+      "ExposureSiteOut": {
+        "properties": {
+          "facility_id": {
+            "type": "integer",
+            "title": "Facility Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "industry_code": {
+            "type": "string",
+            "title": "Industry Code"
+          },
+          "industry": {
+            "type": "string",
+            "title": "Industry"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureOwnerShareOut"
+            },
+            "type": "array",
+            "title": "Owners"
+          },
+          "owner_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Note"
+          },
+          "holding_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Holding Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "facility_id",
+          "name",
+          "city",
+          "state",
+          "latitude",
+          "longitude",
+          "industry_code",
+          "industry",
+          "value",
+          "owners",
+          "owner_note",
+          "holding_ids"
+        ],
+        "title": "ExposureSiteOut"
+      },
+      "ExposureSourceOut": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "running": {
+            "type": "boolean",
+            "title": "Running"
+          },
+          "last_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "zone_only_alerts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone Only Alerts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "name",
+          "running",
+          "last_attempt_at",
+          "last_success_at",
+          "last_error",
+          "stale",
+          "zone_only_alerts"
+        ],
+        "title": "ExposureSourceOut"
+      },
+      "ExposureStatusOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "collecting": {
+            "type": "boolean",
+            "title": "Collecting"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureSourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "facility_years": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureFacilityYearOut"
+            },
+            "type": "array",
+            "title": "Facility Years"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureRequestOut"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "collecting",
+          "sources",
+          "facility_years",
+          "requests",
+          "limits"
+        ],
+        "title": "ExposureStatusOut"
+      },
+      "ExposureSwitch": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "ExposureSwitch"
+      },
+      "ExposureUnmatchedOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "sites"
+        ],
+        "title": "ExposureUnmatchedOut"
+      },
+      "ExposureYearOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "available"
+        ],
+        "title": "ExposureYearOut"
+      },
+      "ExposureYearRequest": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2010.0,
+            "title": "Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year"
+        ],
+        "title": "ExposureYearRequest"
       },
       "FeedHealthOut": {
         "properties": {
@@ -13254,6 +15707,15 @@
           "kind"
         ],
         "title": "MatchOut"
+      },
+      "MatchReason": {
+        "type": "string",
+        "enum": [
+          "SAME_NAME",
+          "STARTS_ALIKE",
+          "SIMILAR_SPELLING"
+        ],
+        "title": "MatchReason"
       },
       "MessageOut": {
         "properties": {

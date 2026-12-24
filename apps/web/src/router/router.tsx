@@ -108,6 +108,12 @@ export function appRoutes(queryClient: QueryClient): RouteObject[] {
           }),
         },
         {
+          path: APP_CHILD.exposure,
+          lazy: async () => ({
+            Component: (await import('../pages/exposure/exposure-page')).ExposurePage,
+          }),
+        },
+        {
           path: APP_CHILD.agent,
           lazy: async () => ({
             Component: (await import('../pages/agent/agent-page')).AgentPage,
