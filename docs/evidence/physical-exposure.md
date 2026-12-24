@@ -33,10 +33,32 @@ map is used. The page therefore names the map in use and lets the user switch.
 - The event list called an event "Observed" when only its record was fresh and its map was an old
   copy. The list now uses the same rule as the event itself: observed only when every part is.
 
+- The new header link squeezed the header on phone-width screens until the logo covered the Search
+  button. An existing browser test caught it. Search now keeps its width.
+- The first version of the accessibility test never switched to dark mode. It now checks that the
+  theme changed.
+
+## Live weather
+
+On 2026-12-24 the running app listed current National Weather Service warnings. A flash flood warning
+for Houston County, Alabama reached 2 sites (Dothan landfill; Georgia-Pacific Cedar Springs) and was
+labelled observed: event, area and site list had all been saved in time.
+
+## Migration
+
+- From an empty database, and from the previous version (`a1c3e5f70033`) with a user and a note in it:
+  every existing table was byte-identical afterwards. Down and up again worked. `alembic check` found
+  no difference.
+
 ## Not proven
 
 - No storm was active, so the storm path has been run only on saved National Hurricane Center
   examples, never on a live storm.
 - Only a few days of alerts have been seen. How large the database grows over months is unknown.
 - Owner names are EPA's text. Whether a confirmed match is right depends on the person confirming it.
+- The saved screenshots in `apps/web/e2e/visual.spec.ts-snapshots` could not judge this change. They
+  differ from today's app by 94% to 99% on every page, the login page included, so they are older
+  than the current design. They were not updated.
+- On screens around 1024 pixels wide the search field in the header is now narrow (about 100 pixels,
+  216 before).
 - The feature has not been run inside the packaged Windows app.

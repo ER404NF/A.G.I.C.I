@@ -117,10 +117,16 @@ test('filters, a narrow screen and accessibility', async ({ page }) => {
   await page.getByLabel('Shaking').selectOption('6')
   await expect(page.getByRole('heading', { name: 'Affected sites (1)' })).toBeVisible()
   await expect(page.getByRole('img', { name: /with 1 affected sites/ })).toBeVisible()
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme })
-    await noViolations(page, colorScheme)
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const seen = new Set<string>()
+  for (const theme of ['light', 'dark'] as const) {
+    await page.evaluate((value) => {
+      document.documentElement.setAttribute('data-theme', value)
+    }, theme)
+    seen.add(await background())
+    await noViolations(page, theme)
   }
+  expect(seen.size).toBe(2) // the theme really changed
   await page.setViewportSize({ width: 390, height: 844 })
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
